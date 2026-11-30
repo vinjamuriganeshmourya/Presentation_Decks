@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { colors, fonts } from '@/design/tokens'
 import { useInstant } from '@/motion/instant'
 import { Ico3D, type Ico3DName, type Loop } from '@/engine/icons3d'
@@ -8,7 +8,6 @@ import { EASE, ORANGE, Frame, Show, Plinth, MarkTile, Panel, Wire, Token, keyfra
 import dockerMark from '../images/tech-docker.svg'
 import nodeMark from '../images/tech-nodejs.svg'
 import nginxMark from '../images/tech-nginx.svg'
-import pgMark from '../images/tech-postgresql.svg'
 
 /*
  * SESSION 19 · Building with Containers · builder D: the two code walks and the configuration figures.
@@ -19,9 +18,8 @@ import pgMark from '../images/tech-postgresql.svg'
  * Loops are transform / opacity on HTML elements only. Held (?still): the full final picture, nothing lit, nothing
  * moving. Class prefix `s19d-`.
  *
- *   slide 25 D_T10  1110 x 345  (lead) the TR's Dockerfile on a code card left, the images it makes right: lines 1-4 build
- *                               the heavy layer stack (1); lines 6-7 the light NGINX image, only the Output riding the
- *                               COPY --from arrow into it (2); each point shown only while its part is lit
+ *   slide 25 D_T10  1110 x 345  (lead) the TR's Dockerfile on a code card left; each point pinned beside its band's
+ *                               bracket, wired to it, staying once shown (1, 2); blue highlight only (round 9)
  *   slide 26 D_T10B  586 x 380  a heavy Build Stage (source, packages, tools, output) and a light Final Stage; the
  *                               COPY --from step (replica) between them: only the output rides across, source and tools
  *                               bounce off with an orange cross (1)
@@ -31,8 +29,7 @@ import pgMark from '../images/tech-postgresql.svg'
  *                               app: the ENV default fills the slot (1), -e overrides it and the app reads it through
  *                               getenv (2), nothing set and the app falls back to its coded default (3)
  *   slide 47 D_T21  1110 x 345  (lead) the TR's compose.yaml on a code card left with its depends_on arrow to the db block;
- *                               right, web built from the Dockerfile, 80 -> 5000, waiting (1); db from postgres:16 with the
- *                               key from DB_PASSWORD, db up, then web up (2); the point(s) shown only while lit
+ *                               each block's point(s) pinned beside its bracket, wired, staying (1, 2); blue only (round 9)
  */
 
 type Fig = (p: Record<string, unknown>) => ReactNode
@@ -40,7 +37,6 @@ const K = keyframes('s19d')
 const BLUE = colors.brand
 const MONO = fonts.mono
 const NOLIG: CSSProperties = { fontVariantLigatures: 'none', fontFeatureSettings: '"liga" 0, "calt" 0' }
-const GREEN = colors.success
 
 const stepOf = (p: Record<string, unknown>) => Number(p.step ?? 0)
 const box = (x: number, y: number, w: number, h: number, extra?: CSSProperties): CSSProperties => ({ position: 'absolute', left: x, top: y, width: w, height: h, ...extra })
@@ -130,7 +126,7 @@ function CodeCard({ c, title, lit, shown }: { c: CodeCardSpec; title: ReactNode;
       <span aria-hidden style={{ ...box(tx, c.top - 10, c.w - 40, 1.5), zIndex: 3, background: '#D3DEF6', borderRadius: 1 }} />
       {c.bands.map((b, i) => {
         const on = lit === i
-        const col = on ? ORANGE : BLUE
+        const col = on ? BLUE : PALE
         return (
           <div key={i}>
             <span aria-hidden style={{ ...box(tx - 8, c.top + b.from * c.lh, c.w - 24, (b.to - b.from + 1) * c.lh), zIndex: 2, borderRadius: 8, background: on ? LIT_BG : 'rgba(227,236,255,0)', boxShadow: on ? `inset 0 0 0 1.5px ${BLUE}55` : 'inset 0 0 0 1.5px rgba(45,99,251,0)', transition: instant ? 'none' : `background 420ms ${EASE}, box-shadow 420ms ${EASE}` }} />
@@ -150,71 +146,90 @@ function CodeCard({ c, title, lit, shown }: { c: CodeCardSpec; title: ReactNode;
   )
 }
 
-/** the lit band's connector: from its bracket's midpoint, an elbow through the gap beside the card into the point
- *  card's left edge at y `toY` (x `toX`), turning at `midX`. Only the lit band's shows; it fades (opacity only). */
-function BandWires({ c, lit, toX, toY, midX }: { c: CodeCardSpec; lit: number; toX: number; toY: number[]; midX: number }) {
-  const instant = useInstant()
-  const bx = c.x + c.w + 6 + 8
-  return (
-    <>
-      {c.bands.map((b, i) => {
-        const y = c.top + ((b.from + b.to + 1) / 2) * c.lh
-        return (
-          <div key={i} style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none', opacity: lit === i ? 1 : 0, transition: instant ? 'none' : `opacity 420ms ${EASE}` }}>
-            <Wire pts={[[bx, y], [midX, y], [midX, toY[i]], [toX, toY[i]]]} lit head={8} width={2.2} />
-          </div>
-        )
-      })}
-    </>
-  )
-}
-
-/** the slide's points, shown ONLY while their part is lit: one fixed slot, each step's point(s) cross-fading in
- *  (opacity / transform). The card is the engine's lit point card (LitPoints, `on`): icon tile + text, blue rim. */
+/** the slide's points, each PINNED beside its own band's bracket and wired to it (review round 9, slides 25 and 47, user
+ *  2026-11-30): a band's point(s) appear on its press and STAY for the rest of the slide. The lit band's bracket, wire
+ *  and card are full blue, the others pale (blue highlight, never orange, on these two slides only: the user's word).
+ *  Each group is centred on its bracket's midpoint, then clamped into the frame and kept clear of the group above;
+ *  one elbow per card from the bracket, turning halfway across the gap. */
 type Pt8 = { text: string; icon?: string; at?: number }
 const isMark = (icon?: string) => !!icon && icon.startsWith('img:')
-function PointSlot({ x, y, w, points, lit }: { x: number; y: number; w: number; points: Pt8[]; lit: number }) {
+const PALE = '#B9CCF5'
+type Geo = { top: number; ys: number[] }
+function PinnedPoints({ c, points, lit, shown, x, w, H }: { c: CodeCardSpec; points: Pt8[]; lit: number; shown: (i: number) => boolean; x: number; w: number; H: number }) {
   const instant = useInstant()
-  const steps = [...new Set(points.map((pt, i) => pt.at ?? i + 1))]
+  const refs = useRef<(HTMLDivElement | null)[]>([])
+  const [geo, setGeo] = useState<Geo[]>([])
+  const bx = c.x + c.w + 6 + 8
+  const mx = Math.round((bx + x) / 2)
+  const mids = c.bands.map((b) => c.top + ((b.from + b.to + 1) / 2) * c.lh)
+  const groups = c.bands.map((_, i) => points.filter((pt, j) => (pt.at ?? j + 1) === i + 1))
+  useLayoutEffect(() => {
+    let live = true
+    const measure = () => {
+      if (!live) return
+      const M = 16, GAP = 12
+      const els = refs.current.slice(0, mids.length)
+      const hs = els.map((el) => el?.offsetHeight ?? 0)
+      /* centred on the bracket, clamped into the frame; then a group too low for the frame pushes the one above it up,
+       * and finally nothing rides over the group above (the wires bend to whatever offset is left) */
+      const tops = hs.map((h, i) => Math.max(M, Math.min(H - M - h, mids[i] - h / 2)))
+      for (let i = tops.length - 2; i >= 0; i--) tops[i] = Math.max(M, Math.min(tops[i], tops[i + 1] - GAP - hs[i]))
+      for (let i = 1; i < tops.length; i++) tops[i] = Math.max(tops[i], tops[i - 1] + hs[i - 1] + GAP)
+      const g = els.map((el, i) => {
+        const top = Math.round(tops[i])
+        const ys = el ? Array.from(el.children).map((ch) => Math.round(top + (ch as HTMLElement).offsetTop + (ch as HTMLElement).offsetHeight / 2)) : []
+        return { top, ys }
+      })
+      setGeo((prev) => (JSON.stringify(prev) === JSON.stringify(g) ? prev : g))
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    return () => { live = false }
+  })
   return (
     <>
-      {steps.map((k) => {
-        const on = lit === k - 1
+      {groups.map((g, i) => {
+        const on = shown(i)
+        const hot = lit === i
+        const mid = mids[i]
+        const top = geo[i]?.top ?? mid - 36
+        const ys = geo[i]?.ys?.length ? geo[i].ys : [mid]
         return (
-          <div key={k} aria-hidden={!on} style={{ ...box(x, y, w, 0), height: 'auto', zIndex: 6, display: 'flex', flexDirection: 'column', gap: 8, opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(8px)', pointerEvents: 'none', transition: instant ? 'none' : `opacity 420ms ${EASE}, transform 420ms ${EASE}` }}>
-            {points.filter((pt, i) => (pt.at ?? i + 1) === k).map((pt, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 16, padding: '10px 14px', background: 'linear-gradient(180deg, #F4F8FF 0%, #E3ECFD 100%)', boxShadow: `inset 0 0 0 2px ${colors.brand}, 0 12px 24px -14px ${colors.brand}` }}>
-                <span aria-hidden style={{ display: 'grid', placeItems: 'center', width: 38, height: 38, flexShrink: 0, borderRadius: 11, background: isMark(pt.icon) ? colors.white : colors.brand, color: colors.white, boxShadow: isMark(pt.icon) ? `inset 0 0 0 2px ${colors.brand}` : 'none' }}>
-                  <Icon name={pt.icon as IconRef} size={18} />
-                </span>
-                <span style={{ minWidth: 0, fontSize: 18, lineHeight: 1.375, color: colors.ink }}><Rich text={pt.text} /></span>
-              </div>
-            ))}
+          <div key={i}>
+            <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
+              {ys.map((y, j) => (
+                <Wire key={j} pts={Math.abs(y - mid) < 2 ? [[bx, mid], [x, mid]] : [[bx, mid], [mx, mid], [mx, y], [x, y]]} on={on} color={hot ? BLUE : PALE} head={8} width={2.2} delay={250} />
+              ))}
+            </div>
+            <div ref={(el) => { refs.current[i] = el }} aria-hidden={!on} style={{ ...box(x, top, w, 0), height: 'auto', zIndex: 6, display: 'flex', flexDirection: 'column', gap: 8, opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(8px)', pointerEvents: 'none', transition: instant ? 'none' : `opacity 520ms ${EASE} ${on ? 650 : 0}ms, transform 520ms ${EASE} ${on ? 650 : 0}ms` }}>
+              {g.map((pt, j) => (
+                <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 16, padding: '10px 14px', background: hot ? 'linear-gradient(180deg, #F4F8FF 0%, #E3ECFD 100%)' : '#FFFFFF', boxShadow: hot ? `inset 0 0 0 2px ${BLUE}, 0 12px 24px -14px ${BLUE}` : `inset 0 0 0 1.5px ${PALE}, 0 10px 20px -16px rgba(31,64,140,0.5)`, transition: instant ? 'none' : `box-shadow 420ms ${EASE}, background 420ms ${EASE}` }}>
+                  <span aria-hidden style={{ display: 'grid', placeItems: 'center', width: 38, height: 38, flexShrink: 0, borderRadius: 11, background: isMark(pt.icon) ? colors.white : colors.brand, color: colors.white, boxShadow: isMark(pt.icon) ? `inset 0 0 0 2px ${colors.brand}` : 'none' }}>
+                    <Icon name={pt.icon as IconRef} size={18} />
+                  </span>
+                  <span style={{ minWidth: 0, fontSize: 18, lineHeight: 1.375, color: colors.ink }}><Rich text={pt.text} /></span>
+                </div>
+              ))}
+            </div>
           </div>
         )
       })}
     </>
   )
 }
-
-/* ================================================================== slide 25 · D_T10 · the Dockerfile and the two images it makes */
+/* ================================================================== slide 25 · D_T10 · the Dockerfile, each point beside its lines */
 
 /*
- * 1110 x 345, a `lead` figure (round 8: code left, visual right, the point shown only while its part is lit).
+ * 1110 x 345, a `lead` figure. Review round 9 (user 2026-11-30): the right-side picture (layer stacks, COPY --from) is
+ * removed; only the code card and the points remain.
  * Left: the TR's Dockerfile, lines 1-7 on one line each (14 px, 30 px rows from y 76) on a card x 20..536,
- * y 20..306. Bands: lines 1-4 (rows 0-3) and lines 6-7 (rows 5-6), each tinted while lit, its bracket outside the card.
- * Right, x 600..1070: the HEAVY build image (five slabs 190 x 26, 5 px apart, x 600..790, y 46..196: Node.js base,
- * Toolchain, Dependencies, Source, Output on top) and the LIGHT final image (x 880..1070: the NGINX base y 170..196,
- * the empty slot y 139..165), `Build Stage` / `Final Stage` under them. The TR's arrow labelled `COPY --from` (label
- * above it): from the heavy Output's right edge level to x 975, then down onto the slot. The point slot x 576..1090
- * from y 244.
- * Press 1: lines 1-4 tint, the heavy stack builds layer by layer (Output last, glowing), point 1.
- * Press 2: lines 6-7 tint, the light stack appears, a copy of Output rides COPY --from into the slot, the heavy stack
- * dims, point 2. Then the lit step follows the engine's `litAt` (pointsLoop): band, part and point together. The lit
- * band's bracket is wired to the point card (an elbow turning at x 563 into the card's left edge at y 278).
- * Held: the final picture, nothing lit, no point.
+ * y 20..306. Bands: lines 1-4 (rows 0-3) and lines 6-7 (rows 5-6), each tinted blue while lit, its bracket outside the card.
+ * Right, x 600..1090: each band's point centred on its bracket, wired to it, appearing on its press and staying.
+ * Press 1: lines 1-4 tint, their bracket, point 1. Press 2: lines 6-7, their bracket, point 2 (point 1 stays).
+ * Then the lit step follows the engine's `litAt` (pointsLoop): band, bracket, wire and card turn full blue together.
+ * Held: both points up, nothing lit.
  */
-const L = { W: 1110, H: 345, HX: 600, LX: 880, SW: 190, SH: 26, GAP: 5, HB: 196, PER: 4 }
+const L = { W: 1110, H: 345, PER: 4 }
 const A_CODE: CodeCardSpec = {
   x: 20, y: 20, w: 516, h: 286, top: 76, lh: 30, fs: 14, gutter: 30,
   rows: [
@@ -228,91 +243,17 @@ const A_CODE: CodeCardSpec = {
   ],
   bands: [{ from: 0, to: 3 }, { from: 5, to: 6 }],
 }
-const hY = (i: number) => L.HB - L.SH - i * (L.SH + L.GAP)          // heavy stack: top of layer i (0 = base)
-const OUT_Y = hY(4)
-const BASE_Y = L.HB - L.SH
-const SLOT_Y = BASE_Y - L.SH - L.GAP
-const L_CX = L.LX + L.SW / 2
-const L_ARROW: Pt[] = [[L.HX + L.SW, OUT_Y + L.SH / 2], [L_CX, OUT_Y + L.SH / 2], [L_CX, SLOT_Y]]
-const L_RIDE = K.ride('t10-copy', [[L.HX + L.SW + 6, OUT_Y + L.SH / 2], [L_CX, OUT_Y + L.SH / 2], [L_CX, SLOT_Y - 10]], 0.3, 2.2, L.PER)
-const FLY_X = L.LX - L.HX
-const FLY_Y = SLOT_Y - OUT_Y
-const L_FLY = `@keyframes s19d-t10-fly { 0% { transform: translate(0px, 0px) } 60% { transform: translate(${FLY_X}px, 0px) } 100% { transform: translate(${FLY_X}px, ${FLY_Y}px) } }
-.s19d-t10-fly { animation: s19d-t10-fly 1700ms ${EASE} 450ms both; }`
-
-type Layer = { label: string; icon?: Ico3DName; mark?: string; bg: string }
-const NAVY = 'linear-gradient(180deg, #2B4FA8 0%, #1E3A86 100%)'
-const L_LAYERS: Layer[] = [
-  { label: 'Node.js', mark: nodeMark, bg: NAVY },
-  { label: 'Toolchain', icon: 'wrench', bg: 'linear-gradient(180deg, #3A63D0 0%, #2C51B5 100%)' },
-  { label: 'Dependencies', icon: 'package', bg: 'linear-gradient(180deg, #4C78EC 0%, #3B66D8 100%)' },
-  { label: 'Source', icon: 'code', bg: 'linear-gradient(180deg, #6A93FF 0%, #5480F2 100%)' },
-]
-const OUTPUT: Layer = { label: 'Output', icon: 'folder', bg: 'linear-gradient(180deg, #23C79C 0%, #13A57F 100%)' }
-
-/** one image layer: a slab with its icon chip (a 3D icon or an official mark) and its name */
-function Slab({ x, y, layer, glow = false, lit = false }: { x: number; y: number; layer: Layer; glow?: boolean; lit?: boolean }) {
-  const instant = useInstant()
-  const ring = lit ? `inset 0 0 0 2.5px ${ORANGE}, ` : ''
-  const halo = glow ? '0 0 0 3px rgba(35,199,156,0.18), 0 8px 20px -6px rgba(19,165,127,0.75)' : '0 8px 14px -10px rgba(20,40,100,0.65)'
-  return (
-    <div style={{ ...box(x, y, L.SW, L.SH), borderRadius: 9, background: layer.bg, boxShadow: `${ring}inset 0 1.5px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.16), ${halo}`, display: 'flex', alignItems: 'center', gap: 9, padding: '0 10px', transition: instant ? 'none' : `box-shadow 420ms ${EASE}` }}>
-      {layer.mark ? <MarkTile src={layer.mark} size={22} scale={0.74} /> : (
-        <span style={{ display: 'grid', placeItems: 'center', width: 22, height: 22, borderRadius: 6, background: '#FFFFFF', flexShrink: 0 }}>
-          <Ico3D name={layer.icon ?? 'doc'} size={17} loop="none" />
-        </span>
-      )}
-      <span style={{ ...heading(14, '#FFFFFF'), whiteSpace: 'nowrap' }}>{layer.label}</span>
-    </div>
-  )
-}
 
 const D_T10: Fig = (p) => {
-  const { hot, s, held, done } = useBuild({ ...p, steps: p.steps ?? 2 }, L.PER * 1000, true)
-  const instant = useInstant()
-  const dim = s(2) && hot !== 0
+  const { hot, s } = useBuild({ ...p, steps: p.steps ?? 2 }, L.PER * 1000, true)
   const c = A_CODE
   return (
     <Frame w={L.W} h={L.H}>
       <CodeCard c={c} lit={hot} shown={(i) => s(i + 1)} title={<><MarkTile src={dockerMark} size={28} /><span style={{ ...heading(16), whiteSpace: 'nowrap' }}>Dockerfile</span></>} />
-
-      {/* the heavy build image, layer by layer */}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 3, opacity: dim ? 0.38 : 1, transition: instant ? 'none' : `opacity 620ms ${EASE}` }}>
-        {[...L_LAYERS, OUTPUT].map((ly, i) => (
-          <Show key={ly.label} on={s(1)} delay={300 + i * 200} lift={10} style={{ position: 'absolute', inset: 0 }}>
-            <Slab x={L.HX} y={hY(i)} layer={ly} glow={i === 4} lit={i === 4 && hot === 0} />
-          </Show>
-        ))}
-      </div>
-      <Show on={s(1)} style={{ ...box(L.HX, L.HB + 10, L.SW, 20), ...tag(15, colors.ink), zIndex: 3 }}>Build Stage</Show>
-
-      {/* the light final image: its base and the slot the output lands in */}
-      <Show on={s(2)} style={{ position: 'absolute', inset: 0, zIndex: 3 }}>
-        <Slab x={L.LX} y={BASE_Y} layer={{ label: 'NGINX', mark: nginxMark, bg: NAVY }} />
-        <span aria-hidden style={{ ...box(L.LX, SLOT_Y, L.SW, L.SH), borderRadius: 9, border: '2px dashed #A9BEEA', background: 'rgba(237,243,255,0.7)', boxSizing: 'border-box' }} />
-        <span style={{ ...box(L.LX, L.HB + 10, L.SW, 20), ...tag(15, colors.ink) }}>Final Stage</span>
-      </Show>
-
-      {/* the TR's arrow labelled COPY --from, and what rides it */}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
-        <Wire pts={L_ARROW} on={s(2)} lit={hot === 1} head={10} delay={200} />
-        <Token cls={L_RIDE} on={done && hot === 1} />
-      </div>
-      <Show on={s(2)} delay={300} style={{ ...box(L.HX + L.SW, OUT_Y + L.SH / 2 - 38, L_CX - L.HX - L.SW, 20), zIndex: 4, display: 'flex', justifyContent: 'center' }}>
-        <span style={mono(14, hot === 1 ? ORANGE : colors.brandDeep)}>COPY --from</span>
-      </Show>
-      {s(2) && (
-        <div className={held || instant ? undefined : 's19d-t10-fly'} style={{ position: 'absolute', left: 0, top: 0, zIndex: 5, transform: held || instant ? `translate(${FLY_X}px, ${FLY_Y}px)` : undefined }}>
-          <Slab x={L.HX} y={OUT_Y} layer={OUTPUT} glow lit={hot === 1} />
-        </div>
-      )}
-
-      <BandWires c={c} lit={hot} toX={576} toY={[278, 278]} midX={563} />
-      <PointSlot x={576} y={244} w={514} points={(p.points as Pt8[]) ?? []} lit={hot} />
+      <PinnedPoints c={c} points={(p.points as Pt8[]) ?? []} lit={hot} shown={(i) => s(i + 1)} x={600} w={490} H={L.H} />
     </Frame>
   )
 }
-
 /* ================================================================== slide 26 · D_T10B · build stage → final stage */
 
 /*
@@ -512,27 +453,23 @@ const D_T14: Fig = (p) => {
   )
 }
 
-/* ================================================================== slide 47 · D_T21 · the compose file and what it starts */
+/* ================================================================== slide 47 · D_T21 · the compose file, each point beside its block */
 
 /*
- * 1110 x 345, a `lead` figure (round 8: code left, visual right, the point(s) shown only while their part is lit).
- * Left: the TR's compose.yaml, lines 1-11 on one line each, indentation kept (12.5 px, 20 px rows from y 74) on a card
- * x 20..426, y 20..314. Bands: web = lines 2-7 (rows 1-6), db = lines 8-11 (rows 7-10). The TR's own arrow: from the
- * end of line 6 `depends_on:` round to the `db:` key on line 8.
- * Right, one row: the web card x 470..680, y 60..170 (webpage tile, `web`, its status; the 80 -> 5000 port pair: host
- * port 80 into the container's 5000) with the local Dockerfile (doc + turning gear) at (735, 108) building into its
- * right edge. The db card x 800..970, y 84..160 (database tile, `db`, its light), the official `postgres:16` image
- * (PostgreSQL mark + Docker mark) at (1040, 122) into its right edge, the DB_PASSWORD variable (key) at (860, 40) above
- * it, a key riding down into db's top edge. The point slot x 470..1090 from y 190 (on step 2 the two points stack).
- * Press 1: lines 2-7, the depends_on arrow, the Dockerfile builds into web, the ports; web waits (hourglass); point 1.
- * Press 2: lines 8-11, postgres:16 and the key come in; db's light goes green, then web's; points 2 and 3.
- * Then the lit step follows the engine's `litAt`. The lit band's bracket is wired to the point card (an elbow turning at
- * x 455 into the left edge: point 1 at y 224, the first stacked at-2 point at y 218).
- * Held: everything up, both lights green, nothing lit, no point, no connector.
+ * 1110 x 345, a `lead` figure. Review round 9 (user 2026-11-30): the right-side picture (web/db cards, ports,
+ * Dockerfile, postgres:16, DB_PASSWORD key) is removed; only the code card and the points remain.
+ * Left: the TR's compose.yaml, lines 1-11 (13.5 px, 22 px rows from y 74) on a card x 20..450, y 20..336.
+ * Bands: web = lines 2-7 (rows 1-6), db = lines 8-11 (rows 7-10). The TR's own arrow: from the end of line 6
+ * `depends_on:` round to the `db:` key on line 8 (blue while web is lit, pale otherwise).
+ * Right, x 520..1090: each band's point(s) centred on its bracket, wired to it, appearing on its press and staying
+ * (db's two points stack, one wire into each).
+ * Press 1: lines 2-7, the depends_on arrow, point 1. Press 2: lines 8-11, points 2 and 3 (point 1 stays).
+ * Then the lit step follows the engine's `litAt`: band, bracket, wires and cards turn full blue together.
+ * Held: everything up, nothing lit.
  */
-const Q = { W: 1110, H: 345, WX: 470, WY: 60, WW: 210, WH: 110, DX: 800, DY: 84, DW: 170, DH: 76, TS: 44, PER: 4 }
+const Q = { W: 1110, H: 345, PER: 4 }
 const D_CODE: CodeCardSpec = {
-  x: 20, y: 20, w: 406, h: 294, top: 74, lh: 20, fs: 12.5, gutter: 28,
+  x: 20, y: 20, w: 430, h: 316, top: 74, lh: 22, fs: 13.5, gutter: 28,
   rows: [
     { n: 1, t: [KW('services'), PU(':')] },
     { n: 2, t: [PU('  '), KW('web'), PU(':')] },
@@ -553,93 +490,22 @@ const rowY = (r: number) => D_CODE.top + r * D_CODE.lh + D_CODE.lh / 2
 const TX0 = D_CODE.x + 20 + D_CODE.gutter
 const Q_DEP: Pt[] = [[TX0 + 15 * CH + 8, rowY(5)], [TX0 + 15 * CH + 32, rowY(5)], [TX0 + 15 * CH + 32, rowY(7)], [TX0 + 5 * CH + 10, rowY(7)]]
 const Q_R_DEP = K.ride('t21-dep', [...Q_DEP.slice(0, -1), [Q_DEP[3][0] + 8, rowY(7)]], 0.2, 1.8, Q.PER)
-/* the sources */
-const DOCK = { x: 735, y: Q.WY + 20 + 18 + 10 }
-const PG = { x: 1040, y: Q.DY + Q.DH / 2 }
-const VAR = { x: 860, y: 40 }
-const Q_DOCK: Pt[] = [[DOCK.x - Q.TS / 2, DOCK.y], [Q.WX + Q.WW, DOCK.y]]
-const Q_PG: Pt[] = [[PG.x - Q.TS / 2, PG.y], [Q.DX + Q.DW, PG.y]]
-const Q_KEY: Pt[] = [[VAR.x, VAR.y + 20], [VAR.x, Q.DY]]
-const Q_R_DOCK = K.ride('t21-dock', [Q_DOCK[0], [Q_DOCK[1][0] + 10, DOCK.y]], 0.3, 1.6, Q.PER)
-const Q_R_PG = K.ride('t21-pg', [Q_PG[0], [Q_PG[1][0] + 10, PG.y]], 0.2, 1.4, Q.PER)
-const Q_R_KEY = K.ride('t21-key', [Q_KEY[0], [VAR.x, Q.DY - 12]], 1.6, 2.8, Q.PER, 0.6)
-/* the port pair inside the web card */
-const P_Y = Q.WY + Q.WH - 20 - 13
-const P80 = { x: Q.WX + 20, w: 38 }
-const P5000 = { x: Q.WX + 20 + 38 + 40, w: 56 }
-
-/** a status light: off (grey) or up (green); colour on a press, no loop */
-function Light({ x, y, up, delay }: { x: number; y: number; up: boolean; delay: number }) {
-  const instant = useInstant()
-  return <span aria-hidden style={{ ...box(x - 7, y - 7, 14, 14), zIndex: 3, borderRadius: 99, background: up ? GREEN : '#C5CFE2', boxShadow: up ? `0 0 0 4px ${GREEN}2e, 0 0 12px ${GREEN}` : 'inset 0 1px 2px rgba(0,0,0,0.25)', transition: instant ? 'none' : `background 420ms ${EASE} ${up ? delay : 0}ms, box-shadow 420ms ${EASE} ${up ? delay : 0}ms` }} />
-}
-const Port = ({ x, w, label }: { x: number; w: number; label: string }) => (
-  <span style={{ ...box(x, P_Y - 13, w, 26), zIndex: 3, display: 'grid', placeItems: 'center', borderRadius: 8, background: '#FFFFFF', boxShadow: '0 0 0 1.5px #B9CEFB, 0 6px 12px -8px rgba(31,64,140,0.6)', ...mono(14, colors.brandDeep), fontWeight: 700 }}>{label}</span>
-)
 
 const D_T21: Fig = (p) => {
   const { hot, s, held, done } = useBuild({ ...p, steps: p.steps ?? 2 }, Q.PER * 1000, true)
   const live = done && !held
   const c = D_CODE
-  const head = (tile: ReactNode, name: string) => (
-    <div style={{ position: 'absolute', left: 20, top: 20, height: 36, display: 'flex', alignItems: 'center', gap: 10 }}>
-      {tile}
-      <span style={{ ...mono(17, colors.ink), fontWeight: 700 }}>{name}</span>
-    </div>
-  )
-  const statusY = (y: number) => y + 20 + 18
   return (
     <Frame w={Q.W} h={Q.H}>
       <CodeCard c={c} lit={hot} shown={(i) => s(i + 1)} title={<><MarkTile src={dockerMark} size={28} /><span style={{ ...mono(16, colors.ink), fontWeight: 700 }}>compose.yaml</span></>} />
       {/* the TR's arrow: depends_on → the db block */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
-        <Wire pts={Q_DEP} on={s(1)} lit={hot === 0} head={8} width={2.4} delay={300} />
+        <Wire pts={Q_DEP} on={s(1)} color={hot === 0 || hot < 0 ? BLUE : PALE} head={8} width={2.4} delay={300} />
         <Token cls={Q_R_DEP} on={live && hot === 0} />
       </div>
-
-      {/* web: built from the Dockerfile, its port pair, waiting until db is up */}
-      <Panel x={Q.WX} y={Q.WY} w={Q.WW} h={Q.WH} radius={16} lit={hot === 0}>
-        {head(<Plinth size={36}><Ico3D name="webpage" size={26} loop="bob" /></Plinth>, 'web')}
-      </Panel>
-      <Show on={s(1) && !s(2)} style={{ ...box(Q.WX + Q.WW - 20 - 22, statusY(Q.WY) - 11, 22, 22), zIndex: 3 }}>
-        <Ico3D name="hourglass" size={22} loop={held ? 'none' : 'pulse'} />
-      </Show>
-      {(s(2) || !s(1)) && <Light x={Q.WX + Q.WW - 20 - 9} y={statusY(Q.WY)} up={s(2)} delay={1500} />}
-      <Show on={s(1)} delay={300} style={{ position: 'absolute', inset: 0, zIndex: 3 }}>
-        <Port x={P80.x} w={P80.w} label="80" />
-        <Port x={P5000.x} w={P5000.w} label="5000" />
-      </Show>
-      <Node x={DOCK.x} y={DOCK.y} label="Dockerfile" on={s(1)} lit={hot === 0} icon="doc" loop="none" size={Q.TS} />
-      <Show on={s(1)} style={{ ...box(DOCK.x + 6, DOCK.y + 2, 24, 24), zIndex: 4 }}>
-        <span style={{ display: 'grid', placeItems: 'center', width: 24, height: 24, borderRadius: 7, background: '#FFFFFF', boxShadow: '0 0 0 1.5px #D3DEF6, 0 4px 8px -4px rgba(31,64,140,0.5)' }}><Ico3D name="gear" size={18} loop={held ? 'none' : 'spin'} t={6} /></span>
-      </Show>
-
-      {/* db: the official postgres:16 image, the password from the variable */}
-      <Panel x={Q.DX} y={Q.DY} w={Q.DW} h={Q.DH} radius={16} lit={hot === 1}>
-        {head(<Plinth size={36}><Ico3D name="database" size={26} loop="bob" d={0.4} /></Plinth>, 'db')}
-      </Panel>
-      <Light x={Q.DX + Q.DW - 20 - 9} y={statusY(Q.DY)} up={s(2)} delay={500} />
-      <Node x={PG.x} y={PG.y} label="postgres:16" tagMono mark={pgMark} on={s(2)} lit={hot === 1} size={Q.TS} />
-      <Show on={s(2)} style={{ ...box(PG.x + 6, PG.y + 2, 24, 24), zIndex: 4 }}>
-        <MarkTile src={dockerMark} size={24} scale={0.72} />
-      </Show>
-      <Node x={VAR.x} y={VAR.y} icon="key" label="DB_PASSWORD" tagMono side on={s(2)} lit={hot === 1} loop="swing" size={40} delay={200} />
-
-      <div style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }}>
-        <Wire pts={[[P80.x + P80.w + 6, P_Y], [P5000.x - 4, P_Y]]} on={s(1)} lit={hot === 0} head={8} width={2.2} delay={500} />
-        <Wire pts={Q_DOCK} on={s(1)} lit={hot === 0} head={10} delay={300} />
-        <Wire pts={Q_PG} on={s(2)} lit={hot === 1} head={10} delay={200} />
-        <Wire pts={Q_KEY} on={s(2)} lit={hot === 1} head={10} delay={300} />
-        <Token cls={Q_R_DOCK} on={live && hot === 0} />
-        <Token cls={Q_R_PG} on={live && hot === 1} />
-        <Rider cls={Q_R_KEY} icon="key" size={22} on={live && hot === 1} />
-      </div>
-
-      <BandWires c={c} lit={hot} toX={470} toY={[224, 218]} midX={455} />
-      <PointSlot x={470} y={190} w={620} points={(p.points as Pt8[]) ?? []} lit={hot} />
+      <PinnedPoints c={c} points={(p.points as Pt8[]) ?? []} lit={hot} shown={(i) => s(i + 1)} x={520} w={570} H={Q.H} />
     </Frame>
   )
 }
-
 export const figures: Record<string, Fig> = { D_T10, D_T10B, D_T13, D_T14, D_T21 }
-export const css = [K.css(), B_CSS, L_FLY].join('\n')
+export const css = [K.css(), B_CSS].join('\n')

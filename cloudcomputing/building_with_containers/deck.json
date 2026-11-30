@@ -1201,11 +1201,11 @@
      "steps": 2,
      "points": [
       {
-       "text": "web is built from the local Dockerfile and waits for db to start first",
+       "text": "`web` is built from the local Dockerfile and waits for db to start first",
        "icon": "i3d:webpage"
       },
       {
-       "text": "db runs the official `postgres:16` image",
+       "text": "`db` runs the official `postgres:16` image",
        "icon": "img:images/tech-postgresql.svg",
        "at": 2
       },
