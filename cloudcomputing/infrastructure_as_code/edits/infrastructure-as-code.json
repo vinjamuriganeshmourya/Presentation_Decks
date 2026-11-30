@@ -4,7 +4,7 @@
   "threads": {
     "mx34zjxwvylhgu": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T09-B",
       "author": "Pallavi",
       "text": "azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n\nAdd this inside required_providers, right after the closing } of the aws block:\n\n\n\nrefernce\n\nterraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = \"ap-south-1\"\n}\n\nprovider \"azurerm\" {\n  features {}\n}",
