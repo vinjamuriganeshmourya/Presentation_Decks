@@ -28,7 +28,7 @@
     },
     "mx35452s44tof6": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T11-B",
       "author": "Pallavi",
       "text": "Add the same ami line in the web block here too.",
