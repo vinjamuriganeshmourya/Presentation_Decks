@@ -68,7 +68,7 @@
     },
     "mx35o815r8xh31": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T21-AN",
       "author": "Pallavi",
       "text": "A delivery tracking page shows the package's current location without exposing the delivery company's entire internal system — just as an output exposes a specific value from a Terraform configuration without revealing all its resources.\n\nchagne to this analogy and chekc the glitches",
