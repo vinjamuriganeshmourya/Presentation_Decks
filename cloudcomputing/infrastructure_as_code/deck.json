@@ -1,0 +1,1370 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Infrastructure as Code",
+  "course": "Cloud Computing",
+  "htmlName": "infrastructure-as-code",
+  "previous": {
+   "title": "CI/CD Pipelines",
+   "items": [
+    "Pipeline Anatomy",
+    "Build & Test Stages",
+    "Container Build & Publish",
+    "Security in the Pipeline",
+    "Deployment & AI Assistance"
+   ]
+  },
+  "agenda": [
+   "Need for Infrastructure as Code",
+   "Declarative vs Imperative",
+   "Providers & Resources",
+   "The Core Workflow",
+   "State, Variables & Outputs"
+  ],
+  "next": "Advanced IaC & Governance"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 24 : Infrastructure as Code"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 23 : CI/CD Pipelines\n1. Pipeline Anatomy: Triggers, jobs, steps & runners; workflow definition as code\n2. Build & Test Stages: Linting, unit tests & quality gates; fail-fast behaviour\n3. Container Build & Publish: Building images in the pipeline; publishing to a registry\n4. Security in the Pipeline: Dependency, image & secret scanning; shift-left security\n5. Deployment & AI Assistance: Automated deployment; approval gates & environment protection; AI-drafted workflows & verification practices"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Need for Infrastructure as Code: Problems with manual provisioning: drift, irreproducibility & no audit trail; infrastructure as a versioned artifact\n2. Declarative vs Imperative: Desired state vs scripted steps; IaC tool landscape: Terraform & AWS CloudFormation compared\n3. Providers & Resources: Provider configuration; resource blocks & attributes; dependencies & the dependency graph\n4. The Core Workflow: init, plan, apply & destroy; reading a plan before apply\n5. State, Variables & Outputs: Purpose of state; the state file; input variables; outputs"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Need for Infrastructure as Code: Problems with manual provisioning: drift, irreproducibility & no audit trail; infrastructure as a versioned artifact"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Manual Provisioning Problem",
+   "title": "Clicking Through Consoles",
+   "lead": "Manual console setup becomes inconsistent across environments\nIaC uses code files to create infrastructure consistently and repeatedly",
+   "points": [
+    {
+     "text": "Config drift: environments slowly diverge from one another",
+     "icon": "i3d:server"
+    },
+    {
+     "text": "Irreproducibility: nobody can rebuild the exact same setup twice",
+     "icon": "i3d:replica"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T01",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Open by asking how a team keeps ten environments identical when each is built by hand. Point to the drift picture and name the three failures: drift, irreproducibility, no audit trail. Interview hook: drift is a common root-cause question for 'why did staging work but production failed'.\""
+  },
+  {
+   "id": "T01-B",
+   "layout": "points",
+   "kicker": "Manual Provisioning Problem",
+   "title": "Clicking Through Consoles",
+   "points": [
+    {
+     "text": "No audit trail: console changes carry no reviewed record of what was intended or why",
+     "icon": "i3d:log"
+    },
+    {
+     "text": "Scaling pain: ten servers mean ten rounds of identical manual work",
+     "icon": "i3d:hourglass"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T01B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Open by asking how a team keeps ten environments identical when each is built by hand. Point to the drift picture and name the three failures: drift, irreproducibility, no audit trail. Interview hook: drift is a common root-cause question for 'why did staging work but production failed'.\""
+  },
+  {
+   "id": "T01-AN",
+   "layout": "analogy",
+   "label": "Analogy: houses from memory and houses from one blueprint",
+   "kicker": "Manual Provisioning Problem",
+   "title": "Clicking Through Consoles",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T01Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T01Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: Builders who put up each house from memory end up with houses that differ in small ways, but builders who follow one blueprint get identical houses every time: just as one IaC file builds every environment the same way. \"Open by asking how a team keeps ten environments identical when each is built by hand. Point to the drift picture and name the three failures: drift, irreproducibility, no audit trail. Interview hook: drift is a common root-cause question for 'why did staging work but production failed'.\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "Drift Mechanism",
+   "title": "How Gaps Appear",
+   "lead": "Drift builds up because manual changes happen outside any record, so the running system and its intended design quietly stop matching",
+   "points": [
+    {
+     "text": "One engineer patches a server directly during an incident",
+     "icon": "i3d:wrench"
+    },
+    {
+     "text": "Another adjusts a setting through the console with no review or recorded reason",
+     "icon": "i3d:laptop"
+    },
+    {
+     "text": "No single file states what the server should look like",
+     "icon": "i3d:doc"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T02",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Explain that CloudTrail records that an API call happened, not the intended desired configuration — that gap is why drift is hard to trace. Ask: why does an unreviewed console change hurt more than a scripted one? Mention this connects directly to the audit-trail gap raised on the previous slide.\""
+  },
+  {
+   "id": "T02-B",
+   "layout": "points",
+   "kicker": "Drift Mechanism",
+   "title": "How Gaps Appear",
+   "points": [
+    {
+     "text": "AWS CloudTrail logs API calls, but not the intended configuration or the reason",
+     "icon": "img:images/aws-cloudtrail.svg"
+    },
+    {
+     "text": "Debugging an outage means comparing servers by hand",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T02B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Explain that CloudTrail records that an API call happened, not the intended desired configuration — that gap is why drift is hard to trace. Ask: why does an unreviewed console change hurt more than a scripted one? Mention this connects directly to the audit-trail gap raised on the previous slide.\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Infra As Artifact",
+   "title": "Code In Git",
+   "lead": "Infrastructure as Code (IaC) treats a server's definition as a file stored in version control, the same system already used for application code, so every change is tracked rather than clicked",
+   "points": [
+    {
+     "text": "Each change is a Git commit with author and timestamp",
+     "icon": "img:images/tech-git.png"
+    },
+    {
+     "text": "A pull request review happens before infrastructure changes",
+     "icon": "i3d:merge"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T03",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Tie this back to the drift problem: a versioned file removes the guesswork about what the server should look like. Note that this is the same commit-review workflow already used for application code. Exam hook: expect a question contrasting configuration drift with a versioned, auditable definition.\""
+  },
+  {
+   "id": "T03-B",
+   "layout": "points",
+   "kicker": "Infra As Artifact",
+   "title": "Code In Git",
+   "points": [
+    {
+     "text": "Rolling back means reverting to a previous commit and applying it",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "The committed file is the single source of truth, not memory",
+     "icon": "i3d:target"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T03B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Tie this back to the drift problem: a versioned file removes the guesswork about what the server should look like. Note that this is the same commit-review workflow already used for application code. Exam hook: expect a question contrasting configuration drift with a versioned, auditable definition.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "Declarative vs Imperative: Desired state vs scripted steps; IaC tool landscape: Terraform & AWS CloudFormation compared"
+  },
+  {
+   "id": "T05",
+   "layout": "points",
+   "kicker": "IaC Approaches Tools",
+   "title": "Two Styles Two Tools",
+   "lead": "Teams writing infrastructure code choose a style for expressing intent and a tool for executing it; both choices shape how reliably a system reaches its target state",
+   "points": [
+    {
+     "text": "Declarative IaC: describes the desired end state only",
+     "icon": "i3d:pin"
+    },
+    {
+     "text": "Imperative IaC: scripts the exact ordered steps to take",
+     "icon": "i3d:list"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T05",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Explain that every IaC tool picks one of two styles for expressing infrastructure, and that Terraform and CloudFormation are the two tools compared in this session. Mention the AWS CloudFormation console's Stacks page as where templates actually run. Interviewers often ask which paradigm a given tool follows. Mention OpenTofu as the open-source community fork of Terraform.\""
+  },
+  {
+   "id": "T05-B",
+   "layout": "points",
+   "kicker": "IaC Approaches Tools",
+   "title": "Two Styles Two Tools",
+   "points": [
+    {
+     "text": "Terraform: multi-cloud tool from HashiCorp, written in HashiCorp Configuration Language (HCL)",
+     "icon": "img:images/tech-terraform.svg"
+    },
+    {
+     "text": "AWS CloudFormation: native AWS service, templates in JSON or YAML",
+     "icon": "img:images/aws-cloudformation.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T05B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Explain that every IaC tool picks one of two styles for expressing infrastructure, and that Terraform and CloudFormation are the two tools compared in this session. Mention the AWS CloudFormation console's Stacks page as where templates actually run. Interviewers often ask which paradigm a given tool follows. Mention OpenTofu as the open-source community fork of Terraform.\""
+  },
+  {
+   "id": "T06",
+   "layout": "lead",
+   "kicker": "Declarative Vs Imperative",
+   "title": "Desired State Vs Steps",
+   "lead": "Stating what the final setup should look like differs from listing each command to build it\nDeclarative Infrastructure as Code (IaC) specifies the desired state and lets the tool work out the steps; imperative IaC is a script of ordered actions the engineer must get right",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "C_T06",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1100,
+   "figH": 300,
+   "notes": "\"Stress that declarative tools converge to the same end state no matter how many times they run, while imperative scripts replay exact commands. Point out that re-running a creation script can create duplicate resources if not scripted carefully. Expect an interview question asking which model Terraform and CloudFormation follow.\""
+  },
+  {
+   "id": "T06-B",
+   "layout": "points",
+   "kicker": "Declarative Vs Imperative",
+   "title": "Desired State Vs Steps",
+   "points": [
+    {
+     "text": "Re-running a declarative configuration gives the same end state, called idempotency",
+     "icon": "i3d:pin"
+    },
+    {
+     "text": "Imperative scripts execute line by line with no automatic diffing",
+     "icon": "i3d:list"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T06B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Stress that declarative tools converge to the same end state no matter how many times they run, while imperative scripts replay exact commands. Point out that re-running a creation script can create duplicate resources if not scripted carefully. Expect an interview question asking which model Terraform and CloudFormation follow.\""
+  },
+  {
+   "id": "T06-C",
+   "layout": "points",
+   "kicker": "Declarative Vs Imperative",
+   "title": "Desired State Vs Steps",
+   "points": [
+    {
+     "text": "Re-running an imperative script can duplicate resources without careful checks",
+     "icon": "i3d:replica"
+    },
+    {
+     "text": "Declarative state drifts visibly when manual changes bypass the tool",
+     "icon": "i3d:eye"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T06C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Stress that declarative tools converge to the same end state no matter how many times they run, while imperative scripts replay exact commands. Point out that re-running a creation script can create duplicate resources if not scripted carefully. Expect an interview question asking which model Terraform and CloudFormation follow.\""
+  },
+  {
+   "id": "T06-AN",
+   "layout": "analogy",
+   "label": "Analogy: a chef given the result and a cook following a recipe",
+   "kicker": "Declarative Vs Imperative",
+   "title": "Desired State Vs Steps",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T06Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T06Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: Cooking a dish by specifying the final taste and result lets the chef decide the steps, while following a fixed recipe requires completing each step in order: just as declarative IaC defines the desired state, while imperative IaC specifies the exact steps to reach it. \"Stress that declarative tools converge to the same end state no matter how many times they run, while imperative scripts replay exact commands. Point out that re-running a creation script can create duplicate resources if not scripted carefully. Expect an interview question asking which model Terraform and CloudFormation follow.\""
+  },
+  {
+   "id": "T07",
+   "layout": "table",
+   "kicker": "Terraform Vs CloudFormation",
+   "title": "Tool Comparison",
+   "lead": "Terraform and CloudFormation both follow the declarative model, so the real choice is about scope, language and portability, not paradigm\nWriting any template still requires telling the tool which cloud provider and resources to manage",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Aspect",
+      "icon": "i3d:list",
+      "weight": 0.7
+     },
+     {
+      "label": "Terraform",
+      "icon": "img:images/tech-terraform.svg",
+      "weight": 1.25
+     },
+     {
+      "label": "AWS CloudFormation",
+      "icon": "img:images/aws-cloudformation.svg",
+      "weight": 1.15
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:globe",
+      "cells": [
+       "Scope",
+       {
+        "text": "Multi-cloud (AWS, Azure, GCP)",
+        "icons": [
+         "img:images/tech-aws.png",
+         "img:images/azure.svg",
+         "img:images/gcp.svg"
+        ]
+       },
+       {
+        "text": "AWS-only",
+        "icons": [
+         "img:images/tech-aws.png"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "Language",
+       "HashiCorp Configuration Language (HCL)",
+       "JSON or YAML template"
+      ]
+     },
+     {
+      "icon": "i3d:database",
+      "cells": [
+       "State tracking",
+       "Separate state file managed by Terraform",
+       "Managed internally by AWS"
+      ]
+     },
+     {
+      "icon": "i3d:terminal",
+      "cells": [
+       "Console/access",
+       "Command-line driven, HCP Terraform (formerly Terraform Cloud) optional",
+       "AWS Console: CloudFormation Stacks page"
+      ]
+     }
+    ],
+    "logo": true,
+    "compact": true,
+    "size": 15
+   },
+   "notes": "\"Explain that multi-cloud teams often pick Terraform while AWS-only shops lean on CloudFormation's native integration. Point to the CloudFormation Stacks page as where templates actually deploy. A common interview question asks why Terraform works across providers while CloudFormation does not.\""
+  },
+  {
+   "id": "T07-B",
+   "layout": "lead",
+   "kicker": "Terraform Vs CloudFormation",
+   "title": "Tool Comparison",
+   "lead": "Multi-cloud estates favour Terraform's portability, while AWS-only shops lean on CloudFormation's native integration; the next step is tracing how either tool actually runs a change",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "B_T07B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1100,
+   "figH": 320,
+   "notes": "\"Explain that multi-cloud teams often pick Terraform while AWS-only shops lean on CloudFormation's native integration. Point to the CloudFormation Stacks page as where templates actually deploy. A common interview question asks why Terraform works across providers while CloudFormation does not.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "Providers & Resources: Provider configuration; resource blocks & attributes; dependencies & the dependency graph"
+  },
+  {
+   "id": "T08",
+   "layout": "points",
+   "kicker": "Terraform Building Blocks",
+   "title": "Provider, Resource, Graph",
+   "lead": "A Terraform configuration is built from three connected pieces: a provider that names the target cloud, resource blocks that describe what to create there, and the links between those blocks",
+   "points": [
+    {
+     "text": "Provider: the plugin plus region and credentials that point Terraform at a cloud",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "Resource block: one infrastructure object and its settings",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "Dependency: one resource needing another's output first",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "Dependency graph: the order Terraform builds things in",
+     "icon": "i3d:graph"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T08",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Set up the three pieces before going deep on each. Mention that the plan/apply loop comes later in the session; first look inside the configuration file itself. Exam angle: ask what a provider block configures versus a resource block.\""
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Provider Configuration",
+   "title": "Naming The Target",
+   "lead": "A provider is the plugin that lets Terraform speak to a specific cloud's API; the provider block tells Terraform which cloud, which account, and which region to act on",
+   "points": [
+    {
+     "text": "Declares the cloud: AWS, Azure, GCP or another target",
+     "icon": "i3d:cloud"
+    },
+    {
+     "text": "Sets region: for example, `ap-south-1` for Mumbai",
+     "icon": "i3d:pin"
+    },
+    {
+     "text": "Credentials are better read from the environment or an IAM role than written in the file",
+     "icon": "i3d:key"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "D_T09",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Point out the provider block is configuration, not code logic — just naming the target and its region. Note this is a one-time setup at the top of a Terraform project. Exam hook: ask why multi-cloud Terraform needs multiple provider blocks.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "points",
+   "kicker": "Provider Configuration",
+   "title": "Naming The Target",
+   "points": [
+    {
+     "text": "`required_providers` pins the provider version so every run behaves the same",
+     "icon": "i3d:lock"
+    },
+    {
+     "text": "Multiple providers allowed for multi-cloud configurations",
+     "icon": "i3d:cloud"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "D_T09B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Point out the provider block is configuration, not code logic — just naming the target and its region. Note this is a one-time setup at the top of a Terraform project. Exam hook: ask why multi-cloud Terraform needs multiple provider blocks.\""
+  },
+  {
+   "id": "T09-AN",
+   "layout": "analogy",
+   "label": "Analogy: choosing the courier company for a delivery",
+   "kicker": "Provider Configuration",
+   "title": "Naming The Target",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T09Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T09Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A provider is like choosing which courier company handles a delivery: the address format and pickup rules differ by company, exactly as the same resource type is created differently by each provider's plugin. \"Point out the provider block is configuration, not code logic — just naming the target and its region. Note this is a one-time setup at the top of a Terraform project. Exam hook: ask why multi-cloud Terraform needs multiple provider blocks.\""
+  },
+  {
+   "id": "T10",
+   "layout": "lead",
+   "kicker": "Resource Blocks",
+   "title": "Type, Name, Attributes",
+   "lead": "Each infrastructure object a configuration manages is written as one resource block, identified by its type and a local name, with attributes describing its desired settings",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "D_T10",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figW": 1100,
+   "figH": 340,
+   "notes": "\"Walk through the type-name-attribute pattern line by line on the sample block. Stress that the local name is only for referencing inside the configuration, never the real cloud resource name. Exam hook: ask what identifies a resource uniquely inside the state.\""
+  },
+  {
+   "id": "T10-B",
+   "layout": "table",
+   "kicker": "Resource Blocks",
+   "title": "Type, Name, Attributes",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Part",
+      "icon": "i3d:cubes",
+      "weight": 0.8
+     },
+     {
+      "label": "Example",
+      "icon": "i3d:code",
+      "weight": 1.25
+     },
+     {
+      "label": "Meaning",
+      "icon": "i3d:doc",
+      "weight": 1.25
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:cube",
+      "cells": [
+       "Resource type",
+       "`aws_instance`",
+       "Which object kind Terraform manages"
+      ]
+     },
+     {
+      "icon": "i3d:tag",
+      "cells": [
+       "Local name",
+       "`web_server`",
+       "How this block is referenced elsewhere"
+      ]
+     },
+     {
+      "icon": "i3d:toggle",
+      "cells": [
+       "Attribute",
+       "`instance_type = \"t3.micro\"`",
+       "A configurable property of the object"
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "Reference",
+       "`aws_instance.web_server.id`",
+       "Another block reading this resource's output"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Walk through the type-name-attribute pattern line by line on the sample block. Stress that the local name is only for referencing inside the configuration, never the real cloud resource name. Exam hook: ask what identifies a resource uniquely inside the state.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Resource Dependencies",
+   "title": "Implicit And Explicit",
+   "lead": "A resource often needs a value another resource produces, for instance a server needing the ID of the network it sits in; Terraform tracks this link automatically from the reference in the code",
+   "points": [
+    {
+     "text": "Implicit dependency: one block's attribute references another block",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "Explicit dependency: `depends_on` forces an order with no reference",
+     "icon": "i3d:flag"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "D_T11",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Explain that most dependencies need no special keyword — referencing an attribute is enough. Mention depends_on only for the rare case with no attribute link, such as an IAM permission needed before an action runs. Exam hook: ask the difference between implicit and explicit dependency.\""
+  },
+  {
+   "id": "T11-B",
+   "layout": "points",
+   "kicker": "Resource Dependencies",
+   "title": "Implicit And Explicit",
+   "points": [
+    {
+     "text": "Terraform infers creation order from these references alone",
+     "icon": "i3d:graph"
+    },
+    {
+     "text": "A changed upstream resource triggers recalculation downstream",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "D_T11B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Explain that most dependencies need no special keyword — referencing an attribute is enough. Mention depends_on only for the rare case with no attribute link, such as an IAM permission needed before an action runs. Exam hook: ask the difference between implicit and explicit dependency.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Dependency Graph",
+   "title": "Build Order Resolved",
+   "lead": "Terraform assembles every resource and its references into a directed graph before touching the cloud, then walks that graph to decide what can be built in parallel and what must wait",
+   "points": [
+    {
+     "text": "Nodes: each resource and data source in the configuration",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "Edges: a dependency from one resource to another",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T12",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 330,
+   "pointsW": 520,
+   "notes": "\"Use the graph to explain why Terraform can create unrelated resources at the same time instead of strictly one after another. Point to the independent node as something built in parallel with the chain. Exam hook: ask what happens if two resources reference each other, creating a cycle.\""
+  },
+  {
+   "id": "T12-B",
+   "layout": "points",
+   "kicker": "Dependency Graph",
+   "title": "Build Order Resolved",
+   "points": [
+    {
+     "text": "Independent resources are created in parallel for speed",
+     "icon": "i3d:bolt"
+    },
+    {
+     "text": "A cycle in the graph is rejected before any apply runs",
+     "icon": "i3d:stop"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T12B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 330,
+   "pointsW": 520,
+   "note": {
+    "text": "With the build order fixed, Terraform can next work out exactly which resources a change would affect: that calculation is what the plan step shows before anything is applied",
+    "tone": "info",
+    "bg": "blue"
+   },
+   "notes": "\"Use the graph to explain why Terraform can create unrelated resources at the same time instead of strictly one after another. Point to the independent node as something built in parallel with the chain. Exam hook: ask what happens if two resources reference each other, creating a cycle.\""
+  },
+  {
+   "id": "S-QUIZ-1",
+   "layout": "quiz",
+   "notes": "Mid-session quiz (sections 1-3). Q1. Name the three failures of manual provisioning. Answer: Config drift, irreproducibility and no audit trail. Q2. What does AWS CloudTrail not record? Answer: The intended configuration and the reason for a change. Q3. What does re-running a declarative configuration give? Answer: The same end state (idempotency). Q4. Which model do Terraform and CloudFormation follow? Answer: Both are declarative. Q5. What does a provider block set? Answer: The cloud, the account and the region Terraform acts on. Q6. What is the difference between an implicit and an explicit dependency? Answer: Implicit comes from an attribute reference; explicit is forced with depends_on. Q7. What happens to a cycle in the dependency graph? Answer: It is rejected before any apply runs."
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "The Core Workflow: init, plan, apply & destroy; reading a plan before apply"
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "Terraform Workflow Loop",
+   "title": "Four Core Commands",
+   "lead": "Resource blocks and the dependency graph only describe infrastructure; a fixed command cycle actually builds, checks and removes it, using a state file where Terraform records the resources it manages",
+   "points": [
+    {
+     "text": "`init`: downloads provider plugins, sets up the backend",
+     "icon": "i3d:download"
+    },
+    {
+     "text": "`plan`: computes the difference, config versus current state",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "`apply`: executes that difference against the real account",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "`destroy`: removes every resource the state file tracks",
+     "icon": "i3d:trash"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T13",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Walk the loop once before detailing each command. Mention this cycle repeats for every change to a Terraform project, from a terminal pointed at an AWS account.\""
+  },
+  {
+   "id": "T14",
+   "layout": "points",
+   "kicker": "Init And Plan",
+   "title": "Setup And Preview",
+   "lead": "Init prepares the working directory before anything is read for differences; plan then previews exactly what would change",
+   "points": [
+    {
+     "text": "`init` creates a `.terraform` folder with downloaded plugins",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "`init` configures the backend that stores the state file",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "F_T14",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Stress that init is a one-time setup step per directory, re-run only when providers or backends change. Interviewers often ask why plan is read-only.\""
+  },
+  {
+   "id": "T14-B",
+   "layout": "points",
+   "kicker": "Init And Plan",
+   "title": "Setup And Preview",
+   "points": [
+    {
+     "text": "`plan` refreshes live resources and compares them with the configuration",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "`plan` output is never applied automatically, only displayed",
+     "icon": "i3d:eye"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "F_T14B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Stress that init is a one-time setup step per directory, re-run only when providers or backends change. Interviewers often ask why plan is read-only.\""
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Apply And Destroy",
+   "title": "Executing The Change",
+   "lead": "Apply turns an approved plan into real AWS resources, while destroy reverses the whole cycle by removing everything the state file lists",
+   "points": [
+    {
+     "text": "`apply` asks for confirmation unless a saved plan file is provided",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "`apply` can consume a saved plan file, so exactly the reviewed changes run",
+     "icon": "i3d:doc"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T15",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Point out that apply without a saved plan re-plans first, which can differ if the account changed meanwhile. Ask: why does destroy need the same state file as apply?\""
+  },
+  {
+   "id": "T15-B",
+   "layout": "points",
+   "kicker": "Apply And Destroy",
+   "title": "Executing The Change",
+   "points": [
+    {
+     "text": "`destroy` deletes every tracked resource, not just one",
+     "icon": "i3d:trash"
+    },
+    {
+     "text": "`destroy` can delete resources along with their data, so it is tested in non-production first",
+     "icon": "i3d:alert"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T15B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Point out that apply without a saved plan re-plans first, which can differ if the account changed meanwhile. Ask: why does destroy need the same state file as apply?\""
+  },
+  {
+   "id": "T16",
+   "layout": "table",
+   "kicker": "Reading A Plan",
+   "title": "Before Applying Changes",
+   "lead": "A plan output lists every change by a symbol before any resource is touched, letting the engineer catch an unintended change",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Symbol",
+      "icon": "i3d:code",
+      "weight": 0.6
+     },
+     {
+      "label": "Meaning",
+      "icon": "i3d:doc",
+      "weight": 1.6
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:plus",
+      "cells": [
+       "`+`",
+       "Resource will be created"
+      ]
+     },
+     {
+      "icon": "i3d:minus",
+      "cells": [
+       "`-`",
+       "Resource will be destroyed"
+      ]
+     },
+     {
+      "icon": "i3d:refresh",
+      "cells": [
+       "`~`",
+       "Resource updated in place"
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       "`-/+`",
+       "Resource replaced: destroyed, then recreated"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Have the class spot the -/+ symbol first and explain it means a forced replacement, not a safe in-place update. Reading this summary line carefully before typing yes is what separates a controlled change from accidental downtime. Contrast it with an instance_type change, which AWS applies in place. State, covered next, is what the plan compares against.\""
+  },
+  {
+   "id": "T16-B",
+   "layout": "lead",
+   "kicker": "Reading A Plan",
+   "title": "Before Applying Changes",
+   "lead": "Changing instance_type on aws_instance.web is shown as \"~\" because AWS can resize it in place, but changing its ami is shown as \"-/+\" because that attribute forces replacement; the summary then reads: Plan: 1 to add, 0 to change, 1 to destroy",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "F_T16B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1100,
+   "figH": 320,
+   "notes": "\"Have the class spot the -/+ symbol first and explain it means a forced replacement, not a safe in-place update. Reading this summary line carefully before typing yes is what separates a controlled change from accidental downtime. Contrast it with an instance_type change, which AWS applies in place. State, covered next, is what the plan compares against.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "State, Variables & Outputs: Purpose of state; the state file; input variables; outputs"
+  },
+  {
+   "id": "T17",
+   "layout": "points",
+   "kicker": "IaC Data Landscape",
+   "title": "Three Supporting Pieces",
+   "lead": "Beyond providers and resource blocks, three mechanisms let a configuration track reality, stay reusable, and share results",
+   "points": [
+    {
+     "text": "State: records what Terraform has actually created",
+     "icon": "i3d:book"
+    },
+    {
+     "text": "Input variables: feed different values into one configuration",
+     "icon": "i3d:form"
+    },
+    {
+     "text": "Outputs: publish results for scripts or other modules",
+     "icon": "i3d:receipt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "G_T17",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Set up the three pieces as the plumbing behind the apply workflow, not new resource types. Mention each will be opened in turn. Hook: interviewers often ask what state actually is for.\""
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "Why State Exists",
+   "title": "Purpose Of State",
+   "lead": "Terraform keeps its own record of every resource it built, called state, mapping each resource block to the real resource's unique ID",
+   "points": [
+    {
+     "text": "Lets Terraform compute only what changed since last apply",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Makes drift detectable by comparing state to real infrastructure",
+     "icon": "i3d:eye"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "G_T18",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Stress that state is Terraform's memory, not a configuration file. Use the passbook line verbally before naming state formally. Exam hook: ask what breaks if the state file is lost or edited by hand.\""
+  },
+  {
+   "id": "T18-B",
+   "layout": "points",
+   "kicker": "Why State Exists",
+   "title": "Purpose Of State",
+   "points": [
+    {
+     "text": "Tracks resource dependencies for correct create and destroy order",
+     "icon": "i3d:graph"
+    },
+    {
+     "text": "May contain sensitive attribute values, so access must be restricted",
+     "icon": "i3d:lock"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "G_T18B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Stress that state is Terraform's memory, not a configuration file. Use the passbook line verbally before naming state formally. Exam hook: ask what breaks if the state file is lost or edited by hand.\""
+  },
+  {
+   "id": "T18-AN",
+   "layout": "analogy",
+   "label": "Analogy: a librarian's register",
+   "kicker": "Why State Exists",
+   "title": "Purpose Of State",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T18Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T18Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A librarian's register links each borrower to the exact book ID they took, so the librarian knows what is out without searching every shelf: just as Terraform's state links each resource block to the real resource ID, so it knows what it manages without searching the whole cloud account. \"Stress that state is Terraform's memory, not a configuration file. Use the passbook line verbally before naming state formally. Exam hook: ask what breaks if the state file is lost or edited by hand.\""
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "Inside State File",
+   "title": "Format And Backend",
+   "lead": "The state is a JSON file holding every managed resource's attributes and metadata, and where it lives changes how safely a team can share it",
+   "points": [
+    {
+     "text": "Local backend: single `terraform.tfstate` file on one machine",
+     "icon": "i3d:laptop"
+    },
+    {
+     "text": "Remote backend: shared storage, commonly an Amazon S3 bucket",
+     "icon": "img:images/aws-s3.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "G_T19",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Point out that losing or corrupting this file is a common real incident, hence the locking and remote storage. Name S3 with native locking as the standard team setup, noting that older setups paired S3 with DynamoDB. Exam hook: ask why two engineers applying at once without locking is dangerous.\""
+  },
+  {
+   "id": "T19-B",
+   "layout": "points",
+   "kicker": "Inside State File",
+   "title": "Format And Backend",
+   "points": [
+    {
+     "text": "State locking: the S3 backend can lock natively with `use_lockfile`",
+     "icon": "i3d:lock",
+     "at": 1
+    },
+    {
+     "text": "Older setups used a DynamoDB table",
+     "icon": "img:images/aws-dynamodb.svg",
+     "at": 1
+    },
+    {
+     "text": "Drift surfaces when plan compares state against live resources",
+     "icon": "i3d:eye",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "G_T19B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Point out that losing or corrupting this file is a common real incident, hence the locking and remote storage. Name S3 with native locking as the standard team setup, noting that older setups paired S3 with DynamoDB. Exam hook: ask why two engineers applying at once without locking is dangerous.\""
+  },
+  {
+   "id": "T20",
+   "layout": "points",
+   "kicker": "Input Variables",
+   "title": "Parameterizing Configuration",
+   "lead": "Hardcoding a region or instance size forces a rewrite for every environment\nAn input variable lets one configuration accept a different value at run time",
+   "points": [
+    {
+     "text": "Type constraint and optional default narrow accepted values",
+     "icon": "i3d:filter"
+    },
+    {
+     "text": "Supplied via a variables file, CLI flag or environment variable",
+     "icon": "i3d:form"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "K_T20",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Emphasise that variables are what make one configuration reusable across environments rather than copy-pasted. Point to the type and default fields as the two most interview-tested parts. Hook: ask what a validation block checks before apply even starts.\""
+  },
+  {
+   "id": "T20-B",
+   "layout": "points",
+   "kicker": "Input Variables",
+   "title": "Parameterizing Configuration",
+   "points": [
+    {
+     "text": "Validation blocks reject malformed or out-of-range values early",
+     "icon": "i3d:shield"
+    },
+    {
+     "text": "Marked sensitive to hide values from plan and apply output (they still appear in state)",
+     "icon": "i3d:mask"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "K_T20B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Emphasise that variables are what make one configuration reusable across environments rather than copy-pasted. Point to the type and default fields as the two most interview-tested parts. Hook: ask what a validation block checks before apply even starts.\""
+  },
+  {
+   "id": "T20-AN",
+   "layout": "analogy",
+   "label": "Analogy: one job application form, filled by each applicant",
+   "kicker": "Input Variables",
+   "title": "Parameterizing Configuration",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T20Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T20Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A job application form keeps the same blank fields for every applicant, while each person fills them differently: just as a Terraform variable keeps the configuration fixed while its supplied value changes per run. \"Emphasise that variables are what make one configuration reusable across environments rather than copy-pasted. Point to the type and default fields as the two most interview-tested parts. Hook: ask what a validation block checks before apply even starts.\""
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Output Values",
+   "title": "Exposing Results",
+   "lead": "A value such as a created server's public address exists only inside that resource once it is built\nAn output block exposes it after apply, so it becomes a result the operator reads or another configuration consumes",
+   "points": [
+    {
+     "text": "Declared with a name and the expression it exposes",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Printed to the terminal automatically after a successful apply",
+     "icon": "i3d:terminal"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "K_T21",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Clarify outputs are read-only — they do not create anything, only surface a value already computed. Point to the printed output line as what an operator actually sees. Exam hook: ask how one module passes a value to another module.\""
+  },
+  {
+   "id": "T21-B",
+   "layout": "points",
+   "kicker": "Output Values",
+   "title": "Exposing Results",
+   "points": [
+    {
+     "text": "Read by other modules through a module reference",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "Marked sensitive to suppress display of secret values (still stored in state)",
+     "icon": "i3d:mask"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "K_T21B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "notes": "\"Clarify outputs are read-only — they do not create anything, only surface a value already computed. Point to the printed output line as what an operator actually sees. Exam hook: ask how one module passes a value to another module.\""
+  },
+  {
+   "id": "T21-AN",
+   "layout": "analogy",
+   "label": "Analogy: a shop receipt",
+   "kicker": "Output Values",
+   "title": "Exposing Results",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T21Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T21Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A shop receipt prints only the final bill, not the shop's full stock ledger: just as an output exposes one computed value from a configuration without revealing everything it holds. \"Clarify outputs are read-only — they do not create anything, only surface a value already computed. Point to the printed output line as what an operator actually sees. Exam hook: ask how one module passes a value to another module.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Infrastructure as Code. Q1. What is configuration drift? Answer: Environments slowly diverging because of manual changes made outside any record. Q2. How is an infrastructure change rolled back with IaC? Answer: Revert to a previous commit and apply it. Q3. Name the four core Terraform commands. Answer: init, plan, apply and destroy. Q4. Is plan output applied automatically? Answer: No, it is only displayed. Q5. What does the -/+ symbol mean in a plan? Answer: The resource is replaced: destroyed, then recreated. Q6. What does Terraform state map? Answer: Each resource block to the real resource's unique ID. Q7. Why lock remote state? Answer: So two engineers cannot apply at once. Q8. Does marking a variable sensitive keep it out of state? Answer: No, it is hidden from plan and apply output but still appears in state."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Need for Infrastructure as Code: Problems with manual provisioning: drift, irreproducibility & no audit trail; infrastructure as a versioned artifact\n2. Declarative vs Imperative: Desired state vs scripted steps; IaC tool landscape: Terraform & AWS CloudFormation compared\n3. Providers & Resources: Provider configuration; resource blocks & attributes; dependencies & the dependency graph\n4. The Core Workflow: init, plan, apply & destroy; reading a plan before apply\n5. State, Variables & Outputs: Purpose of state; the state file; input variables; outputs"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Advanced IaC & Governance"
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
