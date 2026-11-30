@@ -17,6 +17,14 @@
       "author": "Pallavi",
       "text": "Add an ami line in the web_server block.\n\nresource \"aws_instance\" \"web_server\" {\n  ami           = \"ami-0abcdef1234567890\"\n  instance_type = \"t3.micro\"\n}\n\nresource \"aws_eip\" \"web_ip\" {\n  instance = aws_instance.web_server.id\n}",
       "at": 1796035308318
+    },
+    "mx353lfmzte42n": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T11",
+      "author": "Pallavi",
+      "text": "Add an ami line in the web block.\n\nresource \"aws_instance\" \"web\" {\n  ami           = \"ami-0abcdef1234567890\"\n  instance_type = \"t3.micro\"\n  subnet_id     = aws_subnet.app.id\n  depends_on    = [aws_iam_role_policy.app]\n}",
+      "at": 1796035392077
     }
   }
 }
