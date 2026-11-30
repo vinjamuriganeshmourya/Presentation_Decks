@@ -298,7 +298,7 @@
     }
    },
    "figH": 380,
-   "pointsW": 560,
+   "pointsW": 600,
    "notes": "\"Explain that an oversized context is a common cause of slow builds even when code barely changed. Point to .dockerignore as the direct fix. Exam hook: ask why a build fails to find a file placed outside its folder.\""
   },
   {
@@ -1272,7 +1272,7 @@
     }
    },
    "figH": 380,
-   "pointsW": 560,
+   "pointsW": 600,
    "notes": "\"Emphasise the layer-by-layer transfer: only changed layers move, which is why repeated pushes of a similar image are fast. Mention a cloud registry such as Amazon ECR as where this exact flow happens.\""
   },
   {
