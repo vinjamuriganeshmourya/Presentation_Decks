@@ -23,9 +23,10 @@ import subnetMark from '../images/aws-private-subnet.svg'
  *
  *   slide 24 D_T09   566 x 380  the provider file: provider "aws" -> AWS (Azure, GCP faint) (1); region -> Mumbai (2);
  *                               credentials ride in from Environment and IAM Role, a crossed key inside the file (3)
- *   slide 25 D_T09B  566 x 380  the same stage: required_providers lit, a padlock on the version, the version line wired
- *                               to two runs that end the same (1); a provider "azurerm" block, wired to Azure (2)
- *   slide 27 D_T10  1100 x 340  (lead) the annotated resource blocks: Type (1), Name (2), Attribute (3), Reference (4),
+ *   slide 25 D_T09B  566 x 460  the same stage, the file with azurerm in required_providers: required_providers lit, a
+ *                               padlock on each version, the aws version line wired to two runs that end the same (1);
+ *                               a provider "azurerm" block, wired to Azure (2)
+ *   slide 27 D_T10  1100 x 364  (lead) the annotated resource blocks: Type (1), Name (2), Attribute (3), Reference (4),
  *                               each pill wired to its token; the EC2 instance and the Elastic IP to the right
  *   slide 29 D_T11   566 x 380  subnet and instance blocks stacked: subnet_id arrow to the subnet block (1);
  *                               depends_on line appears, wired to the IAM policy tile with a flag (2)
@@ -257,75 +258,109 @@ const C9_ROWS: Row[] = [
   { s: ['  features {}'] },
   { s: ['}'] },
 ]
+/*
+ * Slide 25 (review 2026-11-30): required_providers also pins azurerm (rows 6-9), so the file is 20 rows. The stage grows
+ * to 566 x 460 (figH 460 on T09-B), the card moves left (x 122) for the wider source line, the right column moves out
+ * (x 522) so both lanes (x 472, 486) fit between the card and the marks, and the columns spread down the taller stage.
+ */
+const P25 = { ...P, H: 460, RX: 522, LX: 56, LANE: 104, GCPY: 70, AWSY: 160, MUMY: 250, AZY: 370, ENVY: 216, KEYY: 296, IAMY: 376, AWSL: 472, MUML: 486 }
+const C9B_ROWS: Row[] = [
+  ...C9_ROWS.slice(0, 6),
+  { s: ['    azurerm = {'] },
+  { s: ['      source  = "hashicorp/azurerm"'] },
+  { s: ['      version = ', { t: '"~> 4.0"', id: 'ver2' }] },
+  { s: ['    }'] },
+  ...C9_ROWS.slice(6),
+]
 const C9: CodeSpec = { x: 132, y: 20, pad: 20, lh: 20, fs: 14, rows: C9_ROWS, w: cardW(C9_ROWS, 14, 20) }
-const C9R = C9.x + C9.w // the card's right edge
-const L9 = codeLayout(C9, () => true)
-const RL = P.RX - P.TS / 2 // the right column's tiles' left edge
-const LR = P.LX + P.TS / 2 // the left column's tiles' right edge
-const P_AWS: Pt[] = [[C9R, L9.mid(9)], [448, L9.mid(9)], [448, P.AWSY], [RL, P.AWSY]]
-const P_MUM: Pt[] = [[C9R, L9.mid(10)], [462, L9.mid(10)], [462, P.MUMY], [RL, P.MUMY]]
-const P_AZ: Pt[] = [[C9R, L9.mid(13)], [RL, P.AZY]]
-const P_RUN1: Pt[] = [[C9.x, L9.mid(4)], [P.LANE, L9.mid(4)], [P.LANE, P.RUN1], [LR, P.RUN1]]
-const P_RUN2: Pt[] = [[C9.x, L9.mid(4)], [P.LANE, L9.mid(4)], [P.LANE, P.RUN2], [LR, P.RUN2]]
-const P_ENV: Pt[] = [[LR, P.ENVY], [P.LANE, P.ENVY], [P.LANE, P.KEYY - 8], [LR, P.KEYY - 8]]
-const P_IAM: Pt[] = [[LR, P.IAMY], [P.LANE, P.IAMY], [P.LANE, P.KEYY + 8], [LR, P.KEYY + 8]]
-const R_AWS = K.ride('p-aws', P_AWS, 0.1, 1.4, P.PER)
-const R_MUM = K.ride('p-mum', P_MUM, 0.6, 1.8, P.PER)
-const R_AZ = K.ride('p-az', P_AZ, 0.2, 1.2, P.PER)
-const R_ENV = K.ride('p-env', P_ENV, 0.1, 1.3, 3.2, 0.9)
-const R_IAM = K.ride('p-iam', P_IAM, 1.7, 3.0, 3.2, 0.9)
-const R_V1 = K.ride('p-v1', P_RUN1, 0.2, 1.6, 2.8, 0.9)
-const R_V2 = K.ride('p-v2', P_RUN2, 0.2, 1.2, 2.8, 0.9)
-const KEY_X = C9R - 40 // the crossed key, inside the file beside the provider block
-const VER = segX(C9, 4, 'ver')
+const C9B: CodeSpec = { x: 122, y: 20, pad: 20, lh: 20, fs: 14, rows: C9B_ROWS, w: cardW(C9B_ROWS, 14, 20) }
+
+/** every position on the provider stage, from its code card and its column constants (rows: the version line, the
+ *  provider "aws" line, its region line, the provider "azurerm" line) */
+function providerGeo(c: CodeSpec, q: typeof P & { AWSL?: number; MUML?: number }, r: { ver: number; aws: number; reg: number; az: number }) {
+  const cr = c.x + c.w // the card's right edge
+  const L = codeLayout(c, () => true)
+  const RL = q.RX - q.TS / 2 // the right column's tiles' left edge
+  const LR = q.LX + q.TS / 2 // the left column's tiles' right edge
+  const awsL = q.AWSL ?? 448
+  const mumL = q.MUML ?? 462
+  const aws: Pt[] = [[cr, L.mid(r.aws)], [awsL, L.mid(r.aws)], [awsL, q.AWSY], [RL, q.AWSY]]
+  const mum: Pt[] = [[cr, L.mid(r.reg)], [mumL, L.mid(r.reg)], [mumL, q.MUMY], [RL, q.MUMY]]
+  const az: Pt[] = [[cr, L.mid(r.az)], [RL, q.AZY]]
+  const run1: Pt[] = [[c.x, L.mid(r.ver)], [q.LANE, L.mid(r.ver)], [q.LANE, q.RUN1], [LR, q.RUN1]]
+  const run2: Pt[] = [[c.x, L.mid(r.ver)], [q.LANE, L.mid(r.ver)], [q.LANE, q.RUN2], [LR, q.RUN2]]
+  const env: Pt[] = [[LR, q.ENVY], [q.LANE, q.ENVY], [q.LANE, q.KEYY - 8], [LR, q.KEYY - 8]]
+  const iam: Pt[] = [[LR, q.IAMY], [q.LANE, q.IAMY], [q.LANE, q.KEYY + 8], [LR, q.KEYY + 8]]
+  return { c, q, r, L, aws, mum, az, run1, run2, env, iam, keyX: cr - 40, ver: segX(c, r.ver, 'ver') }
+}
+type ProvGeo = ReturnType<typeof providerGeo> & { R: Record<'aws' | 'mum' | 'az' | 'env' | 'iam' | 'v1' | 'v2', string> }
+const provRides = (g: ReturnType<typeof providerGeo>, k: string): ProvGeo => ({
+  ...g,
+  R: {
+    aws: K.ride(`p${k}-aws`, g.aws, 0.1, 1.4, P.PER),
+    mum: K.ride(`p${k}-mum`, g.mum, 0.6, 1.8, P.PER),
+    az: K.ride(`p${k}-az`, g.az, 0.2, 1.2, P.PER),
+    env: K.ride(`p${k}-env`, g.env, 0.1, 1.3, 3.2, 0.9),
+    iam: K.ride(`p${k}-iam`, g.iam, 1.7, 3.0, 3.2, 0.9),
+    v1: K.ride(`p${k}-v1`, g.run1, 0.2, 1.6, 2.8, 0.9),
+    v2: K.ride(`p${k}-v2`, g.run2, 0.2, 1.2, 2.8, 0.9),
+  },
+})
+const G24 = provRides(providerGeo(C9, P, { ver: 4, aws: 9, reg: 10, az: 13 }), '')
+const G25 = provRides(providerGeo(C9B, P25, { ver: 4, aws: 13, reg: 14, az: 17 }), '25')
+const VER2 = segX(C9B, 8, 'ver2')
 
 function ProviderStage({ p, second }: { p: Record<string, unknown>; second: boolean }) {
   const { hot, s } = useBuild(p, 2200)
+  const g = second ? G25 : G24
+  const { q, L, R: RD } = g
   const A = (n: number) => second || s(n) // slide 24's parts (all there on slide 25)
   const B = (n: number) => second && s(n) // slide 25's parts
   const ha = (n: number) => !second && hot === n - 1
   const hb = (n: number) => second && hot === n - 1
-  const shown = (i: number) => i <= 11 || B(2)
-  const litRows = ha(1) ? [9] : ha(2) ? [10] : ha(3) ? [9, 10, 11] : hb(1) ? [1, 2, 3, 4, 5, 6] : hb(2) ? [9, 13, 14, 15] : []
+  /* slide 24: rows 0-11, the azurerm block inserted on slide 25's press 2; slide 25: the provider "azurerm" block (rows 16-19) inserted on press 2 */
+  const shown = second ? (i: number) => i <= 15 || B(2) : (i: number) => i <= 11 || B(2)
+  const litRows = ha(1) ? [9] : ha(2) ? [10] : ha(3) ? [9, 10, 11] : hb(1) ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : hb(2) ? [6, 7, 8, 9, 13, 17, 18, 19] : []
   const awsLit = ha(1) || hb(2)
   return (
-    <Frame w={P.W} h={P.H}>
-      <CodeCard c={C9} shown={shown} litRows={litRows} litMarks={hb(1) ? ['ver'] : []} />
+    <Frame w={q.W} h={q.H}>
+      <CodeCard c={g.c} shown={shown} litRows={litRows} litMarks={hb(1) ? ['ver', 'ver2'] : []} />
       {/* point 1: the provider names the cloud: AWS, the other targets faint above and below it */}
-      <W pts={P_AWS} head={9} on={A(1)} lit={awsLit} />
-      <Token cls={R_AWS} size={8} on={A(1)} />
-      <Node x={P.RX} y={P.GCPY} mark={gcpMark} size={P.TS} label="GCP" on={A(1)} dim delay={160} w={80} />
-      <Node x={P.RX} y={P.AWSY} mark={awsMark} size={P.TS} label="AWS" on={A(1)} lit={awsLit} w={80} />
-      <Node x={P.RX} y={P.AZY} mark={azureMark} size={P.TS} label="Azure" on={A(1)} dim={!B(2)} lit={hb(2)} delay={240} w={80} />
+      <W pts={g.aws} head={9} on={A(1)} lit={awsLit} />
+      <Token cls={RD.aws} size={8} on={A(1)} />
+      <Node x={q.RX} y={q.GCPY} mark={gcpMark} size={q.TS} label="GCP" on={A(1)} dim delay={160} w={80} />
+      <Node x={q.RX} y={q.AWSY} mark={awsMark} size={q.TS} label="AWS" on={A(1)} lit={awsLit} w={80} />
+      <Node x={q.RX} y={q.AZY} mark={azureMark} size={q.TS} label="Azure" on={A(1)} dim={!B(2)} lit={hb(2)} delay={240} w={80} />
       {/* point 2: the region, Mumbai */}
-      <W pts={P_MUM} head={9} on={A(2)} lit={ha(2)} />
-      <Token cls={R_MUM} size={8} on={A(2)} />
-      <Node x={P.RX} y={P.MUMY} icon="pin" size={P.TS} label="Mumbai" on={A(2)} lit={ha(2)} loop="bob" t={2.4} w={80} />
+      <W pts={g.mum} head={9} on={A(2)} lit={ha(2)} />
+      <Token cls={RD.mum} size={8} on={A(2)} />
+      <Node x={q.RX} y={q.MUMY} icon="pin" size={q.TS} label="Mumbai" on={A(2)} lit={ha(2)} loop="bob" t={2.4} w={80} />
       {/* point 3: credentials come from outside the file; a key written into the file is crossed out */}
-      <Show on={A(3)} style={{ ...box(KEY_X - 17, L9.mid(10) - 17, 34, 34), zIndex: 4 }}>
+      <Show on={A(3)} style={{ ...box(g.keyX - 17, L.mid(g.r.reg) - 17, 34, 34), zIndex: 4 }}>
         <div style={{ position: 'relative', width: 34, height: 34, opacity: 0.6 }}>
           <Plinth size={34}><Ico3D name="key" size={24} loop="none" /></Plinth>
         </div>
       </Show>
-      <Disc x={KEY_X + 15} y={L9.mid(10) + 13} size={20} cross on={A(3)} z={5} />
-      <W pts={P_ENV} head={8} on={A(3)} lit={ha(3)} />
-      <W pts={P_IAM} head={8} on={A(3)} lit={ha(3)} delay={140} />
-      <Rider cls={R_ENV} icon="key" size={20} on={A(3)} />
-      <Rider cls={R_IAM} icon="key" size={20} on={A(3)} />
-      <Node x={P.LX} y={P.ENVY} icon="terminal" size={P.TS} label="Environment" on={A(3)} lit={ha(3)} loop="pulse" t={2.6} w={84} />
-      <Node x={P.LX} y={P.KEYY} icon="key" size={P.TS} label="Credentials" on={A(3)} lit={ha(3)} loop="glint" w={84} delay={120} />
-      <Node x={P.LX} y={P.IAMY} mark={iamMark} size={P.TS} label="IAM Role" on={A(3)} lit={ha(3)} w={84} delay={240} />
-      {/* slide 25 point 1: required_providers pins the version: a padlock on it, the same version reaching two runs */}
-      <Disc x={VER.x1 + 20} y={L9.mid(4)} size={26} icon="lock" loop="pulse" on={B(1)} lit={hb(1)} />
-      <W pts={P_RUN1} head={8} on={B(1)} lit={hb(1)} />
-      <W pts={P_RUN2} head={8} on={B(1)} lit={hb(1)} />
-      <Rider cls={R_V1} icon="plugin" size={18} on={B(1)} />
-      <Rider cls={R_V2} icon="plugin" size={18} on={B(1)} />
-      <Node x={P.LX} y={P.RUN1} icon="terminal" badge="check" size={P.TS} label="Run" on={B(1)} lit={hb(1)} loop="pulse" t={2.6} w={60} />
-      <Node x={P.LX} y={P.RUN2} icon="terminal" badge="check" size={P.TS} label="Run" on={B(1)} lit={hb(1)} loop="pulse" t={2.6} d={0.6} w={60} delay={160} />
+      <Disc x={g.keyX + 15} y={L.mid(g.r.reg) + 13} size={20} cross on={A(3)} z={5} />
+      <W pts={g.env} head={8} on={A(3)} lit={ha(3)} />
+      <W pts={g.iam} head={8} on={A(3)} lit={ha(3)} delay={140} />
+      <Rider cls={RD.env} icon="key" size={20} on={A(3)} />
+      <Rider cls={RD.iam} icon="key" size={20} on={A(3)} />
+      <Node x={q.LX} y={q.ENVY} icon="terminal" size={q.TS} label="Environment" on={A(3)} lit={ha(3)} loop="pulse" t={2.6} w={84} />
+      <Node x={q.LX} y={q.KEYY} icon="key" size={q.TS} label="Credentials" on={A(3)} lit={ha(3)} loop="glint" w={84} delay={120} />
+      <Node x={q.LX} y={q.IAMY} mark={iamMark} size={q.TS} label="IAM Role" on={A(3)} lit={ha(3)} w={84} delay={240} />
+      {/* slide 25 point 1: required_providers pins the versions: a padlock on each, the same version reaching two runs */}
+      <Disc x={g.ver.x1 + 20} y={L.mid(g.r.ver)} size={26} icon="lock" loop="pulse" on={B(1)} lit={hb(1)} />
+      {second && <Disc x={VER2.x1 + 20} y={L.mid(8)} size={26} icon="lock" loop="pulse" d={0.6} on={B(1)} lit={hb(1)} />}
+      <W pts={g.run1} head={8} on={B(1)} lit={hb(1)} />
+      <W pts={g.run2} head={8} on={B(1)} lit={hb(1)} />
+      <Rider cls={RD.v1} icon="plugin" size={18} on={B(1)} />
+      <Rider cls={RD.v2} icon="plugin" size={18} on={B(1)} />
+      <Node x={q.LX} y={q.RUN1} icon="terminal" badge="check" size={q.TS} label="Run" on={B(1)} lit={hb(1)} loop="pulse" t={2.6} w={60} />
+      <Node x={q.LX} y={q.RUN2} icon="terminal" badge="check" size={q.TS} label="Run" on={B(1)} lit={hb(1)} loop="pulse" t={2.6} d={0.6} w={60} delay={160} />
       {/* slide 25 point 2: a second provider block, wired to Azure */}
-      <W pts={P_AZ} head={9} on={B(2)} lit={hb(2)} delay={300} />
-      <Token cls={R_AZ} size={8} on={B(2)} />
+      <W pts={g.az} head={9} on={B(2)} lit={hb(2)} delay={300} />
+      <Token cls={RD.az} size={8} on={B(2)} />
     </Frame>
   )
 }
@@ -336,15 +371,17 @@ const D_T09B: Fig = (p) => <ProviderStage p={{ ...p, steps: p.steps ?? 2 }} seco
 /* ================================================================== slide 27 · D_T10 · the annotated resource blocks */
 
 /*
- * 1100 x 340. The two resource blocks on one code card (x 210, y 64; mono 16 px, 26 px lines). The four parts are
- * labelled by pills wired to their tokens: Type and Name above line 1, Attribute at the left of line 2 (its arrow
- * crosses only the indentation), Reference under line 6 (its arrow passes the lone `}` of line 7). To the right, the
+ * 1100 x 364. The two resource blocks on one code card (x 210, y 66; mono 16 px, 26 px lines; the ami line added in the
+ * 2026-11-30 review). The four parts are labelled by pills wired to their tokens: Type and Name above line 1, Attribute
+ * at the left of line 3 (its arrow crosses only the indentation), Reference under line 7 (its arrow passes the lone `}`
+ * of line 8). To the right, the
  * real things: the EC2 instance level with block 1, the Elastic IP level with block 2, and (press 4) a wire from the
  * reference back to the instance, under the Elastic IP and up into the instance's bottom edge.
  */
-const R = { W: 1100, H: 340, PILLY: 34, EC2X: 900, EIPX: 760, EC2S: 64, EIPS: 56, REFY: 304, PER: 3.2 }
+const R = { W: 1100, H: 364, PILLY: 34, EC2X: 900, EIPX: 760, EC2S: 64, EIPS: 56, REFY: 330, PER: 3.2 }
 const C10_ROWS: Row[] = [
   { s: ['resource ', { t: '"aws_instance"', id: 'type' }, ' ', { t: '"web_server"', id: 'name' }, ' {'] },
+  { s: ['  ami           = "ami-0abcdef1234567890"'] },
   { s: ['  ', { t: 'instance_type = "t3.micro"', id: 'attr' }] },
   { s: ['}'] },
   { s: [], half: true },
@@ -357,21 +394,21 @@ const C10R = C10.x + C10.w
 const L10 = codeLayout(C10, () => true)
 const XT = segX(C10, 0, 'type')
 const XN = segX(C10, 0, 'name')
-const XA = segX(C10, 1, 'attr')
-const XR = segX(C10, 5, 'ref')
+const XA = segX(C10, 2, 'attr')
+const XR = segX(C10, 6, 'ref')
 const TOK = 13 // half a token's lit band height, the arrows stop on it
 const cx = (s: { x0: number; x1: number }) => Math.round((s.x0 + s.x1) / 2)
 const ATTR_PX = 98 // the Attribute pill's centre
 const R_ARROWS: Pt[][] = [
   [[cx(XT), R.PILLY + 15], [cx(XT), L10.mid(0) - TOK]],
   [[cx(XN), R.PILLY + 15], [cx(XN), L10.mid(0) - TOK]],
-  [[ATTR_PX + 52, L10.mid(1)], [XA.x0 - 5, L10.mid(1)]],
-  [[cx(XR), R.REFY - 15], [cx(XR), L10.mid(5) + TOK]],
+  [[ATTR_PX + 52, L10.mid(2)], [XA.x0 - 5, L10.mid(2)]],
+  [[cx(XR), R.REFY - 15], [cx(XR), L10.mid(6) + TOK]],
 ]
 const R_B1: Pt[] = [[C10R, L10.mid(0)], [R.EC2X - R.EC2S / 2, L10.mid(0)]]
-const R_B2: Pt[] = [[C10R, L10.mid(4)], [R.EIPX - R.EIPS / 2, L10.mid(4)]]
-const REF_LOW = L10.mid(4) + R.EIPS / 2 + 26 // under the Elastic IP
-const R_REF: Pt[] = [[C10R, L10.mid(5)], [C10R + 24, L10.mid(5)], [C10R + 24, REF_LOW], [R.EC2X, REF_LOW], [R.EC2X, L10.mid(0) + R.EC2S / 2]]
+const R_B2: Pt[] = [[C10R, L10.mid(5)], [R.EIPX - R.EIPS / 2, L10.mid(5)]]
+const REF_LOW = L10.mid(5) + R.EIPS / 2 + 26 // under the Elastic IP
+const R_REF: Pt[] = [[C10R, L10.mid(6)], [C10R + 24, L10.mid(6)], [C10R + 24, REF_LOW], [R.EC2X, REF_LOW], [R.EC2X, L10.mid(0) + R.EC2S / 2]]
 const RR_B1 = K.ride('r-b1', R_B1, 0.1, 1.3, R.PER)
 const RR_B2 = K.ride('r-b2', R_B2, 0.5, 1.3, R.PER)
 const RR_REF = K.ride('r-ref', R_REF, 0.3, 2.6, R.PER, 0.8)
@@ -383,7 +420,7 @@ const D_T10: Fig = (p) => {
   const pills: { x: number; y: number; text: string; w: number }[] = [
     { x: cx(XT), y: R.PILLY, text: 'Type', w: 76 },
     { x: cx(XN), y: R.PILLY, text: 'Name', w: 80 },
-    { x: ATTR_PX, y: L10.mid(1), text: 'Attribute', w: 104 },
+    { x: ATTR_PX, y: L10.mid(2), text: 'Attribute', w: 104 },
     { x: cx(XR), y: R.REFY, text: 'Reference', w: 112 },
   ]
   return (
@@ -397,7 +434,7 @@ const D_T10: Fig = (p) => {
       <Token cls={RR_B1} size={9} />
       <Token cls={RR_B2} size={9} />
       <Node x={R.EC2X} y={L10.mid(0)} mark={ec2Mark} size={R.EC2S} label="EC2 Instance" side="right" tagSize={15} lit={hot === 3} />
-      <Node x={R.EIPX} y={L10.mid(4)} mark={eipMark} size={R.EIPS} label="Elastic IP" side="right" tagSize={15} />
+      <Node x={R.EIPX} y={L10.mid(5)} mark={eipMark} size={R.EIPS} label="Elastic IP" side="right" tagSize={15} />
       {/* press 4: the reference reads the instance, so a wire runs from it back to the instance */}
       <W pts={R_REF} head={10} on={s(4)} lit={hot === 3} />
       <Rider cls={RR_REF} icon="idcard" size={24} on={s(4)} />
@@ -409,14 +446,14 @@ const D_T10: Fig = (p) => {
 
 /*
  * 566 x 380. The two blocks stacked at full card width, mono 14 px, 19 px lines: the subnet block on top (x 20, y 20),
- * the instance block under it (x 20, y 154). The subnet_id line's arrow leaves the instance block's right edge, climbs
- * lane x 420 and enters the subnet block's right edge at its first line. The depends_on line (slide 29, press 2) is
+ * the instance block under it (x 20, y 150; the ami line added in the 2026-11-30 review). The subnet_id line's arrow
+ * leaves the instance block's right edge, climbs lane x 450 and enters the subnet block's right edge at its first line. The depends_on line (slide 29, press 2) is
  * inserted and the closing brace slides down; its wire runs straight from the right edge to the IAM policy tile (x 500),
  * flagged; it sits below the arrow's start, so the two never cross. Slide 30 adds the build-order strip under both
- * (Subnet -> Instance, y 326, tags beside), then flips the subnet's cidr and rides a refresh mark back down the arrow to
+ * (Subnet -> Instance, y 338, tags beside), then flips the subnet's cidr and rides a refresh mark back down the arrow to
  * the instance block and along the strip.
  */
-const D = { W: 566, H: 380, LANE: 420, IAMX: 500, IAMS: 40, SY: 330, SS: 38, SUBX: 150, INSX: 300, PER: 3.0 }
+const D = { W: 566, H: 380, LANE: 450, IAMX: 500, IAMS: 40, SY: 338, SS: 38, SUBX: 150, INSX: 300, PER: 3.0 }
 const CA_ROWS: Row[] = [
   { s: ['resource "aws_subnet" "app" {'] },
   { s: ['  vpc_id = aws_vpc.main.id'] },
@@ -425,19 +462,20 @@ const CA_ROWS: Row[] = [
 ]
 const CB_ROWS: Row[] = [
   { s: ['resource "aws_instance" "web" {'] },
+  { s: ['  ami           = "ami-0abcdef1234567890"'] },
   { s: ['  instance_type = "t3.micro"'] },
-  { s: ['  subnet_id = ', { t: 'aws_subnet.app.id', id: 'sid' }] },
-  { s: ['  depends_on = [aws_iam_role_policy.app]'] },
+  { s: ['  subnet_id     = ', { t: 'aws_subnet.app.id', id: 'sid' }] },
+  { s: ['  depends_on    = [aws_iam_role_policy.app]'] },
   { s: ['}'] },
 ]
 const CA: CodeSpec = { x: 20, y: 20, pad: 20, lh: 19, fs: 14, rows: CA_ROWS, w: cardW(CA_ROWS, 14, 20) }
-const CB: CodeSpec = { x: 20, y: 154, pad: 20, lh: 19, fs: 14, rows: CB_ROWS, w: cardW(CB_ROWS, 14, 20) }
+const CB: CodeSpec = { x: 20, y: 150, pad: 20, lh: 19, fs: 14, rows: CB_ROWS, w: cardW(CB_ROWS, 14, 20) }
 const LA = codeLayout(CA, () => true)
 const LB = codeLayout(CB, () => true)
 const CA_R = CA.x + CA.w
 const CB_R = CB.x + CB.w
-const D_SID: Pt[] = [[CB_R, LB.mid(2)], [D.LANE, LB.mid(2)], [D.LANE, LA.mid(0)], [CA_R, LA.mid(0)]]
-const D_DEP: Pt[] = [[CB_R, LB.mid(3)], [D.IAMX - D.IAMS / 2, LB.mid(3)]]
+const D_SID: Pt[] = [[CB_R, LB.mid(3)], [D.LANE, LB.mid(3)], [D.LANE, LA.mid(0)], [CA_R, LA.mid(0)]]
+const D_DEP: Pt[] = [[CB_R, LB.mid(4)], [D.IAMX - D.IAMS / 2, LB.mid(4)]]
 const D_ORD: Pt[] = [[D.SUBX + D.SS / 2, D.SY], [D.INSX - D.SS / 2, D.SY]]
 const D_RIP: Pt[] = [...D_SID].reverse() as Pt[]
 const RD_SID = K.ride('d-sid', D_SID, 0.1, 1.6, D.PER, 0.8)
@@ -452,18 +490,18 @@ function DependStage({ p, second }: { p: Record<string, unknown>; second: boolea
   const B = (n: number) => second && s(n)
   const ha = (n: number) => !second && hot === n - 1
   const hb = (n: number) => second && hot === n - 1
-  const showB = (i: number) => i !== 3 || A(2)
+  const showB = (i: number) => i !== 4 || A(2)
   return (
     <Frame w={D.W} h={D.H}>
       <CodeCard c={CA} shown={() => true} litRows={hb(2) ? [2] : []} alt={B(2) ? ['cidr'] : []} />
-      <CodeCard c={CB} shown={showB} litRows={ha(1) ? [2] : ha(2) ? [3] : []} litMarks={ha(1) ? ['sid'] : []} />
+      <CodeCard c={CB} shown={showB} litRows={ha(1) ? [3] : ha(2) ? [4] : []} litMarks={ha(1) ? ['sid'] : []} />
       {/* point 1: the implicit link: subnet_id reads the subnet block */}
       <W pts={D_SID} head={10} on={A(1)} lit={ha(1)} />
       <Token cls={RD_SID} size={9} on={A(1) && !B(2)} />
       {/* point 2: depends_on, an explicit order with no attribute link, to the IAM policy (a flag) */}
       <W pts={D_DEP} head={9} on={A(2)} lit={ha(2)} delay={260} />
       <Token cls={RD_DEP} size={9} on={A(2)} />
-      <Node x={D.IAMX} y={LB.mid(3)} mark={iamMark} size={D.IAMS} label="IAM Policy" on={A(2)} lit={ha(2)} w={90}>
+      <Node x={D.IAMX} y={LB.mid(4)} mark={iamMark} size={D.IAMS} label="IAM Policy" on={A(2)} lit={ha(2)} w={90}>
         <span style={{ position: 'absolute', right: -13, top: -11, width: 26, height: 26, borderRadius: 99, background: '#FFFFFF', boxShadow: '0 4px 10px -5px rgba(31,64,140,0.6), inset 0 0 0 1px #D3DEF6', display: 'grid', placeItems: 'center', zIndex: 4 }}>
           <Ico3D name="flag" size={20} loop="swing" t={2.6} />
         </span>

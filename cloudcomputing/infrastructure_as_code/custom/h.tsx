@@ -951,17 +951,22 @@ const yawTo = (root: THREE.Vector3, camera: THREE.Camera) => Math.atan2(camera.p
 const L01 = 9
 const F01 = 108
 const HOLD01 = 7.15 /* all six houses up, the left two puzzled, the blueprint builder pleased */
-const CAM01: V3 = [0, 0.95, 7.55]
-const AT01: V3 = [0, 1.42, -1.0]
+/* round 4 (2026-11-30): the camera a little left of the divide, so every house and every person has its own place */
+const CAM01: V3 = [-0.41, 0.95, 9.75]
+const AT01: V3 = [-0.41, 1.42, -1.0]
 const FOV01 = 31
 /** house i starts to rise (both sides at once) */
 const B01 = [0.7, 2.55, 4.4]
 const RISE = 0.7
 const T01 = { puzzle: [6.4, 6.8, 7.9, 8.2] as const, clear: [8.3, 8.85] as const }
-/* house centres out from the divide (left negative), the row's depth, the house size */
+/* house centres out from the divide (round 4: no house behind any person). Left, from memory: a builder (and his
+   trestle) in the gap between each pair; right, from the blueprint: one even row, its builder at the row's far end */
+const HXL = [0.06, 1.72, 3.32]
+const HXR = [0.58, 1.1, 1.62]
+/* the concept's rack centres (its own layout) */
 const HX = [0.47, 1.36, 2.25]
 const HZ = -1.15
-const HOUSE = { w: 0.52, d: 0.44, h: 0.7, roof: 0.34 }
+const HOUSE = { w: 0.42, d: 0.44, h: 0.7, roof: 0.34 }
 const FRONT_Z = HZ + HOUSE.d / 2 + 0.005
 
 type HouseSpec = { wall: string; roof: string; win: number; door: -1 | 0 | 1; chimney: -1 | 0 | 1; tall?: number }
@@ -989,7 +994,7 @@ function house(scene: THREE.Scene, x: number, s: HouseSpec) {
   const g = new THREE.Group()
   g.position.set(x, 0, HZ)
   scene.add(g)
-  g.add(box(HOUSE.w + 0.16, 0.03, HOUSE.d + 0.16, mat('#C9C2B4', { roughness: 0.9 }), [0, 0.015, 0], 0.01))
+  g.add(box(HOUSE.w + 0.08, 0.03, HOUSE.d + 0.16, mat('#C9C2B4', { roughness: 0.9 }), [0, 0.015, 0], 0.01))
   const wh = HOUSE.h * (s.tall ?? 1)
   const walls = new THREE.Group()
   walls.position.y = 0.03
@@ -1025,8 +1030,9 @@ function house(scene: THREE.Scene, x: number, s: HouseSpec) {
     walls.visible = k > 0.002
     walls.scale.y = Math.max(0.002, k)
     roof.visible = r > 0.002 && out > 0.01
-    roof.position.y = 0.03 + wh * k + (1 - Math.min(1, r)) * 0.45
-    roof.scale.setScalar(Math.max(0.002, (0.6 + 0.4 * r) * (0.4 + 0.6 * out)))
+    /* round 4: the roof appears just above the finished walls and settles onto them (no roof hangs in the air) */
+    roof.position.y = 0.03 + wh * k + (1 - Math.min(1, r)) * 0.07
+    roof.scale.setScalar(Math.max(0.002, (0.88 + 0.12 * Math.min(1, r)) * out))
   }
   set(0, 0)
   return { set, wallPoint: (side: -1 | 1, out: THREE.Vector3) => out.set(x + side * (HOUSE.w / 2 - 0.04), 0.6, FRONT_Z + 0.01) }
@@ -1035,7 +1041,9 @@ function house(scene: THREE.Scene, x: number, s: HouseSpec) {
 const riseK = (c: number, i: number) => {
   const a = B01[i]
   const out = 1 - seg(c, T01.clear[0], T01.clear[1])
-  return { k: seg(c, a, a + RISE) * out, r: c < a + RISE ? 0 : Math.min(1, pop(c, a + RISE, 0.36)), out }
+  /* the roof goes on as the walls finish: a 0.3 s ease-out settle from just above them */
+  const q = seg(c, a + RISE - 0.04, a + RISE + 0.26)
+  return { k: seg(c, a, a + RISE) * out, r: q <= 0 ? 0 : 1 - (1 - q) ** 3, out }
 }
 
 /** the blueprint: white lines on blueprint blue, the one house drawn (two windows, the door in the middle, a chimney) */
@@ -1088,18 +1096,17 @@ function setupT01Everyday(kit: StageKit): Update {
   scene.background = new THREE.Color('#D9EAF8')
   setCam(camera, CAM01, AT01, FOV01)
   lights(scene, [0, 0.8, -0.8], 2.0, 5)
-  /* the site: packed earth, grass beyond, a plank hoarding along the back, a low post fence down the middle */
+  /* the site: packed earth, grass beyond, a plank hoarding along the back, a line down the middle (round 4: a flat
+     line like the concept's, the post fence read as a ladder from the camera's new place) */
   scene.add(floorPlane(12, 9, mat('#ffffff', { map: tileTex('#DCC8A6', '#CDB38E', 1, [7, 5]), roughness: 0.95 }), [0, 0, 1.2]))
   scene.add(floorPlane(12, 2.2, mat('#A9CF8E', { roughness: 0.95 }), [0, 0.002, -2.65]))
   scene.add(flat(box(12, 0.9, 0.06, mat('#ffffff', { map: plankTex('#C9A273', '#A9824F', [12, 1]), roughness: 0.9 }), [0, 0.45, -3.2])))
-  const post = mat('#B5835A', { roughness: 0.8 })
-  for (let z = -2.4; z <= 0.9; z += 0.55) scene.add(box(0.05, 0.3, 0.05, post, [0, 0.15, z], 0.01))
-  scene.add(flat(box(0.03, 0.03, 3.4, post, [0, 0.26, -0.75])))
+  scene.add(flat(box(0.035, 0.004, 3.8, mat('#B39A74', { roughness: 0.8 }), [0, 0.004, -0.6])))
   /* a tower crane behind the plots */
   {
     const yel = mat('#F2B33D', { roughness: 0.5 })
     const dark = mat('#2C3545', { roughness: 0.5 })
-    const CX = -1.55
+    const CX = -1.85 /* round 4: its foot clear of the builders */
     const CZ = -3.0
     const TOP = 2.75
     scene.add(flat(box(0.5, 0.12, 0.5, mat('#A7AFBD', { roughness: 0.9 }), [CX, 0.06, CZ])))
@@ -1126,14 +1133,14 @@ function setupT01Everyday(kit: StageKit): Update {
   for (let k = 0; k < 3; k++) scene.add(box(0.5, 0.035, 0.12, mat('#D3A877', { roughness: 0.8 }), [-0.32 + (k % 2) * 0.03, 0.02 + k * 0.037, 0.75], 0.006))
   scene.add(cyl(0.07, 0.06, 0.13, mat('#9AA3B2', { metalness: 0.4, roughness: 0.4 }), [0.36, 0.065, 0.8], 20))
 
-  const left = MEMORY.map((s, i) => house(scene, -HX[i], s))
-  const right = HX.map((x) => house(scene, x, SAME))
+  const left = MEMORY.map((s, i) => house(scene, -HXL[i], s))
+  const right = HXR.map((x) => house(scene, x, SAME))
 
-  /* the people: two builders between the left houses (each hammers the houses either side), the blueprint builder
-     between the first two right houses */
-  const ba = body(who(CAST_PRESETS.rohan, { name: 'Builder', skinTone: 'dusky', hair: { style: 'short', color: 'black' }, outfit: { top: 'tshirt', topColor: '#3B6FF0', bottom: 'jeans', bottomColor: '#2C3C81', shoeColor: '#5A4632' }, accessories: { beard: 'short', glasses: 'none', watch: false } }), [-(HX[0] + HX[1]) / 2, 0, FRONT_Z + 0.06], 1.52)
-  const bb = body(who(CAST_PRESETS.kabir, { name: 'Builder', skinTone: 'wheatish', hair: { style: 'buzz', color: 'black' }, outfit: { top: 'tshirt', topColor: '#14B8A6', bottom: 'trousers', bottomColor: '#4A4A52', shoeColor: '#5A4632' }, accessories: { beard: 'stubble', glasses: 'none', watch: true } }), [-(HX[1] + HX[2]) / 2, 0, FRONT_Z + 0.06], 1.48)
-  const bp = body(who(CAST_PRESETS.arjun, { name: 'Builder', skinTone: 'medium', hair: { style: 'sidePart', color: 'black' }, outfit: { top: 'shirt', topColor: '#F2F5FA', bottom: 'trousers', bottomColor: '#3E4A66', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', watch: true, beard: 'none' } }), [(HX[0] + HX[1]) / 2, 0, FRONT_Z + 0.22], 1.56)
+  /* the people: two builders in the gaps between the left houses (each hammers on his trestle), the blueprint builder
+     at the far end of the right row, every house at his left; nobody stands in front of a house (round 4) */
+  const ba = body(who(CAST_PRESETS.rohan, { name: 'Builder', skinTone: 'dusky', hair: { style: 'short', color: 'black' }, outfit: { top: 'tshirt', topColor: '#3B6FF0', bottom: 'jeans', bottomColor: '#2C3C81', shoeColor: '#5A4632' }, accessories: { beard: 'short', glasses: 'none', watch: false } }), [-0.99, 0, FRONT_Z + 0.06], 1.52)
+  const bb = body(who(CAST_PRESETS.kabir, { name: 'Builder', skinTone: 'wheatish', hair: { style: 'buzz', color: 'black' }, outfit: { top: 'tshirt', topColor: '#14B8A6', bottom: 'trousers', bottomColor: '#4A4A52', shoeColor: '#5A4632' }, accessories: { beard: 'stubble', glasses: 'none', watch: true } }), [-2.7, 0, FRONT_Z + 0.06], 1.48)
+  const bp = body(who(CAST_PRESETS.arjun, { name: 'Builder', skinTone: 'medium', hair: { style: 'sidePart', color: 'black' }, outfit: { top: 'shirt', topColor: '#F2F5FA', bottom: 'trousers', bottomColor: '#3E4A66', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', watch: true, beard: 'none' } }), [2.22, 0, FRONT_Z + 0.22], 1.56)
 
   /*
     HAMMERING (user correction 2026-11-30): each builder holds HIS OWN hammer in his right hand for the whole loop,
@@ -1188,6 +1195,8 @@ function setupT01Everyday(kit: StageKit): Update {
       scene.add(flat(box(0.025, 0.02, 0.16, legM, [px + ex * (PLANK.len / 2 - 0.06), top * 0.45, pz])))
     }
     scene.add(flat(cyl(0.0045, 0.0045, 0.03, nailM, [nail.x, top + 0.012, pz], 8)))
+    /* round 4: the trestle casts no shadow (its legs smudged the house wall behind it) */
+    scene.children.slice(-8).forEach((o) => o.traverse((n) => ((n as THREE.Mesh).castShadow = false)))
     scene.add(flat(cyl(0.01, 0.01, 0.005, nailM, [nail.x, top + 0.0285, pz], 14)))
     return { top: nail, z: pz }
   })
@@ -1222,12 +1231,15 @@ function setupT01Everyday(kit: StageKit): Update {
     return 0
   }
   const working = (w: number, c: number) => Math.max(...STRIKES[w].map((a) => hold(c, a - 0.45, a - 0.15, a - 0.05 + NSTROKE * STROKE, a + 0.25 + NSTROKE * STROKE)))
-  const scratch: Arm = { s: 150, e: 128 }
+  /* round 4: puzzled shows in the face, the head tilt and the curled free hand; the raised head scratch (and a hand
+     on the hip after it) put the elbow over the house beside him, so the free arm stays down at his side */
   const armsOf = (w: number, c: number): { L: Arm; R: Arm; alpha: number } => {
     const sw = swings[w](strikeK(w, c))
     /* puzzled: the free (left) hand scratches his head; the hammer stays resting on the plank */
     const pz = hold(c, T01.puzzle[0], T01.puzzle[1], T01.puzzle[2], T01.puzzle[3])
-    return { L: mixArm(REST, scratch, pz), R: sw.arm, alpha: sw.alpha }
+    const L = REST
+    void pz
+    return { L, R: sw.arm, alpha: sw.alpha }
   }
   const bPose = (w: number) => (p: Pose, c: number) => {
     const { L, R } = armsOf(w, c)
@@ -1259,7 +1271,7 @@ function setupT01Everyday(kit: StageKit): Update {
     to(p, 'headTurn', 0.1, 1)
     B01.forEach((a, i) => {
       const w = hold(c, a + 0.05, a + 0.3, a + RISE + 0.35, a + RISE + 0.65)
-      const dir = i === 0 ? -0.35 : 0.6
+      const dir = [-0.62, -0.5, -0.36][i]
       to(p, 'headTurn', dir, w)
       to(p, 'lookX', dir * 1.6, w)
       to(p, 'headNod', 0.02, w)
@@ -1268,8 +1280,8 @@ function setupT01Everyday(kit: StageKit): Update {
     /* a nod at each finished house, and at the end a pleased look along the row */
     B01.forEach((a) => to(p, 'headNod', 0.16, hold(c, a + RISE + 0.35, a + RISE + 0.45, a + RISE + 0.5, a + RISE + 0.6)))
     const done = hold(c, T01.puzzle[0], T01.puzzle[1], T01.puzzle[2], T01.puzzle[3])
-    to(p, 'headTurn', 0.45, done)
-    to(p, 'lookX', 0.9, done)
+    to(p, 'headTurn', -0.45, done)
+    to(p, 'lookX', -0.9, done)
     to(p, 'headNod', 0.0, done)
     to(p, 'lookY', 0.0, done)
   }
@@ -1410,7 +1422,7 @@ function rack(scene: THREE.Scene, x: number, s: RackSpec, faded: boolean) {
 function setupT01Concept(kit: StageKit): Update {
   const { scene, camera } = kit
   scene.background = new THREE.Color('#EEF3FB')
-  setCam(camera, [CAM01[0], 1.45, CAM01[2]], [AT01[0], 1.02, AT01[2]], FOV01)
+  setCam(camera, [0, 1.45, CAM01[2]], [0, 1.02, AT01[2]], FOV01)
   lights(scene, [0, 0.8, -0.8], 2.0, 5)
   room(scene, { wall: '#EEF2FA', floor: tileTex('#E3EAF8', '#C9D5EC', 2, [12, 9]), trim: '#C9D5EC', wallZ: -2.4, glow: 0.75 })
   /* the wall goes on up past the top of the picture */
@@ -1420,23 +1432,21 @@ function setupT01Concept(kit: StageKit): Update {
   /* left: three racks put together by hand, faded; right: three racks from the one file */
   const mixed = RACK_MIXED.map((s, i) => rack(scene, -HX[i], s, true))
   const same = HX.map((x) => rack(scene, x, RACK_SAME, false))
-  /* the code file on its stand, in front of the right-hand racks */
-  const FILE = new THREE.Vector3(HX[1], 1.02, 0.1)
-  const standM = mat('#5C6678', { metalness: 0.5, roughness: 0.35 })
-  scene.add(box(0.36, 0.04, 0.28, standM, [FILE.x, 0.02, FILE.z], 0.012))
-  scene.add(cyl(0.022, 0.022, FILE.y - 0.2, standM, [FILE.x, (FILE.y - 0.2) / 2, FILE.z], 14))
+  /* the code file, mounted on the back wall above the right-hand racks (round 4: nothing stands in front of a rack) */
+  const FILE = new THREE.Vector3(HX[1], 1.98, -2.3)
+  scene.add(box(0.5, 0.6, 0.03, mat('#FFFFFF', { roughness: 0.4 }), [FILE.x, FILE.y, FILE.z - 0.05], 0.02))
   const file = new THREE.Group()
   file.add(box(0.37, 0.47, 0.02, mat('#2D63FB', { roughness: 0.35, emissive: new THREE.Color('#2D63FB'), emissiveIntensity: 0.25 }), [0, 0, -0.014], 0.012))
   file.add(picture(codeFileTex(), 0.33, 0.42, [0, 0, 0.0], { transparent: true }))
   file.position.copy(FILE)
-  file.rotation.x = -0.18
+  file.scale.setScalar(1.12)
   scene.add(file)
   const glow = halo('rgba(70,120,255,0.95)', 1.0)
   glow.position.copy(FILE).add(new THREE.Vector3(0, 0, -0.06))
   scene.add(glow)
   /* the dotted paths from the file to each rack, and the token that rides each */
-  const from = FILE.clone().add(new THREE.Vector3(0, 0.26, 0))
-  const paths = same.map((r) => dotArc(scene, from, r.top.clone().setY(RACK.h + 0.08), 0.35, C.brand, 12, 0.017))
+  const from = FILE.clone().add(new THREE.Vector3(0, -0.3, 0.02))
+  const paths = same.map((r) => dotArc(scene, from, r.top.clone().setY(RACK.h + 0.06).setZ(HZ), 0.12, C.brand, 12, 0.017))
   const tokM = new THREE.MeshStandardMaterial({ color: '#7FA4FF', emissive: new THREE.Color(C.brand), emissiveIntensity: 0.9, roughness: 0.3 })
   const tokens = same.map(() => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 20, 14), tokM)
@@ -1469,7 +1479,7 @@ function setupT01Concept(kit: StageKit): Update {
     mixed.forEach((r, i) => r.leds.forEach((m, j) => (m.emissiveIntensity = 0.5 + 0.5 * Math.max(0, Math.sin(c * (2.1 + i * 1.3 + j * 0.7) + j * 1.9)))))
     setOp(glow, 0.35 + 0.45 * send)
     glow.quaternion.copy(camera.quaternion)
-    file.scale.setScalar(1 + 0.04 * send)
+    file.scale.setScalar(1.12 * (1 + 0.04 * send))
   }
 }
 
@@ -1485,12 +1495,14 @@ const K6 = {
   counter: { x: 0.15, z: -0.36, w: 1.95, d: 0.62, h: 0.9 },
   cook: [0.14, -0.98] as const,
   /* on the counter top: the left work spot (bowls / board), the pan or pot on its hob at the right, the plate in front */
-  bowls: [-0.2, -0.47] as const,
-  board: -0.3,
-  pan: 0.56,
-  plate: new THREE.Vector3(0.33, 0.9, -0.16),
-  itemZ: -0.48,
-  diner: [-1.06, -0.12] as const,
+  /* round 4: the work spots moved in toward the cook (nearer in depth and in x), so a reach bends at the elbow
+     instead of stretching the arm straight out across the counter */
+  bowls: [-0.2, -0.43] as const,
+  board: -0.16,
+  pan: 0.54,
+  plate: new THREE.Vector3(0.3, 0.9, -0.25),
+  itemZ: -0.54,
+  diner: [-1.0, -0.12] as const,
   stand: -0.74,
 }
 const TOP6 = K6.counter.h + 0.003
@@ -1669,7 +1681,8 @@ function setupT06Everyday(kit: StageKit): Update {
   const { scene, camera, redraw } = kit
   setCam(camera, CAM06, AT06, FOV06)
   lights(scene, [0, 0.9, -0.6], 2.0, 4)
-  kitchen(scene)
+  /* round 4: the counter's left end pulled in, so the diner stands clear of it and of the card's edge */
+  kitchen(scene, 1.85, 0.2)
   /* the two bowls (tomatoes, basil) at the chef's left, the pan at his right, the plate in front */
   const bowlM = mat('#FFFFFF', { roughness: 0.35 })
   const bowlAt = K6.bowls.map((x) => new THREE.Vector3(x, TOP6, K6.itemZ))
@@ -1786,9 +1799,12 @@ function setupT06Everyday(kit: StageKit): Update {
     people.forEach((s) => s.update(c, camera))
     const la = lArm(cq)
     const ra = rArm(cq)
-    const lOn = Math.max(...picks.map((k) => hold(cq, k.grab - 0.35, k.grab - 0.2, k.toss + 0.25, k.toss + 0.4)))
+    /* round 4: a hand is drawn in front only once it is up over the counter top (while it rises from his side it
+       stays behind the counter, so it never shows through the counter's front) */
+    const lUp = Math.max(...picks.map((k) => hold(cq, k.grab - 0.35, k.grab, k.toss + 0.05, k.toss + 0.4)))
+    const rUp = hold(cq, T06.step2[0] - 0.4, T06.step2[0], T06.plate[1] + 0.2, T06.plate[1] + 0.6)
     const rOn = spoonOn(cq)
-    cFront(lOn > 0.02 ? la : null, rOn > 0.02 ? ra : null)
+    cFront(lUp > 0.6 ? la : null, rUp > 0.6 ? ra : null)
     /* the spoon: in his right hand while he stirs and serves (down into the pan), laid by the hob otherwise */
     placeSpoon(sp, rOn, () => holdProp(sp, 'R', cb, ra, camera, 0.05, 0, hand, spoonZ(cq)))
     /* the picked things: in his left hand from the grab to the toss, then an arc into the pan */
@@ -2018,7 +2034,8 @@ function setupT06Concept(kit: StageKit): Update {
     const la = lArm(cq)
     const ra = rArm(cq)
     const rOn = spoonOn(cq)
-    kFront(chopping(cq) > 0.02 ? la : null, rOn > 0.02 ? ra : null)
+    const rUp = hold(cq, T06.step2[0] - 0.4, T06.step2[0], T06.plate[1] + 0.2, T06.plate[1] + 0.6)
+    kFront(chopping(cq) > 0.6 ? la : null, rUp > 0.6 ? ra : null)
     placeSpoon(sp, rOn, () => holdProp(sp, 'R', kb, ra, camera, 0.05, 0, hand, spoonZ(cq)))
     /* the knife: in her left hand while she chops, blade toward the tomato; laid by the board otherwise */
     if (chopping(cq) > 0.02) {
@@ -2092,10 +2109,12 @@ const T09 = {
 }
 const P9 = {
   person: [0, -0.18] as const,
-  kioskA: { x: -1.02, w: 0.82, z: -0.45, d: 0.5, h: 0.95 },
-  kioskB: { x: 1.02, w: 0.82, z: -0.45, d: 0.5, h: 0.95 },
-  dropBox: { x: 0.5, z: 0.06, w: 0.3, h: 0.74, d: 0.28 },
-  shelf: { x: -0.32, z: -0.85, w: 0.42, h: 0.84 },
+  /* round 4: the counters narrower and further out, the drop box nearer him, so the box no longer covers counter B
+     and his elbows stay clear of both counters */
+  kioskA: { x: -1.1, w: 0.72, z: -0.45, d: 0.5, h: 0.95 },
+  kioskB: { x: 1.1, w: 0.72, z: -0.45, d: 0.5, h: 0.95 },
+  dropBox: { x: 0.44, z: 0.06, w: 0.3, h: 0.74, d: 0.28 },
+  shelf: { x: -0.4, z: -0.85, w: 0.42, h: 0.84 }, /* round 4: out from behind his left arm */
   vanZ: -2.6,
 }
 const PARCEL = { w: 0.28, h: 0.2, d: 0.24 }
@@ -2218,8 +2237,9 @@ function setupT09Everyday(kit: StageKit): Update {
     scene.add(flat(box(0.62, 0.54, 0.01, mat('#BFE0F5', { roughness: 0.2, emissive: new THREE.Color('#CFE8FA'), emissiveIntensity: 0.5 }), [x, 1.95, -3.26])))
   }
   /* the two vans (backs open toward the middle), the two counters, the forms, the slot and the drop box */
-  const vanA = van(scene, -0.45, 1, 'a')
-  const vanB = van(scene, 0.45, -1, 'b')
+  /* round 4: the vans a little further out, so the posted parcel in van A's door sits clear of the shelf's parcel */
+  const vanA = van(scene, -0.6, 1, 'a')
+  const vanB = van(scene, 0.6, -1, 'b')
   kiosk(scene, P9.kioskA, 'a')
   kiosk(scene, P9.kioskB, 'b')
   const KA = P9.kioskA

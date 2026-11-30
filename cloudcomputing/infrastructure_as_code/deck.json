@@ -576,7 +576,7 @@
      "steps": 2
     }
    },
-   "figH": 380,
+   "figH": 460,
    "pointsW": 520,
    "notes": "\"Point out the provider block is configuration, not code logic — just naming the target and its region. Note this is a one-time setup at the top of a Terraform project. Exam hook: ask why multi-cloud Terraform needs multiple provider blocks.\""
   },
@@ -618,7 +618,7 @@
     }
    },
    "figW": 1100,
-   "figH": 340,
+   "figH": 364,
    "notes": "\"Walk through the type-name-attribute pattern line by line on the sample block. Stress that the local name is only for referencing inside the configuration, never the real cloud resource name. Exam hook: ask what identifies a resource uniquely inside the state.\""
   },
   {
@@ -792,11 +792,6 @@
     "bg": "blue"
    },
    "notes": "\"Use the graph to explain why Terraform can create unrelated resources at the same time instead of strictly one after another. Point to the independent node as something built in parallel with the chain. Exam hook: ask what happens if two resources reference each other, creating a cycle.\""
-  },
-  {
-   "id": "S-QUIZ-1",
-   "layout": "quiz",
-   "notes": "Mid-session quiz (sections 1-3). Q1. Name the three failures of manual provisioning. Answer: Config drift, irreproducibility and no audit trail. Q2. What does AWS CloudTrail not record? Answer: The intended configuration and the reason for a change. Q3. What does re-running a declarative configuration give? Answer: The same end state (idempotency). Q4. Which model do Terraform and CloudFormation follow? Answer: Both are declarative. Q5. What does a provider block set? Answer: The cloud, the account and the region Terraform acts on. Q6. What is the difference between an implicit and an explicit dependency? Answer: Implicit comes from an attribute reference; explicit is forced with depends_on. Q7. What happens to a cycle in the dependency graph? Answer: It is rejected before any apply runs."
   },
   {
    "id": "D4",
@@ -1321,7 +1316,7 @@
   {
    "id": "T21-AN",
    "layout": "analogy",
-   "label": "Analogy: a shop receipt",
+   "label": "Analogy: a delivery tracking page",
    "kicker": "Output Values",
    "title": "Exposing Results",
    "h": 390,
@@ -1339,12 +1334,7 @@
      "steps": 0
     }
    },
-   "notes": "TR analogy: A shop receipt prints only the final bill, not the shop's full stock ledger: just as an output exposes one computed value from a configuration without revealing everything it holds. \"Clarify outputs are read-only — they do not create anything, only surface a value already computed. Point to the printed output line as what an operator actually sees. Exam hook: ask how one module passes a value to another module.\""
-  },
-  {
-   "id": "S-QUIZ",
-   "layout": "quiz",
-   "notes": "Quiz on Infrastructure as Code. Q1. What is configuration drift? Answer: Environments slowly diverging because of manual changes made outside any record. Q2. How is an infrastructure change rolled back with IaC? Answer: Revert to a previous commit and apply it. Q3. Name the four core Terraform commands. Answer: init, plan, apply and destroy. Q4. Is plan output applied automatically? Answer: No, it is only displayed. Q5. What does the -/+ symbol mean in a plan? Answer: The resource is replaced: destroyed, then recreated. Q6. What does Terraform state map? Answer: Each resource block to the real resource's unique ID. Q7. Why lock remote state? Answer: So two engineers cannot apply at once. Q8. Does marking a variable sensitive keep it out of state? Answer: No, it is hidden from plan and apply output but still appears in state."
+   "notes": "Analogy: A delivery tracking page shows the package's current location without exposing the delivery company's entire internal system, just as an output exposes a specific value from a Terraform configuration without revealing all its resources. \"Clarify outputs are read-only — they do not create anything, only surface a value already computed. Point to the printed output line as what an operator actually sees. Exam hook: ask how one module passes a value to another module.\""
   },
   {
    "id": "S-TAKEAWAYS",

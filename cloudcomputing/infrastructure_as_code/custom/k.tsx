@@ -21,12 +21,12 @@ import tfMark from '../images/tech-terraform.svg'
  *                               lit, a filter disc on the card; (2) the sources arrive and ride their values into main.tf
  *   slide 50 K_T20B  566 x 380  the same stage. (1) `validation {…}` joins the card, a shield on the rail stops Staging's
  *                               bad value (orange cross), the others pass; (2) `sensitive = true` joins the card, the Plan
- *                               Output prints `(sensitive value)` while State still holds "t3.micro" behind a padlock
+ *                               Output prints `(sensitive value)` while State still holds "t3.micro" under a warning mark
  *   slide 52 K_T21   566 x 380  outputs.tf card (top left), the terminal along the floor. (1) the output block lit, name
  *                               then expression; (2) the apply prints, the arrow lands on `instance_public_ip = ...`
  *   slide 53 K_T21B  566 x 380  the same stage. (1) Other Module reads `module.web.instance_public_ip` (link wire);
  *                               (2) a `db_password` output with `sensitive = true`: the terminal prints `<sensitive>`, State
- *                               holds it behind a padlock
+ *                               holds it under a warning mark
  */
 
 type Fig = (p: Record<string, unknown>) => ReactNode
@@ -234,7 +234,7 @@ function VarStage({ parts, lit }: { parts: { filter: boolean; sources: boolean; 
       <Node x={V.SHX} y={V.RAIL} icon="shield" size={V.SHS} label="Validation" on={parts.valid} lit={!!lit.valid} loop="pulse" w={80} />
       <Disc x={SH_LEFT + 2} y={V.RAIL - V.SHS / 2 - 4} size={24} cross on={parts.valid} cls={V_CROSS} z={8} />
 
-      {/* (T20-B 2) sensitive: Plan Output hides the value, State still holds it behind a padlock */}
+      {/* (T20-B 2) sensitive: Plan Output hides the value, State still holds it (a warning mark) */}
       <W pts={PLAN_PATH} on={parts.sens} lit={!!lit.sens} head={9} width={2.4} />
       <W pts={STATE_PATH} on={parts.sens} lit={!!lit.sens} head={9} width={2.4} delay={130} />
       <Dots>
@@ -263,7 +263,7 @@ function PlanOutput({ on, lit }: { on: boolean; lit: boolean }) {
   )
 }
 
-/** State: the ledger, still holding the real value, behind a padlock */
+/** State: the ledger, still holding the real value, flagged with a warning mark (it is visible in state) */
 function StateCard({ on, lit }: { on: boolean; lit: boolean }) {
   const instant = useInstant()
   return (
@@ -272,7 +272,7 @@ function StateCard({ on, lit }: { on: boolean; lit: boolean }) {
       <div style={{ ...box(20, 20, 32, 32) }}><Plinth size={32}><Ico3D name="book" size={24} loop="bob" d={0.5} /></Plinth></div>
       <span style={{ ...box(64, 16, 110, 18), ...heading(15), display: 'flex', alignItems: 'center' }}>State</span>
       <div style={{ ...box(64, 36, 110, 20), display: 'flex', alignItems: 'center', gap: 5 }}>
-        <Ico3D name="lock" size={17} loop="pulse" t={2.8} />
+        <Ico3D name="warn" size={17} loop="pulse" t={2.8} />
         <span style={{ fontFamily: MONO, ...NOLIG, fontSize: 14, fontWeight: 600, color: '#0E7A6E', whiteSpace: 'pre' }}>"t3.micro"</span>
       </div>
     </Show>
@@ -378,11 +378,11 @@ function OutStage({ parts, lit }: { parts: { printed: boolean; module: boolean; 
       <W pts={LINK_PATH} on={parts.module} lit={!!lit.module} head={9} width={2.4} />
       <Disc x={O.PX + O.PW - 20} y={O.PY + 15} icon="link" size={22} on={parts.module} loop="tilt" />
 
-      {/* (T21-B 2) the sensitive output still lands in State, behind a padlock */}
+      {/* (T21-B 2) the sensitive output still lands in State (a warning mark beside the blurred value) */}
       <W pts={O_STATE_PATH} on={parts.db} lit={!!lit.sens} head={9} width={2.4} />
       <Node x={ST_X} y={ST_Y} icon="book" size={ST_S} label="State" on={parts.db} lit={!!lit.sens} loop="bob" d={0.5} w={40} />
       <Show on={parts.db} delay={130} style={{ ...box(ST_X + ST_S / 2 + 10, ST_Y - 15, 546 - (ST_X + ST_S / 2 + 10), 30), zIndex: 4, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', boxSizing: 'border-box', borderRadius: 10, background: '#FFFFFF', boxShadow: 'inset 0 0 0 1.5px #D3DEF6, 0 8px 16px -12px rgba(31,64,140,0.5)' }}>
-        <Ico3D name="lock" size={18} loop="pulse" t={2.8} />
+        <Ico3D name="warn" size={18} loop="pulse" t={2.8} />
         <span aria-hidden style={{ flex: 1, height: 12, borderRadius: 6, background: 'linear-gradient(90deg, #9DB3DA, #C7D4EE 55%, #9DB3DA)', filter: 'blur(2.4px)' }} />
       </Show>
       <Dots>

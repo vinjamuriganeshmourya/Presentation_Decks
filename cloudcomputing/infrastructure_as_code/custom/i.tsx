@@ -702,12 +702,14 @@ const CAM18: V3 = [-0.06, 2.2, 4.05]
 const AT18: V3 = [-0.06, 1.02, -0.4]
 const FOV18 = 31
 const DESK = { x0: -1.08, x1: 0.48, zf: 0.2, zb: -0.3, h: 0.9 }
-const LIB = { x: -0.42, z: -0.66, h: 1.6 }
-const BOR = { x: 0.86, z: -0.08, h: 1.72, from: 2.25 }
+/* she stands on the step behind the desk (hidden by its solid front): her hanging elbow sits above the desk top, so her
+   forearms rest on the register instead of flaring out at shoulder height */
+const LIB = { x: -0.42, z: -0.5, h: 1.6, y: 0.15 }
+const BOR = { x: 0.94, z: -0.08, h: 1.72, from: 2.25 }
 /* the register: open, lying on the desk, turned to the librarian (she writes in it) */
-const REG = { x: -0.4, z: -0.04, w: 0.6, d: 0.4 }
+const REG = { x: -0.4, z: -0.1, w: 0.6, d: 0.4 }
 /* the book's place on the desk */
-const BOOK_AT: V3 = [0.26, DESK.h, -0.02]
+const BOOK_AT: V3 = [0.36, DESK.h, -0.02]
 const BOOK = { w: 0.17, h: 0.24, t: 0.045 }
 const T18 = {
   walkIn: [0.0, 1.05] as const,
@@ -955,7 +957,7 @@ function setupT18Everyday(kit: StageKit): Update {
   const ROW_U1 = (RW - 14) / RW
 
   /* ---- the people ---- */
-  const lb = body(who(CAST_PRESETS.meera, { name: 'Librarian', hair: { style: 'bun', color: '#2E1E1A' }, outfit: { top: 'blouse', topColor: '#F4F1EA', bottom: 'skirt', bottomColor: '#3E3D45', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', earrings: true, watch: true } }), [LIB.x, 0, LIB.z], LIB.h)
+  const lb = body(who(CAST_PRESETS.meera, { name: 'Librarian', hair: { style: 'bun', color: '#2E1E1A' }, outfit: { top: 'blouse', topColor: '#F4F1EA', bottom: 'skirt', bottomColor: '#3E3D45', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', earrings: true, watch: true } }), [LIB.x, LIB.y, LIB.z], LIB.h)
   const bb = body(who(CAST_PRESETS.kabir, { name: 'Borrower', hair: { style: 'curly', color: '#262B43' }, outfit: { top: 'tshirt', topColor: NEW18.who as `#${string}`, bottom: 'jeans', bottomColor: '#2C3C81', shoeColor: '#F2F2F5' } }), [BOR.x, 0, BOR.z], BOR.h)
 
   /* her pen hand (rig L, her right hand) along the new row; her other hand flat on the left page */
@@ -973,14 +975,14 @@ function setupT18Everyday(kit: StageKit): Update {
   const libL = (c: number): Arm => {
     let a = REST
     const w = hold(c, T18.pen[0], T18.pen[1], T18.pen[2], T18.pen[3])
-    if (w > 0) a = mixArm(a, armAt(lb, 'L', penAt(Math.max(c, T18.write[0]), tmp).setY(DESK.h + 0.05), camera, 'out'), w)
+    if (w > 0) a = mixArm(a, armAt(lb, 'L', penAt(Math.max(c, T18.write[0]), tmp).setY(DESK.h + 0.05), camera, 'low'), w)
     const f = hold(c, T18.check[0], T18.check[1], T18.check[2], T18.check[3])
-    if (f > 0) a = mixArm(a, armAt(lb, 'L', fingerAt(c, tmp).setY(DESK.h + 0.04), camera, 'out'), f)
+    if (f > 0) a = mixArm(a, armAt(lb, 'L', fingerAt(c, tmp).setY(DESK.h + 0.04), camera, 'low'), f)
     return a
   }
   const libRw = (c: number) => Math.max(hold(c, T18.pen[0] - 0.1, T18.pen[1], T18.pen[2], T18.pen[3] + 0.1), hold(c, T18.check[0], T18.check[1], T18.check[2], T18.check[3]))
   const LEFT_PAGE = pagePt(0.27, 0.55)
-  const libR = (c: number): Arm => mixArm(REST, armAt(lb, 'R', LEFT_PAGE.clone().setY(DESK.h + 0.04), camera, 'out'), libRw(c))
+  const libR = (c: number): Arm => mixArm(REST, armAt(lb, 'R', LEFT_PAGE.clone().setY(DESK.h + 0.04), camera, 'low'), libRw(c))
   const poseLib = (p: Pose, c: number) => {
     setArms(p, libL(c), libR(c))
     const pw = hold(c, T18.pen[0], T18.pen[1], T18.pen[2], T18.pen[3])
@@ -996,7 +998,7 @@ function setupT18Everyday(kit: StageKit): Update {
   }
   /* he carries the book in his left (screen-left) hand, sets it down, waits, picks it up and goes */
   const borAt = (c: number): Body => ({ ...bb, root: new THREE.Vector3(borX(c).x, 0, BOR.z) })
-  const CARRY: Arm = { s: 14, e: 34 }
+  const CARRY: Arm = { s: 8, e: 30 }
   const bookOn = v3(BOOK_AT).add(new THREE.Vector3(0.05, 0.03, 0))
   const borL = (c: number): Arm => {
     let a = CARRY
@@ -1072,13 +1074,17 @@ function setupT18Everyday(kit: StageKit): Update {
 
 function setupT18Concept(kit: StageKit): Update {
   const { scene, camera } = kit
-  setCam(camera, CAM18, AT18, FOV18)
+  /* the concept's own framing: centred on the four racks (they span x -1.66..1.66), wide enough that every rack, the
+     ledger and the pad keep a margin to the card's edges */
+  setCam(camera, [0, CAM18[1], CAM18[2]], [0, AT18[1], AT18[2]], 33.5)
   lights(scene, [0, 1.0, -0.4])
   scene.background = new THREE.Color('#EEF3FB')
   scene.add(floorPlane(12, 8, mat('#ffffff', { map: tileTex('#E3EAF8', '#CCD7EC', 4, [12, 8]), roughness: 0.85 }), [0, 0, 1]))
   scene.add(flat(box(12, 4.4, 0.05, mat('#E3ECFC', { roughness: 0.95, emissive: new THREE.Color('#E3ECFC'), emissiveIntensity: 0.5 }), [0, 2.2, -1.75])))
-  /* the cloud room's racks along the back (the shelves' place): four racks, one per row, the fourth not built yet */
-  const RACK_X = [-1.35, -0.45, 0.45, 1.35]
+  /* the cloud room's racks along the back (the shelves' place): four racks, one per row, the fourth not built yet. Each
+     row's rack sits where its link reaches it without crossing another link (indexed by row, not left to right): the two
+     upper rows' links run left, the lower two right, the farther rack on the higher line */
+  const RACK_X = [-0.45, -1.35, 1.35, 0.45]
   const RZ = -1.42
   const RH = 1.56
   const RW2 = 0.62
@@ -1103,7 +1109,7 @@ function setupT18Concept(kit: StageKit): Update {
   })
   /* the ledger on its stand (the register's place), tilted to the room */
   const led = liveTex(RW, RH0(), (g, s) => drawRegister(g, s, true))
-  const LG = { x: REG.x, y: 1.28, z: -0.1, w: 0.78, tilt: -0.32 }
+  const LG = { x: -0.5, y: 1.28, z: -0.1, w: 0.78, tilt: -0.32 }
   const lh = (LG.w * RH0()) / RW
   const stand = new THREE.Group()
   stand.add(box(LG.w + 0.06, lh + 0.06, 0.04, mat('#FFFFFF', { roughness: 0.35, emissive: new THREE.Color('#DCE6FF'), emissiveIntensity: 0.35 }), [0, 0, -0.025], 0.02))
@@ -1122,14 +1128,15 @@ function setupT18Concept(kit: StageKit): Update {
   /** a point on the ledger's face (u, v in 0..1 of its texture) in the world */
   const ledgerPt = (u: number, v: number) => face.localToWorld(new THREE.Vector3((u - 0.5) * LG.w, (0.5 - v) * lh, 0.004))
   const rowVc = (i: number) => (40 + i * 39 + 16) / RH0()
-  /* the links: from each row's right end, out to the right, back to the rack, up into its front */
+  /* the links: from each row's right end a short step right, up through the clear gap between the two middle racks
+     (risers ordered top row leftmost, so no riser crosses a lower row's step), back over the room above the racks, along
+     to the row's rack and down into its cap; the farther rack's line runs higher, so no two lines cross */
   const lineM = (o: number) => new THREE.MeshBasicMaterial({ color: '#5B88FF', transparent: true, opacity: o, toneMapped: false, depthWrite: false })
   const links = all.map((_, i) => {
     const a = ledgerPt(0.985, rowVc(i))
     const x = RACK_X[i]
-    const side = LG.x + LG.w / 2 + 0.12 + i * 0.05
-    /* out of the row's right end, up beside the ledger, back over the room, along above the racks, down into the rack's cap */
-    const up = RH + 0.16 + i * 0.06
+    const side = LG.x + LG.w / 2 + 0.075 + i * 0.03
+    const up = [1.78, 1.88, 1.88, 1.78][i]
     const pts = [a, new THREE.Vector3(side, a.y, a.z), new THREE.Vector3(side, up, a.z), new THREE.Vector3(side, up, RZ), new THREE.Vector3(x, up, RZ), new THREE.Vector3(x, RH + 0.085, RZ)]
     const lp = lightPath(pts, 0.06, i === 3 ? 0.012 : 0.008, lineM(i === 3 ? 0.95 : 0.45))
     lp.mesh.renderOrder = 3
@@ -1144,7 +1151,7 @@ function setupT18Concept(kit: StageKit): Update {
   scene.add(pulseGlow)
 
   /* the resource card (the book's place): a white block card with a coloured edge and code bars, on a pad */
-  const PAD: V3 = [0.32, DESK.h - 0.02, 0.0]
+  const PAD: V3 = [0.68, DESK.h - 0.02, 0.0]
   scene.add(cyl(0.2, 0.22, 0.05, mat('#FFFFFF', { roughness: 0.35 }), [PAD[0], PAD[1] - 0.025, PAD[2]], 40))
   scene.add(box(0.06, PAD[1] - 0.05, 0.06, mat('#9AA4B4', { roughness: 0.4, metalness: 0.3 }), [PAD[0], (PAD[1] - 0.05) / 2, PAD[2]]))
   scene.add(box(0.36, 0.04, 0.3, mat('#9AA4B4', { roughness: 0.4, metalness: 0.3 }), [PAD[0], 0.02, PAD[2]], 0.015))
@@ -1190,6 +1197,15 @@ function setupT18Concept(kit: StageKit): Update {
   card.add(box(0.25, 0.31, 0.025, mat('#FFFFFF', { roughness: 0.4 }), [0, 0, -0.014], 0.012))
   card.add(picture(cardTex, 0.24, 0.3, [0, 0, 0.0], { transparent: false }))
   scene.add(card)
+  /* the card fades in and out near the right edge as it slides, so no sliver of it is ever cut by the card's edge */
+  const cardMats: THREE.Material[] = []
+  card.traverse((n) => {
+    const m = (n as THREE.Mesh).material as THREE.Material | undefined
+    if (m) {
+      m.transparent = true
+      cardMats.push(m)
+    }
+  })
   const cardAt = (c: number) => {
     /* slides in from the right (the borrower's walk), sits on the pad, slides back out */
     const xin = lerp(2.2, PAD[0], seg(c, T18.walkIn[0] + 0.1, T18.set[1] + 0.1))
@@ -1203,7 +1219,11 @@ function setupT18Concept(kit: StageKit): Update {
   return (t: number) => {
     const c = mod(clk.time(t), L18)
     const bob = 0.012 * Math.sin(c * TAU * 0.5)
-    card.position.set(cardAt(c), PAD[1] + 0.2 + bob, PAD[2])
+    const cx = cardAt(c)
+    card.position.set(cx, PAD[1] + 0.2 + bob, PAD[2])
+    const co = sm((1.55 - cx) / 0.5)
+    cardMats.forEach((m) => (m.opacity = co))
+    card.visible = co > 0.01
     setOp(padRing, 0.8 * hold(c, T18.set[0], T18.set[1], T18.take[1], T18.take[2]))
     led.paint(registerState(c))
     /* links: the three old ones stand drawn; the new one draws itself, then clears */
@@ -1272,9 +1292,11 @@ const HOLD20C = 6.05
 const CAM20: V3 = [0, 2.05, 4.3]
 const AT20: V3 = [0, 1.02, -0.35]
 const FOV20 = 30
-const TAB = { x0: -1.32, x1: 1.32, zf: 0.22, zb: -0.26, h: 0.92 }
+/* the table a little under the applicants' elbows (the rig's elbow hangs at 0.54 of the height), so they write with
+   bent, lowered arms instead of elbows raised to the shoulder */
+const TAB = { x0: -1.32, x1: 1.32, zf: 0.22, zb: -0.26, h: 0.8 }
 const APP_X = [-0.8, 0, 0.8]
-const APP_Z = -0.56
+const APP_Z = -0.5
 const ENV = [C.teal, C.violet, C.brand] as const
 const T20 = {
   write: (i: number) => [0.35 + 2.0 * i, 0.35 + 2.0 * i + 1.75] as const,
@@ -1431,7 +1453,14 @@ function setupT20Everyday(kit: StageKit): Update {
   scene.add(stack)
 
   /* the three forms and their pens */
-  const FZ = -0.07
+  const FZ = -0.08
+  /* each form lies a little to its writer's right (screen left), as a right-handed writer places it: the pen hand works in
+     front of its own shoulder instead of crossing the body */
+  const FOX = -0.07
+  /* the first applicant stands at the table's left end: seen from the centred camera, a point in front of her projects
+     further to screen left than her body, so her flat hand landed left of her centre and the other arm crossed her chest
+     (review 2026-11-30). Her form sits that projection shift (+0.07) to her side, so her arms read like the others'. */
+  const foxOf = (i: number) => (i === 0 ? FOX + 0.07 : FOX)
   const forms = APP_X.map((x, i) => {
     const lt = liveTex(FTX, FTY, (g, s) => drawForm(g, i, (s % 64) / 63, Math.floor(s / 64) / 8))
     const g = new THREE.Group()
@@ -1448,7 +1477,7 @@ function setupT20Everyday(kit: StageKit): Update {
     return { lt, g, pen, x }
   })
   /** a texture point (px) on form i lying on the table, turned to its applicant, in the world */
-  const onTable = (i: number, q: Pt, out = new THREE.Vector3()) => out.set(APP_X[i] - (q.x / FTX - 0.5) * FW, TAB.h + 0.002, FZ - (q.y / FTY - 0.5) * FD)
+  const onTable = (i: number, q: Pt, out = new THREE.Vector3()) => out.set(APP_X[i] + foxOf(i) - (q.x / FTX - 0.5) * FW, TAB.h + 0.002, FZ - (q.y / FTY - 0.5) * FD)
   const flatQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, Math.PI, 0, 'YXZ'))
   const upQ = new THREE.Quaternion()
 
@@ -1474,7 +1503,7 @@ function setupT20Everyday(kit: StageKit): Update {
   const heldAt = (i: number, out: THREE.Vector3) => out.set(APP_X[i] + SHOW_DX, hs[i] * 0.8 + FD * 0.42, APP_Z + 0.1)
   const formPos = (i: number, c: number, out: THREE.Vector3) => {
     const k = liftW(c)
-    const a = new THREE.Vector3(APP_X[i], TAB.h + 0.003, FZ)
+    const a = new THREE.Vector3(APP_X[i] + foxOf(i), TAB.h + 0.003, FZ)
     const b = heldAt(i, new THREE.Vector3())
     /* out to the side low first, then up beside the head (and back the same way): it never passes in front of a face */
     const kx = sm(k / 0.5)
@@ -1488,8 +1517,8 @@ function setupT20Everyday(kit: StageKit): Update {
     const w = writeW(i, c)
     const p = progress(i, c)
     const pen = onTable(i, penOnForm(Math.max(0.001, p), i), tmp).setY(TAB.h + 0.04)
-    let L = mixArm(REST, armAt(b, 'L', pen, camera, 'out'), w)
-    let R = mixArm(REST, armAt(b, 'R', onTable(i, { x: 18, y: 120 }, tmp).setY(TAB.h + 0.03), camera, 'out'), w)
+    let L = mixArm(REST, armAt(b, 'L', pen, camera, 'low'), w)
+    let R = mixArm(REST, armAt(b, 'R', onTable(i, { x: 10, y: 60 }, tmp).setY(TAB.h + 0.03), camera, 'low'), w)
     const k = liftW(c)
     const rw = reachW(c)
     if (rw > 0) {
@@ -1569,7 +1598,7 @@ function setupT20Everyday(kit: StageKit): Update {
         f.pen.position.copy(pos).setY(TAB.h + 0.01)
         f.pen.rotation.set(-0.5, 0, 0.5)
       } else {
-        f.pen.position.set(APP_X[i] - FW / 2 - 0.08, TAB.h + 0.006, FZ + 0.02)
+        f.pen.position.set(APP_X[i] + foxOf(i) - FW / 2 - 0.08, TAB.h + 0.006, FZ + 0.02)
         f.pen.rotation.set(Math.PI / 2, 0, 0.35)
       }
     })
@@ -1637,12 +1666,13 @@ function setupT20Concept(kit: StageKit): Update {
   setOp(bglow, 0.45)
   scene.add(bglow)
   blk.updateMatrixWorld(true)
-  const slotW = (j: number) => blk.localToWorld(new THREE.Vector3(((44 + 35) / CTX - 0.5) * BW, (0.5 - SLOT_Y[j] / CTY) * BH, 0.02))
   /* the three value cards on their holder at the left (dev, staging, prod) */
   const HOLDER = { x: -0.98, y0: 1.5, dy: 0.3, z: -0.05 }
   scene.add(box(0.07, HOLDER.y0 + 0.15, 0.07, mat('#9AA4B4', { roughness: 0.4, metalness: 0.3 }), [HOLDER.x - 0.17, (HOLDER.y0 + 0.15) / 2, HOLDER.z - 0.06]))
   scene.add(box(0.42, 0.04, 0.3, mat('#9AA4B4', { roughness: 0.4, metalness: 0.3 }), [HOLDER.x - 0.1, 0.02, HOLDER.z - 0.04], 0.015))
   const home = (i: number) => new THREE.Vector3(HOLDER.x, HOLDER.y0 - i * HOLDER.dy, HOLDER.z)
+  /* the lane between the holder's cards and the block's left edge */
+  const LANE20 = (HOLDER.x + 0.135 + BLK.x - BW / 2) / 2
   const cards = ENV.map((col, i) => {
     const g = new THREE.Group()
     const tex = canvasTex(80, 56, (k) => {
@@ -1703,7 +1733,8 @@ function setupT20Concept(kit: StageKit): Update {
   const HB = devHold(HOLD20C)
   const clk = slideClock('S24T20', scene, HB, [])
   const tmp = new THREE.Vector3()
-  const dock = slotW(1).add(new THREE.Vector3(-0.02, 0, 0.05))
+  /* the value card docks on the block's top edge (never over the fields it fills) */
+  const dock = blk.localToWorld(new THREE.Vector3(0, BH / 2 + 0.025 + 0.19 * 0.65 * 0.5 + 0.015, 0.03))
   return (t: number) => {
     const c = mod(clk.time(t), L20)
     const sink = 1 - seg(c, T20.clear[0], T20.clear[1])
@@ -1712,10 +1743,15 @@ function setupT20Concept(kit: StageKit): Update {
     cards.forEach((g, i) => {
       const v = TV(i)
       const k = seg(c, v.in[0], v.in[1]) * (1 - seg(c, v.out[0], v.out[1]))
-      tmp.lerpVectors(home(i), dock, k)
-      tmp.z += Math.sin(k * Math.PI) * 0.15 + 0.03 * k
+      /* out of the holder into the clear lane beside it, up the lane, then across to the dock above the block: it never
+         passes over the block's face or over another card on the holder (a card coming home has left the lane first) */
+      const h0 = home(i)
+      const ka = sm(k / 0.3)
+      const kc = sm((k - 0.65) / 0.35)
+      tmp.set(lerp(h0.x, LANE20, ka) + (dock.x - LANE20) * kc, lerp(h0.y, dock.y, sm((k - 0.3) / 0.35)), lerp(h0.z, dock.z, k))
+      tmp.z += Math.sin(k * Math.PI) * 0.06
       g.position.copy(tmp)
-      g.scale.setScalar(1 - 0.35 * k)
+      g.scale.setScalar(1 - 0.35 * ka)
       g.position.y += 0.008 * Math.sin(c * TAU * 0.5 + i)
       /* while docked, its values fill the block's fields */
       const f = seg(c, v.fill[0], v.fill[1]) * (1 - seg(c, v.out[0], v.out[0] + 0.25))
@@ -1726,7 +1762,8 @@ function setupT20Concept(kit: StageKit): Update {
       /* the server this run builds rises, and stays until the loop clears */
       const r = seg(c, v.rise[0], v.rise[1]) * sink
       const sv = servers[i]
-      sv.g.scale.set(1, Math.max(0.001, r), 1)
+      /* it rises out of its floor pad and sinks back into it (a solid move, never a squashed box) */
+      sv.g.position.y = -(SRV[i].h + 0.08) * (1 - r)
       sv.g.visible = r > 0.002
       sv.leds.forEach((m, u) => (m.emissiveIntensity = r > 0.95 ? 0.7 + 0.5 * Math.max(0, Math.sin(c * 4.5 + u * 1.9 + i)) : 0))
     })
@@ -1758,83 +1795,55 @@ function setupT20Concept(kit: StageKit): Update {
   }
 }
 
-/* ================================================================== T21 · the shop receipt / an output value */
+/* ================================================================== T21 · the delivery tracking page / an output value */
 
 /*
- * SLIDE 54 · T21-AN (TR 21): "A shop receipt prints only the final bill, not the shop's full stock ledger: just as an
- * output exposes one computed value from a configuration without revealing everything it holds."
+ * SLIDE 54 · T21-AN (review 2026-11-30, the user's analogy): "A delivery tracking page shows the package's current
+ * location without exposing the delivery company's entire internal system, just as an output exposes a specific value
+ * from a Terraform configuration without revealing all its resources."
  *
- *   place              everyday: a shop counter                          concept: a large configuration and an operator
- *   behind / left      full shelves, the big stock ledger on a cabinet    the configuration: many stacked resource cards
- *   counter / centre   the cashier at the till, its receipt printer       the configuration's output slot
- *   right              the customer, her bag on the counter               the operator at a laptop
+ *   place              everyday: a delivery depot and the street          concept: a large configuration and an operator
+ *   left               the depot's whole internal system: the van, the     the configuration: many stacked resource cards
+ *                      conveyor of parcels, the parcel stack, its server
+ *   the wall's corner  the tracking beacon, the one way out                the configuration's output slot
+ *   right              the customer, a phone in his hand                   the operator at a laptop
+ *   above, right       the tracking page: a map, the route, one pin        the one output value over her screen
  *
- *   0.3 - 1.4          the cashier keys in the bill                      the operator runs it; the cards compute in turn
- *   1.4 - 2.5          the till prints a short receipt                   one small output slip slides out of the slot
- *   2.7 - 3.9          he tears it off and hands it over                 the slip glides across to the operator's laptop
- *   4.1 - 6.0          she reads the one total                           it shows on the screen; the operator reads it
- *   6.2 - 7.3          it goes into her bag; the ledger never moved      the slip clears; the configuration never moved
+ *   0.3 - 1.6          he refreshes; the depot's server looks it up        the operator runs it; the cards compute in turn
+ *   1.6 - 2.6          a location pin grows out of the beacon              one small output slip slides out of the slot
+ *   2.9 - 4.0          it glides across to his phone's page                the slip glides across to her laptop
+ *   4.2 - 7.1          he reads the pin moving along the route             it shows over her screen; she reads it
+ *   7.1 - 8.2          the page folds back into the phone; the depot       the slip clears; the configuration never moved
+ *                      kept working and never showed itself
  */
 
-const L21 = 8.4
-const F21 = 101
-/* the customer reading her receipt, the stock ledger still open behind the counter */
-const HOLD21 = 5.0
-const CAM21: V3 = [-0.06, 2.15, 4.05]
-const AT21: V3 = [-0.06, 1.02, -0.4]
+const L21 = 9
+const F21 = 108
 const FOV21 = 31
-const CTR = { x0: -1.05, x1: 0.42, zf: 0.2, zb: -0.3, h: 0.9 }
-const CASH = { x: -0.24, z: -0.66, h: 1.74 }
-const CUST = { x: 0.86, z: -0.08, h: 1.64 }
-const PRN = { x: -0.06, z: -0.05, top: CTR.h + 0.1 }
-const RCP = { w: 0.08, l: 0.17 }
-/* where the receipt changes hands, over the counter's end */
-const HAND_OVER: V3 = [0.45, 1.16, 0.02]
 const T21 = {
-  key: [0.3, 1.4] as const,
-  print: [1.4, 2.5] as const,
-  tear: [2.45, 2.7, 2.85] as const, // his hand up to it, the tear
-  give: [2.85, 3.8] as const,
-  back: [4.0, 4.5] as const,
-  reach: [3.5, 3.85] as const, // her hand to the hand-over point
-  swap: 3.92,
-  read: [4.0, 4.45, 5.9, 6.25] as const,
-  bag: [6.25, 6.7, 6.85, 7.3] as const, // to the bag and back
-  drop: 6.8,
+  key: [0.3, 1.6] as const,
+  print: [1.6, 2.6] as const,
+  give: [2.9, 4.0] as const,
+  read: [4.2, 4.6, 6.7, 7.1] as const,
+  bag: [7.1, 7.5, 7.7, 8.2] as const,
 }
+/* the customer reading the pin on the page, the depot busy behind its wall */
+const HOLD21 = 5.2
+/* the camera both cards share (the same framing, so the parts sit position for position) */
+const CAM21: V3 = [0.24, 1.95, 3.55]
+const AT21: V3 = [0.24, 0.98, -0.4]
+/* the everyday card's camera: centred on the depot and the customer together */
+const CAM21E: V3 = [0.02, 1.95, 3.7]
+const AT21E: V3 = [0.02, 0.96, -0.4]
+/* the depot: a cut-away building on the left, its solid right wall facing the customer */
+const DEP = { x0: -1.22, x1: -0.06, zb: -1.3, zf: 0.16, h: 1.04 }
+const BEACON = new THREE.Vector3(DEP.x1, DEP.h + 0.16, DEP.zf - 0.08)
+const CUSTOMER = { x: 0.42, z: -0.3, h: 1.62 }
+/* the tracking page, docked over the customer's right (the output slip's place over the operator's screen) */
+const PAGE = { w: 0.27, h: 0.36 }
+const PAGE_AT = new THREE.Vector3(0.98, 1.4, -0.2)
 const RCP_TX = 64
-const RCP_TY = 136
-/** the receipt: a short slip with a shop mark, two faint item ticks and ONE bold total line (only the final bill) */
-const receiptTex = () =>
-  canvasTex(RCP_TX, RCP_TY, (g) => {
-    g.fillStyle = '#FFFFFF'
-    g.beginPath()
-    g.moveTo(0, 4)
-    for (let x = 0; x <= RCP_TX; x += 6) g.lineTo(x, x % 12 ? 0 : 4)
-    g.lineTo(RCP_TX, RCP_TY - 4)
-    for (let x = RCP_TX; x >= 0; x -= 6) g.lineTo(x, x % 12 ? RCP_TY : RCP_TY - 4)
-    g.closePath()
-    g.fill()
-    rr(g, 24, 12, 16, 16, 4, '#1F2E63')
-    rr(g, 28, 16, 8, 8, 2, '#5B88FF')
-    rr(g, 12, 38, 40, 3, 1.5, '#DDE3EE')
-    g.fillStyle = '#B7C2D6'
-    for (let x = 8; x < RCP_TX - 8; x += 5) g.fillRect(x, 52, 3, 1.2)
-    /* the final bill: one bold line */
-    rr(g, 8, 62, 18, 6, 3, '#9FB2D8')
-    rr(g, 32, 58, 24, 14, 4, C.brand)
-    g.fillStyle = '#B7C2D6'
-    for (let x = 8; x < RCP_TX - 8; x += 5) g.fillRect(x, 82, 3, 1.2)
-    /* a barcode at the foot */
-    const r = rng(21)
-    let x = 12
-    g.fillStyle = '#3B4A7A'
-    while (x < RCP_TX - 12) {
-      const w = 0.8 + r() * 1.6
-      g.fillRect(x, 96, w, 18)
-      x += w + 0.8 + r() * 1.2
-    }
-  })
+
 /** a slip of `tex` that grows out of a slot from its top: k of its length showing */
 function growSlip(tex: THREE.Texture, w: number, l: number) {
   const t = tex.clone()
@@ -1852,284 +1861,344 @@ function growSlip(tex: THREE.Texture, w: number, l: number) {
   return { mesh: m, show }
 }
 
-function shop(scene: THREE.Scene) {
-  scene.background = new THREE.Color('#F3EEE6')
-  scene.add(floorPlane(12, 8, mat('#ffffff', { map: tileTex('#E2DBCF', '#CFC4B2', 2, [12, 8]), roughness: 0.85 }), [0, 0, 1]))
-  const BACK = -1.75
-  scene.add(flat(box(12, 4.4, 0.05, mat('#F2E6D2', { roughness: 0.95, emissive: new THREE.Color('#F2E6D2'), emissiveIntensity: 0.4 }), [0, 2.2, BACK])))
-  scene.add(flat(box(12, 0.1, 0.03, mat('#B08A5A', { roughness: 0.6 }), [0, 0.05, BACK + 0.04])))
-  /* full shelves of goods along the back: white shelving, jars, tins and boxes (instanced) */
-  const SZ = -1.5
-  const shelfM = mat('#FFFFFF', { roughness: 0.45 })
-  const bays = [-1.3, -0.45, 0.4, 1.25]
-  for (const bx of bays) {
-    scene.add(box(0.84, 2.1, 0.04, mat('#E9EEF5', { roughness: 0.5 }), [bx, 1.05, SZ - 0.16]))
-    for (const sx of [-0.42, 0.42]) scene.add(box(0.035, 2.1, 0.34, shelfM, [bx + sx, 1.05, SZ], 0.008))
-    for (let k = 0; k < 5; k++) scene.add(flat(box(0.84, 0.03, 0.34, shelfM, [bx, 0.1 + k * 0.45, SZ])))
-  }
-  const COLS = ['#2D63FB', '#14B8A6', '#8B5CF6', '#F2B33D', '#E4578F', '#3E9B4B', '#5B88FF', '#C9A273', '#F4F1EA', '#1F2E63']
-  const r = rng(21)
-  const boxes: { x: number; y: number; w: number; h: number; c: string }[] = []
-  const jars: { x: number; y: number; r: number; h: number; c: string }[] = []
-  for (const bx of bays)
-    for (let k = 0; k < 4; k++) {
-      const y0 = 0.115 + k * 0.45
-      const kind = (Math.round(bx * 10) + k) % 2
-      let x = bx - 0.38
-      while (x < bx + 0.36) {
-        const c = COLS[Math.floor(r() * COLS.length)]
-        if (kind === 0) {
-          const w = 0.1 + r() * 0.05
-          const h = 0.18 + r() * 0.12
-          if (x + w > bx + 0.39) break
-          boxes.push({ x: x + w / 2, y: y0 + h / 2, w, h, c })
-          x += w + 0.012
-        } else {
-          const rad = 0.035 + r() * 0.015
-          const h = 0.12 + r() * 0.08
-          if (x + 2 * rad > bx + 0.39) break
-          jars.push({ x: x + rad, y: y0 + h / 2, r: rad, h, c })
-          x += 2 * rad + 0.01
-        }
-      }
-    }
-  const m4 = new THREE.Matrix4()
-  const q = new THREE.Quaternion()
-  const soft = (c: string) => new THREE.Color(c).lerp(new THREE.Color('#F2E6D2'), 0.3)
-  const bi = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 2, 0.06), mat('#ffffff', { roughness: 0.55 }), boxes.length)
-  boxes.forEach((b, i) => {
-    bi.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y, SZ + 0.02), q, new THREE.Vector3(b.w, b.h, 0.2)))
-    bi.setColorAt(i, soft(b.c))
-  })
-  const ji = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 20), mat('#ffffff', { roughness: 0.35 }), jars.length)
-  jars.forEach((j, i) => {
-    ji.setMatrixAt(i, m4.compose(new THREE.Vector3(j.x, j.y, SZ + 0.04), q, new THREE.Vector3(j.r, j.h, j.r)))
-    ji.setColorAt(i, soft(j.c))
-  })
-  bi.receiveShadow = ji.receiveShadow = true
-  scene.add(bi, ji)
+/** a map pin: a round head with a white dot over a point (the location, never a word) */
+function pinGlyph(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  g.fillStyle = 'rgba(31,46,99,0.18)'
+  g.beginPath()
+  g.ellipse(x, y + 1, r * 0.55, r * 0.2, 0, 0, TAU)
+  g.fill()
+  g.fillStyle = color
+  g.beginPath()
+  g.arc(x, y - r * 1.35, r, Math.PI * 0.8, Math.PI * 0.2)
+  g.lineTo(x, y)
+  g.closePath()
+  g.fill()
+  g.fillStyle = '#FFFFFF'
+  g.beginPath()
+  g.arc(x, y - r * 1.35, r * 0.42, 0, TAU)
+  g.fill()
 }
 
-/* ------------------------------------------------------------------ T21 everyday: the shop counter */
+/*
+ * The tracking page (120 x 160): a slim top bar, a street map, the route from the depot to the house as a dashed line,
+ * the part already travelled solid, and ONE pin at the package's current place on it; a four-step progress strip at
+ * the foot. `s` is the pin's place along the route, 0..60.
+ */
+const PG_W = 120
+const PG_H = 160
+const ROUTE: [number, number][] = [[20, 118], [20, 92], [56, 92], [56, 60], [96, 60], [96, 34]]
+function routeAt(k: number): [number, number] {
+  const lens = ROUTE.slice(1).map((p, i) => Math.hypot(p[0] - ROUTE[i][0], p[1] - ROUTE[i][1]))
+  let d = clamp01(k) * lens.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < lens.length; i++) {
+    if (d <= lens[i] || i === lens.length - 1) {
+      const u = lens[i] ? Math.min(1, d / lens[i]) : 0
+      return [lerp(ROUTE[i][0], ROUTE[i + 1][0], u), lerp(ROUTE[i][1], ROUTE[i + 1][1], u)]
+    }
+    d -= lens[i]
+  }
+  return ROUTE[ROUTE.length - 1]
+}
+function drawTrackPage(g: CanvasRenderingContext2D, s: number) {
+  const k = s / 60
+  rr(g, 0, 0, PG_W, PG_H, 9, '#FFFFFF')
+  /* the top bar */
+  rr(g, 0, 0, PG_W, 16, 9, '#1F2E63')
+  g.fillRect(0, 9, PG_W, 7)
+  for (let i = 0; i < 3; i++) rr(g, 8 + i * 7, 6, 4, 4, 2, i === 0 ? '#7FA4FF' : '#5C6B9E')
+  /* the map */
+  g.save()
+  g.beginPath()
+  g.roundRect(6, 22, PG_W - 12, 106, 6)
+  g.clip()
+  g.fillStyle = '#EAF1E6'
+  g.fillRect(6, 22, PG_W - 12, 106)
+  const blocks: [number, number, number, number][] = [[10, 26, 36, 26], [34, 100, 18, 24], [66, 26, 20, 26], [66, 68, 46, 18], [10, 64, 38, 20], [70, 96, 42, 28], [100, 26, 12, 26]]
+  for (const [x, y, w, h] of blocks) rr(g, x, y, w, h, 3, '#DCE5EF')
+  rr(g, 86, 98, 22, 22, 4, '#CFE6C8')
+  g.strokeStyle = '#FFFFFF'
+  g.lineWidth = 6
+  g.lineCap = 'round'
+  for (const [a, b, c, d] of [[20, 22, 20, 128], [6, 92, 114, 92], [56, 22, 56, 128], [6, 60, 114, 60], [96, 22, 96, 128]] as const) {
+    g.beginPath()
+    g.moveTo(a, b)
+    g.lineTo(c, d)
+    g.stroke()
+  }
+  /* the route: dashed ahead, solid where the package has been */
+  g.lineWidth = 2.4
+  g.strokeStyle = '#9FB7F5'
+  g.setLineDash([3, 3])
+  g.beginPath()
+  ROUTE.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
+  g.stroke()
+  g.setLineDash([])
+  g.strokeStyle = C.brand
+  g.lineWidth = 3
+  g.beginPath()
+  const steps = 40
+  for (let i = 0; i <= steps; i++) {
+    const [x, y] = routeAt((i / steps) * k)
+    if (i) g.lineTo(x, y)
+    else g.moveTo(x, y)
+  }
+  g.stroke()
+  /* the depot (a small warehouse) at the start, the house at the end */
+  rr(g, 13, 114, 14, 10, 2, '#5C6B9E')
+  g.fillStyle = '#5C6B9E'
+  g.beginPath()
+  g.moveTo(11, 115)
+  g.lineTo(20, 108)
+  g.lineTo(29, 115)
+  g.closePath()
+  g.fill()
+  rr(g, 90, 30, 12, 10, 2, '#F2B33D')
+  g.fillStyle = '#E0752D'
+  g.beginPath()
+  g.moveTo(88, 31)
+  g.lineTo(96, 23)
+  g.lineTo(104, 31)
+  g.closePath()
+  g.fill()
+  /* the one thing shown: where the package is now */
+  const [px, py] = routeAt(k)
+  g.fillStyle = 'rgba(45,99,251,0.18)'
+  g.beginPath()
+  g.arc(px, py, 9, 0, TAU)
+  g.fill()
+  pinGlyph(g, px, py, 7, C.brand)
+  g.restore()
+  /* the progress strip: four steps, the third being walked */
+  for (let i = 0; i < 4; i++) rr(g, 10 + i * 26, 138, 22, 5, 2.5, i < 2 ? C.brand : i === 2 ? '#7FA4FF' : '#DCE3F0')
+  rr(g, 10, 149, 60, 4, 2, '#DCE3F0')
+}
+
+/** the delivery van: a white box van side-on, the company's blue band, wheels, a cab with a window */
+function van(scene: THREE.Scene, x: number, z: number) {
+  const g = new THREE.Group()
+  const white = mat(C.brand, { roughness: 0.35 })
+  g.add(box(0.46, 0.4, 0.3, white, [-0.06, 0.32, 0], 0.03))
+  g.add(box(0.17, 0.27, 0.29, white, [0.25, 0.255, 0], 0.03))
+  const glass = mat('#8FB3F0', { roughness: 0.15, metalness: 0.2 })
+  g.add(flat(box(0.1, 0.11, 0.004, glass, [0.27, 0.32, 0.147], 0.01)))
+  g.add(flat(box(0.004, 0.11, 0.22, glass, [0.335, 0.32, 0], 0.01)))
+  g.add(flat(box(0.47, 0.05, 0.004, mat('#FFFFFF', { roughness: 0.4 }), [-0.06, 0.34, 0.152])))
+  g.add(flat(box(0.03, 0.03, 0.004, mat('#FFC94D', { roughness: 0.3, emissive: new THREE.Color('#FFC94D'), emissiveIntensity: 0.4 }), [0.33, 0.2, 0.12])))
+  const tyre = mat('#2A2E38', { roughness: 0.7 })
+  const hub = mat('#C9D1DE', { roughness: 0.4, metalness: 0.3 })
+  for (const wx of [-0.18, 0.22])
+    for (const wz of [-0.14, 0.14]) {
+      const w = cyl(0.065, 0.065, 0.05, tyre, [wx, 0.065, wz], 24)
+      w.rotation.x = Math.PI / 2
+      g.add(w)
+      const h = cyl(0.03, 0.03, 0.052, hub, [wx, 0.065, wz], 16)
+      h.rotation.x = Math.PI / 2
+      g.add(h)
+    }
+  g.position.set(x, 0.03, z)
+  scene.add(g)
+  return g
+}
+
+/** a cardboard parcel with a tape band */
+function parcel(w: number, h: number, d: number, seed: number) {
+  const r = rng(seed)
+  const card = ['#C99A62', '#D4A872', '#BF8F57', '#D9B27F'][Math.floor(r() * 4)]
+  const g = new THREE.Group()
+  g.add(box(w, h, d, mat(card, { roughness: 0.75 }), [0, h / 2, 0], Math.min(w, h, d) * 0.08))
+  g.add(flat(box(w * 0.22, h + 0.002, d + 0.002, mat('#E8D2A8', { roughness: 0.6 }), [0, h / 2, 0])))
+  return g
+}
+
+/* ------------------------------------------------------------------ T21 everyday: the depot and the tracking page */
 
 function setupT21Everyday(kit: StageKit): Update {
   const { scene, camera, redraw } = kit
-  setCam(camera, CAM21, AT21, FOV21)
+  setCam(camera, CAM21E, AT21E, FOV21)
   lights(scene, [0, 1.0, -0.4])
-  shop(scene)
-  /* the counter */
-  const w = CTR.x1 - CTR.x0
-  const xc = (CTR.x0 + CTR.x1) / 2
-  const d = CTR.zf - CTR.zb
-  const zc = (CTR.zf + CTR.zb) / 2
-  scene.add(box(w, CTR.h - 0.04, d, mat('#2B3F86', { roughness: 0.5 }), [xc, (CTR.h - 0.04) / 2, zc]))
-  scene.add(box(w + 0.04, 0.04, d + 0.06, mat('#F4F6FA', { roughness: 0.4 }), [xc, CTR.h - 0.02, zc], 0.012))
-  scene.add(flat(box(w - 0.06, 0.05, 0.012, mat('#5B88FF', { roughness: 0.5 }), [xc, CTR.h - 0.12, CTR.zf + 0.006])))
-  /* the stock ledger: a big thick open book on a cabinet behind the counter, every row of the stock in it */
-  const CAB = { x: -1.02, z: -1.1, h: 0.95 }
-  scene.add(box(0.62, CAB.h, 0.42, mat('#9B6A38', { roughness: 0.55 }), [CAB.x, CAB.h / 2, CAB.z], 0.01))
-  const ledgerTex = canvasTex(200, 140, (g) => {
-    rr(g, 0, 0, 200, 140, 5, '#FBF6E9')
-    const gr = g.createLinearGradient(88, 0, 112, 0)
-    gr.addColorStop(0, 'rgba(120,96,60,0)')
-    gr.addColorStop(0.5, 'rgba(120,96,60,0.3)')
-    gr.addColorStop(1, 'rgba(120,96,60,0)')
+  /* the street: pale sky, a pavement */
+  scene.background = new THREE.Color('#EAF2FC')
+  scene.add(floorPlane(12, 8, mat('#ffffff', { map: tileTex('#E4E7EC', '#D0D5DD', 2, [12, 8]), roughness: 0.85 }), [0, 0, 1]))
+  const sky = canvasTex(64, 64, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 64)
+    gr.addColorStop(0, '#BCD5FA')
+    gr.addColorStop(1, '#EEF4FC')
     g.fillStyle = gr
-    g.fillRect(88, 0, 24, 140)
-    const r = rng(7)
-    for (const x0 of [8, 108])
-      for (let y = 10; y < 132; y += 7) {
-        rr(g, x0, y, 34 + r() * 20, 2.6, 1.3, '#9FAAC2')
-        rr(g, x0 + 62, y, 14 + r() * 8, 2.6, 1.3, '#B9C2D6')
-      }
+    g.fillRect(0, 0, 64, 64)
   })
-  const book = new THREE.Group()
-  book.add(box(0.58, 0.06, 0.4, mat('#7A3B22', { roughness: 0.5 }), [0, 0.03, 0], 0.008))
-  book.add(box(0.55, 0.03, 0.38, mat('#FBF6E9', { roughness: 0.8 }), [0, 0.07, 0], 0.005))
-  const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.38), basic(ledgerTex, { transparent: false }))
-  lp.rotation.x = -Math.PI / 2
-  lp.position.y = 0.0855
-  book.add(lp)
-  book.position.set(CAB.x, CAB.h, CAB.z)
-  book.rotation.set(0.32, 0.12, 0)
-  scene.add(book)
-  /* the people first: the till is placed under the cashier's hands */
-  const cb = body(who(CAST_PRESETS.rohan, { name: 'Cashier', outfit: { top: 'polo', topColor: '#F4F6FA', bottom: 'trousers', bottomColor: '#3E3D45', shoeColor: '#2A2A30' }, accessories: { beard: 'short', watch: true } }), [CASH.x, 0, CASH.z], CASH.h)
-  const ub = body(who(CAST_PRESETS.riya, { name: 'Customer', skinTone: 'medium', hair: { style: 'long', color: 'black' }, outfit: { top: 'kurta', topColor: '#14B8A6', bottom: 'salwar', bottomColor: '#F4F1EA', shoeColor: '#8C5E31' }, accessories: { earrings: true, bindi: true } }), [CUST.x, 0, CUST.z], CUST.h)
-  /*
-   * The till keys like a laptop (Session 22's typist, standing correction 18, mirrored): a flat keypad at his
-   * front-LEFT, turned side-on to him, its keys exactly under his two typing hands (the typist's arms mirrored, the
-   * shoulders twisted toward it), its screen on a post beyond the keys facing him; the printer at his right hand, the
-   * side he tears and hands the receipt from. A 2D rig cannot reach into the picture, so a till square in front of him
-   * had his elbows out like wings and his hands behind its screen.
-   */
-  const hL0 = rigToWorld(handAt('L', cb.sh, KEY_L, -TWIST), cb.h, cb.root, camera, new THREE.Vector3())
-  const hR0 = rigToWorld(handAt('R', cb.sh, KEY_R, -TWIST), cb.h, cb.root, camera, new THREE.Vector3())
-  const keysW = towardCamera(hL0.clone().add(hR0).multiplyScalar(0.5), camera, 0.16)
-  const TROT = Math.PI / 2 - 1.0
-  const KEYTOP = 0.03
-  const kbLocal = new THREE.Vector3(0, 0, 0.03).applyAxisAngle(new THREE.Vector3(0, 1, 0), TROT)
-  const till = new THREE.Group()
-  const tillM = mat('#E8ECF3', { roughness: 0.35 })
-  till.add(box(0.52, 0.024, 0.22, tillM, [0, 0.012, 0], 0.01))
-  for (let a = 0; a < 3; a++)
-    for (let b = 0; b < 8; b++) till.add(flat(box(0.046, 0.008, 0.036, mat(a === 0 && b === 7 ? C.brand : '#FFFFFF', { roughness: 0.4 }), [-0.21 + b * 0.06, 0.026, -0.03 + a * 0.048], 0.004)))
-  till.add(box(0.03, 0.17, 0.03, mat('#9AA4B4', { roughness: 0.4, metalness: 0.3 }), [0, 0.1, -0.12]))
-  const scr = box(0.2, 0.12, 0.025, mat('#2B3F86', { roughness: 0.35 }), [0, 0.22, -0.12], 0.01)
-  scr.rotation.x = -0.15
-  till.add(scr)
-  /* nudged along its own length so the far hand's fingers sit on the end keys, not past the edge */
-  const along = new THREE.Vector3(-0.07, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), TROT)
-  till.position.set(keysW.x - kbLocal.x + along.x, CTR.h, keysW.z - kbLocal.z + along.z)
-  till.rotation.y = TROT
-  scene.add(till)
-  /* the keys' height against his hands: the rig's hands land on the keys within a centimetre (checked zoomed) */
-  void KEYTOP
-  /* the receipt printer, to the till's right: a small box with a slot on top */
-  const prn = { x: PRN.x, z: PRN.z }
-  scene.add(box(0.14, 0.1, 0.16, mat('#2E3445', { roughness: 0.4 }), [prn.x, CTR.h + 0.05, prn.z], 0.02))
-  scene.add(flat(box(0.1, 0.006, 0.012, mat('#0F1320'), [prn.x, CTR.h + 0.1, prn.z])))
-  /* her shopping, on the counter by her: a paper bag with a loaf and greens in it */
-  const BAG: V3 = [0.26, CTR.h, 0.02]
-  const bagM = mat('#D8B98E', { roughness: 0.8 })
-  scene.add(box(0.2, 0.24, 0.13, bagM, [BAG[0], BAG[1] + 0.12, BAG[2]], 0.006))
-  const loaf = mesh(new THREE.CapsuleGeometry(0.03, 0.12, 6, 12), mat('#C98A3E', { roughness: 0.6 }), [BAG[0] - 0.04, BAG[1] + 0.27, BAG[2] - 0.02])
-  loaf.rotation.z = 0.35
-  scene.add(loaf)
-  for (let k = 0; k < 3; k++) {
-    const lf = mesh(new THREE.SphereGeometry(0.035, 12, 10), mat(k % 2 ? '#3E9B4B' : '#4FB45C', { roughness: 0.7 }), [BAG[0] + 0.04 + k * 0.025, BAG[1] + 0.25 + k * 0.012, BAG[2] + 0.01])
-    lf.scale.set(0.8, 1.2, 0.6)
-    scene.add(lf)
-  }
-  /* the receipt: growing out of the printer, then a whole slip in a hand */
-  const rtex = receiptTex()
-  const slot = growSlip(rtex, RCP.w, RCP.l)
-  slot.mesh.position.set(prn.x, CTR.h + 0.1, prn.z)
-  scene.add(slot.mesh)
-  const slip = new THREE.Mesh(new THREE.PlaneGeometry(RCP.w, RCP.l), basic(rtex, { side: THREE.DoubleSide, alphaTest: 0.3 }))
-  slip.renderOrder = 6
-  scene.add(slip)
+  scene.add(picture(sky, 12, 4.4, [0, 2.2, -1.75], { transparent: false }))
+  scene.add(flat(box(12, 0.08, 0.04, mat('#CBD3DE', { roughness: 0.7 }), [0, 0.04, -1.7])))
 
-  /* ---- the people ---- */
-  const tipW = (c: number) => new THREE.Vector3(prn.x, CTR.h + 0.1 + RCP.l * seg(c, T21.print[0], T21.print[1]), prn.z + 0.02)
-  const over = v3(HAND_OVER)
-  /** where the receipt is held by him (its top) while he carries it */
-  const carryW = (c: number, out: THREE.Vector3) => {
-    const k = seg(c, T21.give[0], T21.give[1])
-    out.copy(tipW(T21.print[1])).lerp(over, k)
-    /* a little lift over her bag on the counter */
-    out.y += Math.sin(k * Math.PI) * 0.08
-    return out
-  }
-  const keyW = (c: number) => hold(c, T21.key[0] - 0.3, T21.key[0], T21.key[1], T21.key[1] + 0.3)
-  const tmp = new THREE.Vector3()
-  /* keying: the typist's arms, a small alternating tap of each hand */
-  const tapOf = (c: number, side: 0 | 1) => Math.max(0, Math.sin(c * 26 + side * Math.PI)) * keyW(c)
-  const cashL = (c: number): Arm => mixArm(REST, { s: KEY_L.s, e: KEY_L.e - 4 * tapOf(c, 0) }, keyW(c))
-  const cashR = (c: number): Arm => {
-    let a = mixArm(REST, { s: KEY_R.s, e: KEY_R.e + 4 * tapOf(c, 1) }, keyW(c))
-    const t = hold(c, T21.tear[0], T21.tear[1], T21.back[0], T21.back[1])
-    if (t > 0) {
-      const p = c < T21.give[0] ? tipW(T21.print[1]) : carryW(c, tmp)
-      /* the tear: a small snap of the wrist */
-      if (c > T21.tear[1] && c < T21.tear[2]) p.x += 0.015 * Math.sin(((c - T21.tear[1]) / (T21.tear[2] - T21.tear[1])) * Math.PI)
-      a = mixArm(a, armAt(cb, 'R', p, camera, 'low'), t)
+  /* ---- the depot: floor, back wall, solid right wall with the company's band ---- */
+  const dw = DEP.x1 - DEP.x0
+  const dxc = (DEP.x0 + DEP.x1) / 2
+  const wallM = mat('#E2E8F2', { roughness: 0.6 })
+  const bandM = mat(C.brand, { roughness: 0.45 })
+  scene.add(box(dw, 0.03, DEP.zf - DEP.zb, mat('#D3D8E1', { roughness: 0.8 }), [dxc, 0.015, (DEP.zf + DEP.zb) / 2]))
+  scene.add(box(dw, DEP.h, 0.06, wallM, [dxc, DEP.h / 2, DEP.zb]))
+  scene.add(flat(box(dw, 0.08, 0.008, bandM, [dxc, DEP.h - 0.1, DEP.zb + 0.034])))
+  scene.add(box(0.06, DEP.h, DEP.zf - DEP.zb, wallM, [DEP.x1, DEP.h / 2, (DEP.zf + DEP.zb) / 2]))
+  scene.add(flat(box(0.008, 0.08, DEP.zf - DEP.zb, bandM, [DEP.x1 + 0.034, DEP.h - 0.1, (DEP.zf + DEP.zb) / 2])))
+  scene.add(box(0.08, 0.04, DEP.zf - DEP.zb + 0.02, mat('#2B3F86', { roughness: 0.4 }), [DEP.x1, DEP.h + 0.02, (DEP.zf + DEP.zb) / 2], 0.01))
+  scene.add(box(dw + 0.02, 0.04, 0.08, mat('#2B3F86', { roughness: 0.4 }), [dxc, DEP.h + 0.02, DEP.zb], 0.01))
+
+  /* the van, parked at the back, its side to us */
+  const vn = van(scene, -0.6, -0.98)
+  void vn
+  /* the server that runs the depot, in the back corner, its lights blinking */
+  const SRV = { x: -1.06, z: -1.08, w: 0.22, h: 0.8, d: 0.26 }
+  scene.add(box(SRV.w, SRV.h, SRV.d, mat('#1F2E63', { roughness: 0.32, metalness: 0.2 }), [SRV.x, SRV.h / 2 + 0.03, SRV.z], 0.02))
+  const srvLeds: THREE.MeshStandardMaterial[] = []
+  for (let u = 0; u < 5; u++) {
+    scene.add(flat(box(SRV.w - 0.05, 0.11, 0.01, mat('#2C3E7A', { roughness: 0.4 }), [SRV.x, 0.17 + u * 0.15, SRV.z + SRV.d / 2 + 0.004], 0.008)))
+    for (let k = 0; k < 2; k++) {
+      const m = glowM(k ? '#7FA4FF' : C.green, '#FFFFFF')
+      srvLeds.push(m)
+      scene.add(flat(sphere(0.011, m, [SRV.x + SRV.w / 2 - 0.05 - k * 0.032, 0.17 + u * 0.15, SRV.z + SRV.d / 2 + 0.012])))
     }
-    return a
   }
-  /* she: her hand (rig L, toward the counter) takes it, holds it up to read, drops it in the bag */
-  /* she reads it held in front of her, forearm across her waist, the slip hanging in front of her (drawn over her) */
-  const readAt = new THREE.Vector3(CUST.x - 0.06, 1.06, CUST.z + 0.12)
-  /* she takes it by its top, beside his fingers */
-  const takeAt = over.clone().add(new THREE.Vector3(0.035, 0, 0))
-  const bagTop = new THREE.Vector3(BAG[0] + 0.03, BAG[1] + 0.36, BAG[2])
-  const custL = (c: number): Arm => {
-    let a = REST
-    const r = hold(c, T21.reach[0], T21.reach[1], T21.read[0], T21.read[1])
-    if (r > 0) a = mixArm(a, armAt(ub, 'L', takeAt, camera, 'low'), r)
-    const rd = hold(c, T21.read[0], T21.read[1], T21.bag[0], T21.bag[1])
-    if (rd > 0) a = mixArm(a, armAt(ub, 'L', readAt, camera, 'low'), rd)
-    const bg = hold(c, T21.bag[0], T21.bag[1], T21.bag[2], T21.bag[3])
-    if (bg > 0) a = mixArm(a, armAt(ub, 'L', bagTop, camera, 'low'), bg)
-    return a
-  }
-  /* who holds the receipt now: 0 the printer, 1 him, 2 her, 3 gone (in the bag) */
-  const owner = (c: number) => (c < T21.tear[1] ? 0 : c < T21.swap ? 1 : c < T21.drop ? 2 : 3)
-  const HB = devHold(HOLD21)
-  const cashP = person({
-    config: cb.cfg,
-    dress: withTop(APRON('#2D63FB', '#1F47C4')),
-    seed: 2431,
-    faces: [[0, 'neutral'], [0.3, 'thinking'], [1.5, 'neutral'], [2.9, 'happy'], [4.6, 'neutral']],
-    loop: L21,
-    height: cb.h,
-    frames: F21,
-    redraw,
-    holdT: HB,
-    pose: (p, c) => {
-      setArms(p, cashL(c), cashR(c))
-      const k = keyW(c)
-      /* shoulders turned a little to the till, fingers curled on the keys */
-      p.twist -= TWIST * k
-      typingHand(p, 'L', k, tapOf(c, 0))
-      typingHand(p, 'R', k, tapOf(c, 1))
-      /* the receipt pinched between thumb and fingers from the tear to the hand-over */
-      pinch(p, 'R', hold(c, T21.tear[0] + 0.1, T21.tear[1], T21.swap + 0.05, T21.swap + 0.25))
-      /* down at the keys, the printer; then to her as he hands it over */
-      lookAt(p, 0.3, 1, 0.1)
-      lookAt(p, -0.45, k, 0.8)
-      lookAt(p, 0.25, hold(c, T21.print[0], T21.print[0] + 0.3, T21.tear[2], T21.give[0] + 0.2), 0.8)
-      lookAt(p, 0.75, hold(c, T21.give[0], T21.give[0] + 0.4, T21.back[1], 5.0), 0.1)
-    },
+  /* the conveyor across the middle, parcels riding it toward the van's end */
+  const CV = { x0: -1.12, x1: -0.5, z: -0.36, h: 0.26, d: 0.24 }
+  const cvw = CV.x1 - CV.x0
+  const cvx = (CV.x0 + CV.x1) / 2
+  const frameM = mat('#9AA4B4', { roughness: 0.4, metalness: 0.3 })
+  scene.add(box(cvw + 0.04, 0.05, CV.d + 0.04, frameM, [cvx, CV.h - 0.035, CV.z], 0.01))
+  for (const lx of [CV.x0 + 0.05, CV.x1 - 0.05]) for (const lz of [-1, 1]) scene.add(box(0.035, CV.h - 0.06, 0.035, frameM, [lx, (CV.h - 0.06) / 2, CV.z + lz * (CV.d / 2 - 0.02)]))
+  /* the belt: a dark band whose ribs scroll (texture offset, seamless over the loop) */
+  const beltTex = canvasTex(64, 16, (g) => {
+    g.fillStyle = '#3B4253'
+    g.fillRect(0, 0, 64, 16)
+    g.fillStyle = '#4D566B'
+    for (let x = 0; x < 64; x += 8) g.fillRect(x, 0, 3, 16)
+  }, [8, 1])
+  const belt = new THREE.Mesh(new THREE.PlaneGeometry(cvw, CV.d - 0.02), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.7 }))
+  belt.rotation.x = -Math.PI / 2
+  belt.position.set(cvx, CV.h + 0.0, CV.z)
+  scene.add(belt)
+  for (const sx of [-1, 1]) scene.add(flat(box(cvw + 0.04, 0.03, 0.02, mat('#C9D1DE', { roughness: 0.4, metalness: 0.3 }), [cvx, CV.h + 0.012, CV.z + sx * (CV.d / 2 + 0.01)])))
+  const PN = 3
+  const riders = Array.from({ length: PN }, (_, i) => {
+    const p = parcel(0.13 + (i % 2) * 0.03, 0.09 + ((i + 1) % 3) * 0.025, 0.13, 40 + i)
+    scene.add(p)
+    return p
   })
-  const custP = person({
+  /* ---- the tracking beacon on the wall's front corner: the depot's one way out ---- */
+  scene.add(box(0.03, 0.14, 0.03, frameM, [BEACON.x, DEP.h + 0.09, BEACON.z]))
+  const beaconM = glowM('#7FA4FF', '#DCE6FF', { roughness: 0.3 })
+  scene.add(sphere(0.045, beaconM, [BEACON.x, BEACON.y, BEACON.z]))
+  const bglow = halo('rgba(120,160,255,0.85)', 0.36)
+  bglow.position.copy(BEACON)
+  scene.add(bglow)
+
+  /* ---- the customer with his phone ---- */
+  const ub = body(who(CAST_PRESETS.kabir, { name: 'Customer', skinTone: 'medium', outfit: { top: 'tshirt', topColor: '#14B8A6', bottom: 'jeans', bottomColor: '#2C3C81', shoeColor: '#F2F2F5' }, accessories: { watch: true } }), [CUSTOMER.x, 0, CUSTOMER.z], CUSTOMER.h)
+  /* the phone in his right hand at his chest (rig px: a little across his body, under the chin), the elbow low */
+  const HOLD_PT: Pt = { x: 214, y: 322 }
+  const hA = ik2('R', ub.sh, HOLD_PT, false)
+  const hB = ik2('R', ub.sh, HOLD_PT, true)
+  const HOLD_ARM: Arm = Math.cos(hA.s * DEG) >= Math.cos(hB.s * DEG) ? hA : hB
+  const armR = (c: number): Arm => ({ s: HOLD_ARM.s, e: HOLD_ARM.e + 1.5 * Math.sin(c * TAU * (2 / L21)) })
+  const page = liveTex(PG_W, PG_H, (g, s) => drawTrackPage(g, s), 4)
+  const phone = new THREE.Group()
+  phone.add(box(0.078, 0.15, 0.012, mat('#1F2E63', { roughness: 0.3, metalness: 0.2 }), [0, 0, -0.008], 0.012))
+  const phoneScreen = picture(page.tex, 0.068, 0.0907, [0, 0.008, 0.0], { transparent: false })
+  phone.add(phoneScreen)
+  phone.add(flat(box(0.068, 0.03, 0.001, mat('#FFFFFF', { roughness: 0.5 }), [0, -0.054, 0.0])))
+  phone.traverse((o) => (o.renderOrder = 5))
+  scene.add(phone)
+  /* the page, docked over his right: the pin card grows into it on the way */
+  const pageCard = new THREE.Group()
+  pageCard.add(box(PAGE.w + 0.02, PAGE.h + 0.02, 0.016, mat('#FFFFFF', { roughness: 0.35, emissive: new THREE.Color('#DCE6FF'), emissiveIntensity: 0.3, transparent: true }), [0, 0, -0.012], 0.014))
+  const pageFace = picture(page.tex, PAGE.w, PAGE.h, [0, 0, 0.0], { transparent: true })
+  pageCard.add(pageFace)
+  pageCard.traverse((o) => (o.renderOrder = 6))
+  scene.add(pageCard)
+  const pglow = halo('rgba(91,136,255,0.9)', 0.6)
+  scene.add(pglow)
+
+  const HB = devHold(HOLD21)
+  const lookDown = (p: Pose, w: number) => lookAt(p, -0.15, w, 0.9)
+  const me = person({
     config: ub.cfg,
-    seed: 2432,
-    faces: [[0, 'neutral'], [2.0, 'listening'], [3.9, 'happy'], [4.5, 'thinking'], [5.4, 'happy'], [7.4, 'neutral']],
+    seed: 2452,
+    faces: [[0, 'neutral'], [0.4, 'listening'], [3.0, 'happy'], [5.6, 'listening'], [6.2, 'happy'], [7.6, 'neutral']],
     loop: L21,
     height: ub.h,
     frames: F21,
     redraw,
     holdT: HB,
     pose: (p, c) => {
-      setArms(p, custL(c), { s: 6, e: 10 })
-      pinch(p, 'L', hold(c, T21.reach[1] - 0.1, T21.swap, T21.drop, T21.drop + 0.15))
-      lookAt(p, -0.75, 1, 0.25)
-      /* she reads it: eyes down to the slip in her hand */
-      lookAt(p, -0.12, hold(c, T21.read[0], T21.read[1], T21.read[2], T21.read[3]), 0.95)
-      lookAt(p, -0.6, hold(c, T21.bag[0], T21.bag[1], T21.bag[2], T21.bag[3]), 0.8)
+      setArms(p, { s: 4, e: 8 }, armR(c))
+      grip(p, 'R', 1)
+      /* eyes on the phone; up to the pin as it comes across, on the page while he reads; a small nod */
+      const up = hold(c, T21.print[0], T21.print[0] + 0.35, T21.read[2], T21.read[3])
+      lookDown(p, 1 - up)
+      const follow = seg(c, T21.give[0], T21.give[1])
+      lookAt(p, lerp(-0.7, 0.85, follow), up, lerp(-0.25, -0.15, follow))
+      const n = hold(c, 5.6, 5.7, 6.2, 6.3)
+      to(p, 'headNod', -0.05 + 0.12 * Math.sin(((c - 5.6) / 0.7) * TAU * 2), n)
     },
   })
-  cashP.object.position.copy(cb.root)
-  custP.object.position.copy(ub.root)
-  scene.add(cashP.object, custP.object)
-  const cashFront = frontArms(scene, cashP, cb, camera, 't21c', 0.5)
-  const custFront = frontArms(scene, custP, ub, camera, 't21u', 0.4)
-  const clk = slideClock('S24T21', scene, HB, [cashP, custP])
+  me.object.position.copy(ub.root)
+  scene.add(me.object)
+  const front = frontArms(scene, me, ub, camera, 't21p', 0.4, 30)
+  const clk = slideClock('S24T21', scene, HB, [me])
+
+  /* the pin card: starts as a small card at the beacon, grows as it rises out, then flies over to the page */
+  const BORN = BEACON.clone().add(new THREE.Vector3(0, 0.2, 0.02))
   const hw = new THREE.Vector3()
-  const hw2 = new THREE.Vector3()
+  const beltOff = { v: 0 }
   return (t: number) => {
     const c = mod(clk.time(t), L21)
     const cq = frameT(c, L21, F21)
-    cashP.update(c, camera)
-    custP.update(c, camera)
-    const own = owner(cq)
-    slot.show(own === 0 ? seg(c, T21.print[0], T21.print[1]) : 0)
-    slip.visible = own === 1 || own === 2
-    if (own === 1 || own === 2) {
-      /* held by its top edge, tucked into the pinch; at the hand-over it eases from his fingers to hers */
-      rigToWorld(handPt('R', cb.sh, cashR(cq)), cb.h, cb.root, camera, hw)
-      towardCamera(hw, camera, 0.38)
-      rigToWorld(handPt('L', ub.sh, custL(cq)), ub.h, ub.root, camera, hw2)
-      towardCamera(hw2, camera, 0.3)
-      hw.lerp(hw2, seg(cq, T21.swap - 0.12, T21.swap + 0.08))
-      slip.position.set(hw.x, hw.y - RCP.l * 0.44, hw.z)
-    }
-    slip.quaternion.copy(camera.quaternion)
-    const ck = keyW(cq) > 0.02 || hold(cq, T21.tear[0], T21.tear[1], T21.back[0], T21.back[1]) > 0.02
-    cashFront(keyW(cq) > 0.02 ? cashL(cq) : null, ck ? cashR(cq) : null, undefined, -TWIST * keyW(cq))
-    const uk = custL(cq)
-    custFront(hold(cq, T21.reach[0], T21.reach[1], T21.bag[2], T21.bag[3]) > 0.02 ? uk : null, null)
+    me.update(c, camera)
+    /* the phone in his hand: its lower half behind his fingers, the screen to us */
+    rigToWorld(handPt('R', ub.sh, armR(cq)), ub.h, ub.root, camera, hw)
+    towardCamera(hw, camera, 0.2)
+    phone.position.set(hw.x - 0.004, hw.y + 0.045, hw.z)
+    phone.quaternion.copy(camera.quaternion)
+    front(null, armR(cq))
+    /* the depot keeps working the whole loop: the belt scrolls and parcels ride (seamless over 9 s) */
+    const run = c / L21
+    beltOff.v = run * 8
+    beltTex.offset.x = beltOff.v % 1
+    riders.forEach((p, i) => {
+      const u = mod(run + i / PN, 1)
+      const x = lerp(CV.x1 - 0.04, CV.x0 + 0.06, u)
+      const s = Math.max(0.001, Math.min(seg(u, 0, 0.08), 1 - seg(u, 0.9, 1)))
+      p.position.set(x, CV.h + 0.005, CV.z)
+      p.scale.setScalar(s)
+    })
+    /* the look-up: the server's lights run while he refreshes; otherwise a quiet blink */
+    srvLeds.forEach((m, k) => {
+      const a = T21.key[0] + 0.1 + ((srvLeds.length - 1 - k) / srvLeds.length) * (T21.key[1] - T21.key[0] - 0.2)
+      m.emissiveIntensity = 0.6 + 0.35 * Math.max(0, Math.sin(c * 4 + k * 1.9)) + 1.6 * hold(c, a, a + 0.1, a + 0.3, a + 0.5)
+    })
+    const out = hold(c, T21.print[0] - 0.1, T21.print[0], T21.print[1], T21.print[1] + 0.25)
+    beaconM.emissiveIntensity = 0.5 + 1.4 * out
+    bglow.quaternion.copy(camera.quaternion)
+    setOp(bglow, 0.35 + 0.5 * out)
+    /* the pin card: born small at the beacon, across to the dock, read, then folded back into the phone */
+    const born = seg(c, T21.print[0], T21.print[1])
+    const k = seg(c, T21.give[0], T21.give[1])
+    const clear = seg(c, T21.bag[0], T21.bag[2])
+    const live = c >= T21.print[0] && c < T21.bag[2] + 0.05
+    pageCard.visible = live && born > 0.01
+    pageCard.position.lerpVectors(BORN, PAGE_AT, k)
+    /* a flat-topped arc, well over his head (the card small while it travels, full size as it docks) */
+    pageCard.position.y += Math.pow(Math.sin(k * Math.PI), 0.6) * 0.46 + 0.008 * Math.sin(c * TAU * 0.6) * k * (1 - clear)
+    pageCard.position.lerp(phone.position, clear)
+    pageCard.quaternion.copy(camera.quaternion)
+    const sc = lerp(0.42 * born, 1, k * k) * (1 - clear) + 0.18 * clear
+    pageCard.scale.setScalar(Math.max(0.001, sc))
+    pageCard.children.forEach((o) => setOp(o as THREE.Mesh, Math.min(1, (1 - clear) * 1.6)))
+    pglow.position.copy(pageCard.position).add(new THREE.Vector3(0, 0, -0.03))
+    pglow.quaternion.copy(camera.quaternion)
+    pglow.scale.setScalar(Math.max(0.001, sc))
+    setOp(pglow, pageCard.visible ? 0.5 * (1 - clear) * (0.85 + 0.15 * Math.sin(c * TAU)) : 0)
+    /* the pin moves along the route while he reads (and slides back while the page is folded away) */
+    const pin = 0.3 + 0.32 * seg(c, T21.read[1], T21.read[2]) - 0.32 * seg(c, T21.bag[2], L21 - 0.2)
+    page.paint(Math.round(pin * 60))
   }
 }
 
@@ -2227,11 +2296,11 @@ function typistDesk(scene: THREE.Scene, b: Body, camera: THREE.Camera, o: { top:
 /* ------------------------------------------------------------------ T21 concept: one output slip from a large configuration */
 
 /* the slip on the operator's screen, the whole configuration standing where it was */
-const HOLD21C = 5.0
+const HOLD21C = 5.2
 function setupT21Concept(kit: StageKit): Update {
   const { scene, camera, redraw } = kit
   /* centred on the stack and the operator's desk */
-  setCam(camera, [0.24, 1.95, 3.55], [0.24, 0.98, -0.4], FOV21)
+  setCam(camera, CAM21, AT21, FOV21)
   lights(scene, [0, 1.0, -0.4])
   office(scene, true)
   /* the configuration: a tall stack of resource cards on a base (the till, the ledger and the shelves' place) */
@@ -2274,8 +2343,7 @@ function setupT21Concept(kit: StageKit): Update {
   const otex = canvasTex(RCP_TX, 60, (g) => {
     rr(g, 0, 0, RCP_TX, 60, 6, '#7FA4FF')
     rr(g, 1.5, 1.5, RCP_TX - 3, 57, 5, '#FFFFFF')
-    rr(g, 8, 10, 14, 14, 3, '#1F2E63')
-    rr(g, 11, 13, 8, 8, 2, '#5B88FF')
+    pinGlyph(g, 15, 26, 6, C.brand)
     rr(g, 28, 14, 26, 5, 2.5, '#9FB2D8')
     rr(g, 8, 34, 48, 16, 4, C.brand)
     rr(g, 14, 40, 30, 4, 2, 'rgba(255,255,255,0.92)')
@@ -2311,7 +2379,7 @@ function setupT21Concept(kit: StageKit): Update {
   const me = person({
     config: ob.cfg,
     seed: 2433,
-    faces: [[0, 'neutral'], [0.3, 'thinking'], [1.5, 'neutral'], [3.9, 'happy'], [4.4, 'thinking'], [5.3, 'happy'], [7.0, 'neutral']],
+    faces: [[0, 'neutral'], [0.4, 'thinking'], [1.8, 'neutral'], [4.3, 'happy'], [5.6, 'thinking'], [6.2, 'happy'], [7.6, 'neutral']],
     loop: L21,
     height: ob.h,
     frames: F21,
@@ -2329,8 +2397,8 @@ function setupT21Concept(kit: StageKit): Update {
       const rd = hold(c, T21.read[0], T21.read[1], T21.read[2], T21.read[3])
       to(p, 'lookY', -0.35, rd)
       to(p, 'headNod', 0.0, rd)
-      const n = hold(c, 5.2, 5.3, 5.8, 5.9)
-      to(p, 'headNod', 0.1 + 0.12 * Math.sin(((c - 5.2) / 0.7) * TAU * 2), n)
+      const n = hold(c, 5.6, 5.7, 6.2, 6.3)
+      to(p, 'headNod', 0.1 + 0.12 * Math.sin(((c - 5.6) / 0.7) * TAU * 2), n)
     },
   })
   me.object.position.copy(ob.root)
@@ -2359,10 +2427,11 @@ function setupT21Concept(kit: StageKit): Update {
     flying.visible = !printing && clear > 0.01
     flying.position.lerpVectors(from, DOCK, k)
     /* high over her head on its way (never across her face) */
-    flying.position.y += Math.sin(k * Math.PI) * 0.6 + 0.01 * Math.sin(c * TAU * 0.6) * k
+    /* a flat-topped arc that clears her bun, the slip a little smaller mid-flight (full size at both ends) */
+    flying.position.y += Math.pow(Math.sin(k * Math.PI), 0.6) * 0.76 + 0.01 * Math.sin(c * TAU * 0.6) * k
     flying.position.lerp(SCREEN, 1 - clear)
     flying.quaternion.copy(flatQ)
-    flying.scale.setScalar(Math.max(0.001, 0.25 + 0.75 * clear))
+    flying.scale.setScalar(Math.max(0.001, (0.25 + 0.75 * clear) * (1 - 0.3 * Math.sin(k * Math.PI))))
     setOp(flying, Math.min(1, clear * 1.5))
     fglow.position.copy(flying.position)
     fglow.quaternion.copy(camera.quaternion)
