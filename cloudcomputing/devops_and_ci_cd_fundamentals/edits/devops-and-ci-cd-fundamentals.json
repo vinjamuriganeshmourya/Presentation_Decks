@@ -1,6 +1,33 @@
 {
   "deck": "cloudcomputing/devops_and_ci_cd_fundamentals/devops-and-ci-cd-fundamentals",
-  "slides": {},
+  "slides": {
+    "S-AGENDA": {
+      "text": {
+        "DevOps & CI/CD Fundamentals": "DevOps &amp; CI/CD"
+      }
+    },
+    "S-NEXT": {
+      "text": {
+        "CI/CD Pipelines in Practice": "CI/CD Pipelines"
+      }
+    },
+    "S-QUIZ": {
+      "status": "deleted"
+    },
+    "S-QUIZ-1": {
+      "status": "deleted"
+    },
+    "S-TAKEAWAYS": {
+      "text": {
+        "DevOps & CI/CD Fundamentals": "DevOps &amp; CI/CD"
+      }
+    },
+    "S-TITLE": {
+      "text": {
+        "DevOps & CI/CD Fundamentals": "DevOps &amp; CI/CD"
+      }
+    }
+  },
   "threads": {
     "mwuhpgll6fwhvk": {
       "replies": {},
