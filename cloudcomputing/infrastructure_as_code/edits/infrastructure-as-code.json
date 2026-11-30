@@ -52,7 +52,7 @@
     },
     "mx35hr03nz88qv": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T20-B",
       "author": "Pallavi",
       "text": "In the State box, remove the lock icon before \"t3.micro\".\n\nIf you want an icon there, use a small ⚠️ warning icon instead, to show the value is visible in state.",
