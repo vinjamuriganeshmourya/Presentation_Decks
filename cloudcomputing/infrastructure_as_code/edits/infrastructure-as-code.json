@@ -25,6 +25,14 @@
       "author": "Pallavi",
       "text": "Add an ami line in the web block.\n\nresource \"aws_instance\" \"web\" {\n  ami           = \"ami-0abcdef1234567890\"\n  instance_type = \"t3.micro\"\n  subnet_id     = aws_subnet.app.id\n  depends_on    = [aws_iam_role_policy.app]\n}",
       "at": 1796035392077
+    },
+    "mx35452s44tof6": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T11-B",
+      "author": "Pallavi",
+      "text": "Add the same ami line in the web block here too.",
+      "at": 1796035417496
     }
   }
 }
