@@ -1,6 +1,12 @@
 {
   "deck": "cloudcomputing/building_with_containers/building-with-containers",
-  "slides": {},
+  "slides": {
+    "S-RECAP": {
+      "text": {
+        "Cloud-Native Application Design": "Cloud-Native Application"
+      }
+    }
+  },
   "threads": {
     "mwys44ox2d1tpv": {
       "replies": {},
