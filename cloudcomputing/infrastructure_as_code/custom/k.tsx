@@ -299,6 +299,11 @@ const O = {
   TFS: 15, TLH: 19,
   PX: 382, PW: 164, PH: 52, PY: 22, // the module reference, wrapped after `module.web.`
 }
+/* T21 only (review 2026-12-01, slide 51: "too much gap", "equal padding and edges"): the card takes the terminal's
+   width, the terminal sits 20 under the card's 3 rows (20 + 3 x 19 + 20 = 97 tall), its own padding 20 top and bottom,
+   and the stage ends 20 under it, so every edge of both is 20 from the stage and the gap between them is 20 too */
+const O_TIGHT = { ...O, CW: 526, TY: 20 + 97 + 20, TH: 20 + 19 * 3 + 10 + 19 + 20, H: 20 + 97 + 20 + 126 + 20 }
+type OGeo = typeof O
 const O_ROW = (i: number) => O.CY + 20 + i * O.LH + O.LH / 2 // a card row's centre line
 const O_RIGHT = O.CX + O.CW // 362
 const PILL_Y = O.PY + O.PH / 2 // 48, on the line of `output "instance_public_ip" {`
@@ -322,21 +327,21 @@ const outRows = (db: boolean): Row[] => [
 ]
 
 /** the terminal after `terraform apply`; lines print on `printed`, the `db_password` line on `db` */
-function ApplyTerminal({ printed, db, lit, dbLit }: { printed: boolean; db: boolean; lit: boolean; dbLit: boolean }) {
+function ApplyTerminal({ printed, db, lit, dbLit, o = O }: { printed: boolean; db: boolean; lit: boolean; dbLit: boolean; o?: OGeo }) {
   const instant = useInstant()
   const held = useHeld()
-  const L = O.TLH
+  const L = o.TLH
   const y0 = 20
   const ipTop = y0 + L * 3 + 10 + (db ? L : 0)
   const line = (top: number, on: boolean, delay: number, kids: ReactNode, key: string) => (
-    <div key={key} style={{ ...box(20, 0, O.TW - 40, L), transform: `translateY(${top}px)`, opacity: on ? 1 : 0, display: 'flex', alignItems: 'center', fontFamily: TERM, ...NOLIG, fontSize: O.TFS, whiteSpace: 'pre', color: '#BDBDBD', transition: instant ? 'none' : `opacity 420ms ${EASE} ${on ? delay : 0}ms, transform 520ms ${EASE}` }}>{kids}</div>
+    <div key={key} style={{ ...box(20, 0, o.TW - 40, L), transform: `translateY(${top}px)`, opacity: on ? 1 : 0, display: 'flex', alignItems: 'center', fontFamily: TERM, ...NOLIG, fontSize: o.TFS, whiteSpace: 'pre', color: '#BDBDBD', transition: instant ? 'none' : `opacity 420ms ${EASE} ${on ? delay : 0}ms, transform 520ms ${EASE}` }}>{kids}</div>
   )
-  const caret = (on: boolean) => on && !held ? <span aria-hidden className={loopCls('blink')} style={{ display: 'inline-block', width: 7, height: O.TFS + 2, marginLeft: 3, background: '#E7E7E7', ...loopVars(0, 1.1) }} /> : null
-  const tipX = 20 + 35 * O.TFS * 0.5 + 24
+  const caret = (on: boolean) => on && !held ? <span aria-hidden className={loopCls('blink')} style={{ display: 'inline-block', width: 7, height: o.TFS + 2, marginLeft: 3, background: '#E7E7E7', ...loopVars(0, 1.1) }} /> : null
+  const tipX = 20 + 35 * o.TFS * 0.5 + 24
   return (
-    <div style={{ ...box(O.TX, O.TY, O.TW, O.TH), zIndex: 2 }}>
+    <div style={{ ...box(o.TX, o.TY, o.TW, o.TH), zIndex: 2 }}>
       <div style={{ position: 'absolute', inset: 0, borderRadius: 14, background: '#1E1E1E', boxShadow: lit ? `0 0 0 3px ${ORANGE}, 0 14px 28px -16px rgba(0,20,60,0.6)` : '0 14px 28px -16px rgba(0,20,60,0.6)', transition: instant ? 'none' : `box-shadow 420ms ${EASE}` }} />
-      <span style={{ ...box(O.TW - 20 - 28, 20, 28, 28), display: 'grid' }}><Plinth size={28}><Ico3D name="terminal" size={20} loop="pulse" t={2.6} /></Plinth></span>
+      <span style={{ ...box(o.TW - 20 - 28, 20, 28, 28), display: 'grid' }}><Plinth size={28}><Ico3D name="terminal" size={20} loop="pulse" t={2.6} /></Plinth></span>
       {/* the band behind the db_password line while it is the lit part */}
       <span aria-hidden style={{ ...box(10, y0 + L * 3 + 10 - 1, 290, L + 2), borderRadius: 6, background: dbLit ? 'rgba(45,99,251,0.28)' : 'rgba(45,99,251,0)', transition: instant ? 'none' : `background 420ms ${EASE}` }} />
       {line(y0, true, 0, <><span style={{ color: '#6FC3A0' }}>$ </span><span style={{ color: '#E7E7E7' }}>terraform apply</span>{caret(!printed)}</>, 'cmd')}
@@ -344,7 +349,7 @@ function ApplyTerminal({ printed, db, lit, dbLit }: { printed: boolean; db: bool
       {line(y0 + L * 2 + 5, printed, 130, <span style={{ color: '#E7E7E7', fontWeight: 700 }}>Outputs:</span>, 'outs')}
       {line(y0 + L * 3 + 10, db, 0, <><span>db_password = </span><span style={{ color: '#E7E7E7', fontWeight: 700 }}>{'<sensitive>'}</span></>, 'db')}
       {line(ipTop, printed, 260, <><span style={{ color: '#E7E7E7' }}>instance_public_ip = </span><span style={{ color: '#9CDCFE' }}>"203.0.113.12"</span>{caret(printed)}</>, 'ip')}
-      <Disc x={20 + 25 * O.TFS * 0.5 + 24} y={y0 + L * 3 + 10 + L / 2} icon="mask" size={24} on={db} loop="tilt" />
+      <Disc x={20 + 25 * o.TFS * 0.5 + 24} y={y0 + L * 3 + 10 + L / 2} icon="mask" size={24} on={db} loop="tilt" />
       {/* the arrow onto the one exposed line, pulsing toward it */}
       <Show on={printed} delay={520} style={{ ...box(tipX, ipTop + L / 2 - 9, 78, 18), zIndex: 4, transition: instant ? 'none' : `opacity 520ms ${EASE} ${printed ? 520 : 0}ms, transform 520ms ${EASE} ${printed ? 520 : 0}ms, top 520ms ${EASE}` }}>
         <span className={ARROW_PULSE} style={{ display: 'block', width: 78, height: 18 }}>
@@ -359,15 +364,15 @@ function ApplyTerminal({ printed, db, lit, dbLit }: { printed: boolean; db: bool
 }
 
 /** the whole TR 21 stage */
-function OutStage({ parts, lit }: { parts: { printed: boolean; module: boolean; db: boolean }; lit: { block?: boolean; term?: boolean; module?: boolean; sens?: boolean } }) {
+function OutStage({ parts, lit, o = O }: { parts: { printed: boolean; module: boolean; db: boolean }; lit: { block?: boolean; term?: boolean; module?: boolean; sens?: boolean }; o?: OGeo }) {
   return (
-    <Frame w={O.W} h={O.H}>
-      <CodeCard x={O.CX} y={O.CY} w={O.CW} fs={O.FS} lh={O.LH} rows={outRows(parts.db)} bands={[
+    <Frame w={o.W} h={o.H}>
+      <CodeCard x={o.CX} y={o.CY} w={o.CW} fs={o.FS} lh={o.LH} rows={outRows(parts.db)} bands={[
         { keys: ['o1'], lit: !!lit.block },
         { keys: ['v1'], lit: !!lit.block, delay: 520 },
         { keys: ['s2'], lit: !!lit.sens },
       ]} />
-      <ApplyTerminal printed={parts.printed} db={parts.db} lit={!!lit.term} dbLit={!!lit.sens} />
+      <ApplyTerminal printed={parts.printed} db={parts.db} lit={!!lit.term} dbLit={!!lit.sens} o={o} />
 
       {/* (T21-B 1) another module reads the output through a module reference */}
       <Show on={parts.module} style={{ ...box(O.PX, O.PY + O.PH + 8, O.PW, 30), zIndex: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -407,7 +412,7 @@ function ModulePill({ on, lit }: { on: boolean; lit: boolean }) {
 
 const K_T21: Fig = (p) => {
   const { hot, s } = useBuild(p, 2800)
-  return <OutStage parts={{ printed: s(2), module: false, db: false }} lit={{ block: hot === 0, term: hot === 1 }} />
+  return <OutStage parts={{ printed: s(2), module: false, db: false }} lit={{ block: hot === 0, term: hot === 1 }} o={p.tight ? O_TIGHT : O} />
 }
 
 const K_T21B: Fig = (p) => {

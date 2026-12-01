@@ -1159,29 +1159,27 @@
    "points": [
     {
      "text": "State locking: the S3 backend can lock natively with `use_lockfile`",
-     "icon": "i3d:lock",
-     "at": 1
+     "icon": "i3d:lock"
     },
     {
      "text": "Older setups used a DynamoDB table",
-     "icon": "img:images/aws-dynamodb.svg",
-     "at": 1
+     "icon": "img:images/aws-dynamodb.svg"
     },
     {
      "text": "Drift surfaces when plan compares state against live resources",
-     "icon": "i3d:eye",
-     "at": 2
+     "icon": "i3d:eye"
     }
    ],
    "figure": {
     "type": "custom",
     "name": "G_T19B",
     "props": {
-     "steps": 2
+     "steps": 3
     }
    },
    "figH": 380,
    "pointsW": 520,
+   "pointsLoop": 2.8,
    "notes": "\"Point out that losing or corrupting this file is a common real incident, hence the locking and remote storage. Name S3 with native locking as the standard team setup, noting that older setups paired S3 with DynamoDB. Exam hook: ask why two engineers applying at once without locking is dangerous.\""
   },
   {
@@ -1280,10 +1278,11 @@
     "type": "custom",
     "name": "K_T21",
     "props": {
-     "steps": 2
+     "steps": 2,
+     "tight": true
     }
    },
-   "figH": 380,
+   "figH": 283,
    "pointsW": 520,
    "notes": "\"Clarify outputs are read-only — they do not create anything, only surface a value already computed. Point to the printed output line as what an operator actually sees. Exam hook: ask how one module passes a value to another module.\""
   },

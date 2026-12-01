@@ -27,7 +27,8 @@ import dynamoMark from '../images/aws-dynamodb.svg'
  *   slide 47 G_T19   566 x 380  the terraform.tfstate JSON file: on one engineer's laptop, the other has no copy (1);
  *                               moved into an Amazon S3 bucket both engineers wire to (2)
  *   slide 48 G_T19B  566 x 380  the bucket with the lock (use_lockfile), Engineer B waiting then getting the lock, an
- *                               older DynamoDB faded beside it (1); the Matching / Drift pair (2)
+ *                               older DynamoDB faded beside it (1);
+ *                               DynamoDB lit (2); the Matching / Drift pair (3)
  */
 
 type Fig = (p: Record<string, unknown>) => ReactNode
@@ -559,7 +560,14 @@ function PairCard({ y0, drift, on, lit }: { y0: number; drift: boolean; on: bool
 }
 
 const G_T19B: Fig = (p) => {
-  const { hot, s, held } = useBuild({ ...p, steps: p.steps ?? 2 }, 2600)
+  /* review 2026-12-01: one point lit at a time, and the part it names lit with it. No walk of its own: the lit item
+     is the engine's `litAt` (pointsLoop), so 1 lock + wires, 2 DynamoDB, 3 the Drift card, each unlit as it moves on */
+  const cnt = Number(p.steps ?? 3)
+  const held = useHeld()
+  const step = held ? cnt : stepOf(p)
+  /* review 2026-12-01 (second pass): the whole picture is on from the start; the points only move the highlight */
+  const s = (_n: number) => true
+  const hot = held ? -1 : Number(p.litAt ?? Math.min(step, cnt)) - 1
   const lockRun = s(1) && !held
   return (
     <Frame w={C.W} h={C.H}>
@@ -600,10 +608,10 @@ const G_T19B: Fig = (p) => {
       )}
       <Person x={C.AX} y={C.EY} size={C.ES} label="Engineer A" tagSize={13} w={90} />
       <Person x={C.BXE} y={C.EY} size={C.ES} label="Engineer B" tagSize={13} w={90} d={0.8} />
-      <Node x={C.DX} y={C.EY + (C.ES - 40) / 2} mark={dynamoMark} size={40} label="DynamoDB" tagSize={13} w={80} on={s(1)} dim />
+      <Node x={C.DX} y={C.EY + (C.ES - 40) / 2} mark={dynamoMark} size={40} label="DynamoDB" tagSize={13} w={80} on={s(2)} lit={hot === 1} dim={hot !== 1} />
       {/* point 4: the before / after pair */}
-      <PairCard y0={C.Y1} drift={false} on={s(2)} lit={false} />
-      <PairCard y0={C.Y2} drift on={s(2)} lit={hot === 1} />
+      <PairCard y0={C.Y1} drift={false} on={s(3)} lit={false} />
+      <PairCard y0={C.Y2} drift on={s(3)} lit={hot === 2} />
     </Frame>
   )
 }
