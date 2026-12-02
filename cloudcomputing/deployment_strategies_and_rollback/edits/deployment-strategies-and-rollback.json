@@ -25,6 +25,14 @@
       "author": "Pallavi",
       "text": "\"Listener\" label (under the router icon): change it to \"Traffic Router\".",
       "at": 1796207115081
+    },
+    "mx5zrxnlhydso1": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T21-B",
+      "author": "Pallavi",
+      "text": "Production tag pill (the orange one showing only 🏷🔒): add the text 🔒 app:2.3.0 to it.",
+      "at": 1796207848249
     }
   }
 }
