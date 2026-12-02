@@ -168,7 +168,8 @@
    "over": "i3d:gear"
   },
   "rollback": {
-   "at": 2
+   "at": 2,
+   "tag": "app:2.3.0"
   },
   "base": [
    "tag",

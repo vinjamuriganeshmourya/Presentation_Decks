@@ -9,10 +9,10 @@
           "release": {"icon": "i3d:package", "label": "Release"}, "live": {"icon": "i3d:heartbeat", "label": "Live"}, "tested": {"icon": "i3d:checklist", "label": "Tested"}, "rollback": {"icon": "i3d:target", "label": "Rollback"}},
   "T07-B": {"envs": [{"label": "Blue", "tone": "blue"}, {"label": "Green", "tone": "green"}], "items": ["tested", "rollback"], "base": ["blue", "green"],
           "release": {"icon": "i3d:package", "label": "Release"}, "live": {"icon": "i3d:heartbeat", "label": "Live"}, "tested": {"icon": "i3d:checklist", "label": "Tested"}, "rollback": {"icon": "i3d:target", "label": "Rollback"}},
-  "T08": {"items": ["alb", "dns"], "base": [], "switch": {"icon": "i3d:router", "label": "Listener"},
+  "T08": {"items": ["alb", "dns"], "base": [], "switch": {"icon": "i3d:router", "label": "Traffic Router"},
           "targets": [{"label": "Blue", "tone": "blue"}, {"label": "Green", "tone": "green"}],
           "marks": {"alb": {"src": "img:images/aws-application-load-balancer.svg", "label": "ALB"}, "dns": {"src": "img:images/aws-route-53.svg", "label": "Route 53"}}},
-  "T08-B": {"items": ["cutover", "records", "routing"], "base": ["alb", "dns"], "switch": {"icon": "i3d:router", "label": "Listener"},
+  "T08-B": {"items": ["cutover", "records", "routing"], "base": ["alb", "dns"], "switch": {"icon": "i3d:router", "label": "Traffic Router"},
           "targets": [{"label": "Blue", "tone": "blue"}, {"label": "Green", "tone": "green"}],
           "marks": {"alb": {"src": "img:images/aws-application-load-balancer.svg", "label": "ALB"}, "dns": {"src": "img:images/aws-route-53.svg", "label": "Route 53"}},
           "cutover": {"icon": "i3d:stopwatch", "label": "Cutover"}, "records": {"icon": "i3d:doc", "label": "Records"}, "routing": {"icon": "i3d:toggle", "label": "Routing"}}

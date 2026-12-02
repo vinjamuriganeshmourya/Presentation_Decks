@@ -1842,7 +1842,9 @@ function setupT03Concept(kit: StageKit): Update {
  *   8.0-9.0  class in A, the lesson drawn again         A serves
  */
 const L07 = 9
-const F07 = 108
+const F07 = 135 // 108 at 9 s; 135 keeps the people's frame rate after the slowdown below
+/* review 2026-12-02 round 3: the slide's two cards run 25 % slower (one shared clock, so they stay in step) */
+const PACE07 = 0.8
 const HOLD07 = 5.0
 const CAM07: V3 = [0.35, 2.6, 6.6]
 const AT07: V3 = [0.05, 0.85, -0.7]
@@ -2021,11 +2023,16 @@ function setupT07Everyday(kit: StageKit): Update {
   }
   /* the teacher draws the lesson on the room's board (right hand, a marker) and points at it */
   const tch = body(who(CAST_PRESETS.meera, { name: 'Teacher', gender: 'female', skinTone: 'wheatish', hair: { style: 'bun', color: 'black' }, outfit: { top: 'blouse', topColor: '#8B5CF6', bottom: 'trousers', bottomColor: '#3E3D45', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', earrings: true, watch: true } }), [TEACH[0], 0, TEACH[1]], 1.66)
-  const drawing = (c: number) => Math.max(hold(c, 4.3, 4.4, 5.55, 5.7), hold(c, 8.3, 8.4, 8.85, 8.98))
+  /* round 4: the arm takes about 0.3 s to come up and to go down (0.1 loop-seconds was a snap) */
+  const drawing = (c: number) => Math.max(hold(c, 4.15, 4.4, 5.55, 5.8), hold(c, 8.15, 8.4, 8.85, 9.0))
   const markAt = (c: number, out: THREE.Vector3) => {
     const r = inRoom(c)
     const ph = c > 7 ? seg(c, 8.4, 8.9) : seg(c, 4.35, 5.6)
-    return boardPt(r, -BOARD.w / 2 + 0.1 + ph * (BOARD.w - 0.2), -0.03 + 0.08 * Math.sin(ph * TAU * 3), 0.04, out)
+    /* round 4: from 0.3 in from the board's left end and a little lower, so her raised arm stays clear of her own head
+       (from 0.1 it crossed her face) */
+    /* room B sits right of the camera, where the same reach lifts the elbow beside her head: start further along there */
+    const u0 = r === 1 ? 0.42 : 0.3
+    return boardPt(r, -BOARD.w / 2 + u0 + ph * (BOARD.w - 0.1 - u0), -0.08 + 0.07 * Math.sin(ph * TAU * 3), 0.04, out)
   }
   const tRoot = new THREE.Vector3()
   const mk = new THREE.Vector3()
@@ -2055,7 +2062,7 @@ function setupT07Everyday(kit: StageKit): Update {
     to(p, 'lookY', -0.25, atBoard)
   }
   /* the helper wipes the empty room's board with a duster */
-  const hb = body(who(CAST_PRESETS.rohan, { name: 'Helper', skinTone: 'deep', hair: { style: 'short', color: 'black' }, outfit: { top: 'polo', topColor: '#14B8A6', bottom: 'trousers', bottomColor: '#3E3D45', shoeColor: '#5A3A2A' }, accessories: { beard: 'short', watch: true, glasses: 'none' } }), [HELP[0], 0, HELP[1]], 1.72)
+  const hb = body(who(CAST_PRESETS.rohan, { name: 'Helper', skinTone: 'deep', hair: { style: 'short', color: 'black' }, outfit: { top: 'shirt', topColor: '#C9B27C', bottom: 'trousers', bottomColor: '#A08A5A', shoeColor: '#4A3426' }, accessories: { beard: 'short', watch: false, glasses: 'none' } }), [HELP[0], 0, HELP[1]], 1.72)
   const wiping = (c: number) => Math.max(hold(c, 0.2, 0.35, 1.95, 2.1), hold(c, 5.1, 5.25, 5.95, 6.05))
   const dusterAt = (c: number, out: THREE.Vector3) => {
     const r = c > 4.5 ? 0 : 1
@@ -2087,7 +2094,8 @@ function setupT07Everyday(kit: StageKit): Update {
     return sp
   })
   const tp = person({ config: tch.cfg, seed: 2675, faces: [[0, 'happy'], [MOVE[0][0], 'neutral'], [4.2, 'thinking'], [5.7, 'happy'], [MOVE[1][0], 'neutral'], [8.0, 'thinking']], pose: tPose, loop: L07, height: tch.h, frames: F07, redraw, holdT: HB })
-  const hp = person({ config: hb.cfg, dress: withNeck(LANYARD('#14B8A6')), seed: 2676, faces: [[0, 'thinking'], [2.1, 'happy'], [4.2, 'neutral'], [5.2, 'thinking'], [6.3, 'happy'], [8.0, 'neutral']], pose: hPose, loop: L07, height: hb.h, frames: F07, redraw, holdT: HB })
+  /* review 2026-12-02 round 4: he is the helper, not a second teacher: a khaki support-staff uniform, no ID lanyard */
+  const hp = person({ config: hb.cfg, seed: 2676, faces: [[0, 'thinking'], [2.1, 'happy'], [4.2, 'neutral'], [5.2, 'thinking'], [6.3, 'happy'], [8.0, 'neutral']], pose: hPose, loop: L07, height: hb.h, frames: F07, redraw, holdT: HB })
   scene.add(tp.object, hp.object)
   const people = [...students, tp, hp]
   /* the marker and the duster in their hands */
@@ -2099,7 +2107,8 @@ function setupT07Everyday(kit: StageKit): Update {
   const clk = slideClock('S26T07', scene, HB, people)
   const hand = new THREE.Vector3()
   return (t: number) => {
-    const c = mod(clk.time(t), L07)
+    const tt = clk.time(t)
+    const c = mod(tt === HB ? HB : tt * PACE07, L07)
     const cq = frameT(c, L07, F07)
     students.forEach((sp, i) => stuAt[i](c, sp.object.position))
     teachAt(c, tp.object.position)
@@ -2173,7 +2182,8 @@ function setupT07Concept(kit: StageKit): Update {
   const live = (c: number) => (c >= 2.7 && c < 6.7 ? 1 : 0)
   const clk = slideClock('S26T07', scene, HB, [dp])
   return (t: number) => {
-    const c = mod(clk.time(t), L07)
+    const tt = clk.time(t)
+    const c = mod(tt === HB ? HB : tt * PACE07, L07)
     const cq = frameT(c, L07, F07)
     dp.update(c, camera)
     const [al, ar] = ty.arms(cq, 1)
