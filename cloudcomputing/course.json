@@ -37,7 +37,7 @@
     { "title": "CI/CD Pipelines", "folder": null },
     { "title": "Infrastructure as Code", "folder": "infrastructure_as_code" },
     { "title": "Advanced IaC & Governance", "folder": null },
-    { "title": "Deployment Strategies & Rollback", "folder": null },
+    { "title": "Deployment Strategies & Rollback", "folder": "deployment_strategies_and_rollback" },
     { "title": "Multi-Cloud Deployment", "folder": null },
     { "title": "Cloud Monitoring & Observability", "folder": null },
     { "title": "Monitoring & AIOps", "folder": null },

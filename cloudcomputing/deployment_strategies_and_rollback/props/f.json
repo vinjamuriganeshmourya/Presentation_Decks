@@ -1,0 +1,182 @@
+{
+ "T20": {
+  "source": {
+   "icon": "i3d:package",
+   "label": "Artifact"
+  },
+  "targets": [
+   {
+    "icon": "i3d:laptop",
+    "label": "Dev"
+   },
+   {
+    "icon": "i3d:flask",
+    "label": "Staging"
+   },
+   {
+    "icon": "i3d:server",
+    "label": "Production"
+   }
+  ],
+  "rows": [
+   {
+    "icon": "i3d:database"
+   },
+   {
+    "icon": "i3d:key"
+   },
+   {
+    "icon": "i3d:globe"
+   }
+  ],
+  "store": {
+   "mark": "img:images/aws-systems-manager-parameter-store.svg",
+   "label": "Parameter Store"
+  },
+  "store2": {
+   "mark": "img:images/aws-secrets-manager.svg",
+   "label": "Secrets Manager",
+   "row": 1
+  },
+  "startup": {
+   "icon": "i3d:container",
+   "label": "Container"
+  },
+  "base": [],
+  "adds": [
+   "rows",
+   "store"
+  ]
+ },
+ "T20-B": {
+  "source": {
+   "icon": "i3d:package",
+   "label": "Artifact"
+  },
+  "targets": [
+   {
+    "icon": "i3d:laptop",
+    "label": "Dev"
+   },
+   {
+    "icon": "i3d:flask",
+    "label": "Staging"
+   },
+   {
+    "icon": "i3d:server",
+    "label": "Production"
+   }
+  ],
+  "rows": [
+   {
+    "icon": "i3d:database"
+   },
+   {
+    "icon": "i3d:key"
+   },
+   {
+    "icon": "i3d:globe"
+   }
+  ],
+  "store": {
+   "mark": "img:images/aws-systems-manager-parameter-store.svg",
+   "label": "Parameter Store"
+  },
+  "store2": {
+   "mark": "img:images/aws-secrets-manager.svg",
+   "label": "Secrets Manager",
+   "row": 1
+  },
+  "startup": {
+   "icon": "i3d:container",
+   "label": "Container"
+  },
+  "base": [
+   "rows",
+   "store"
+  ],
+  "adds": [
+   "store2",
+   "startup"
+  ]
+ },
+ "T21": {
+  "item": {
+   "icon": "i3d:package",
+   "tag": "app:2.4.0"
+  },
+  "stations": [
+   {
+    "icon": "i3d:laptop",
+    "label": "Dev"
+   },
+   {
+    "icon": "i3d:flask",
+    "label": "Staging"
+   },
+   {
+    "icon": "i3d:server",
+    "label": "Production"
+   }
+  ],
+  "registry": {
+   "mark": "img:images/aws-ecr.svg",
+   "label": "Amazon ECR"
+  },
+  "rebuild": {
+   "from": 1,
+   "to": 2,
+   "icon": "i3d:cube",
+   "over": "i3d:gear"
+  },
+  "rollback": {
+   "at": 2
+  },
+  "base": [],
+  "adds": [
+   "tag",
+   "registry"
+  ]
+ },
+ "T21-B": {
+  "item": {
+   "icon": "i3d:package",
+   "tag": "app:2.4.0"
+  },
+  "stations": [
+   {
+    "icon": "i3d:laptop",
+    "label": "Dev"
+   },
+   {
+    "icon": "i3d:flask",
+    "label": "Staging"
+   },
+   {
+    "icon": "i3d:server",
+    "label": "Production"
+   }
+  ],
+  "registry": {
+   "mark": "img:images/aws-ecr.svg",
+   "label": "Amazon ECR"
+  },
+  "rebuild": {
+   "from": 1,
+   "to": 2,
+   "icon": "i3d:cube",
+   "over": "i3d:gear"
+  },
+  "rollback": {
+   "at": 2
+  },
+  "base": [
+   "tag",
+   "registry"
+  ],
+  "adds": [
+   "rebuild",
+   "rollback"
+  ]
+ }
+}

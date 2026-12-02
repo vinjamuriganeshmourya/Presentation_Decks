@@ -1,0 +1,371 @@
+{
+ "T16": {
+  "mode": "chain",
+  "stages": [
+   {
+    "id": "s0",
+    "label": "Metric",
+    "icon": "i3d:chart",
+    "at": 1
+   },
+   {
+    "id": "s1",
+    "label": "CloudWatch",
+    "mark": "img:images/aws-cloudwatch-alarm.svg",
+    "at": 1
+   },
+   {
+    "id": "s2",
+    "label": "CodeDeploy",
+    "mark": "img:images/aws-codedeploy.svg",
+    "at": 1
+   }
+  ],
+  "stack": {
+   "id": "rev",
+   "label": "Revision",
+   "at": 2,
+   "target": 1,
+   "rows": [
+    {
+     "badge": "cross"
+    },
+    {
+     "badge": "check"
+    },
+    {
+     "badge": "check",
+     "dim": true
+    }
+   ]
+  },
+  "lit": [
+   [
+    "s1",
+    "s2",
+    "w2"
+   ],
+   [
+    "rev",
+    "wstack"
+   ]
+  ]
+ },
+ "T16-B": {
+  "mode": "chain",
+  "stages": [
+   {
+    "id": "s0",
+    "label": "Metric",
+    "icon": "i3d:chart",
+    "at": 0
+   },
+   {
+    "id": "s1",
+    "label": "CloudWatch",
+    "mark": "img:images/aws-cloudwatch-alarm.svg",
+    "at": 0
+   },
+   {
+    "id": "s2",
+    "label": "CodeDeploy",
+    "mark": "img:images/aws-codedeploy.svg",
+    "at": 0
+   }
+  ],
+  "stack": {
+   "id": "rev",
+   "label": "Revision",
+   "at": 0,
+   "target": 1,
+   "rows": [
+    {
+     "badge": "cross"
+    },
+    {
+     "badge": "check"
+    },
+    {
+     "badge": "check",
+     "dim": true
+    }
+   ]
+  },
+  "race": {
+   "id": "race",
+   "at": 1,
+   "fast": {
+    "icon": "i3d:bolt",
+    "label": "Alarm"
+   },
+   "slow": {
+    "icon": "i3d:user",
+    "label": "Manual"
+   },
+   "frac": 0.3
+  },
+  "trigger": {
+   "id": "trig",
+   "at": 2,
+   "into": 2,
+   "nodes": [
+    {
+     "icon": "i3d:bug",
+     "label": "Anomaly"
+    },
+    {
+     "icon": "i3d:user",
+     "label": "Manual"
+    },
+    {
+     "icon": "i3d:power",
+     "label": "Trigger"
+    }
+   ]
+  },
+  "lit": [
+   [
+    "race"
+   ],
+   [
+    "trig"
+   ]
+  ]
+ },
+ "T18": {
+  "mode": "road",
+  "stages": [
+   {
+    "id": "st0",
+    "label": "Dev",
+    "icon": "i3d:laptop"
+   },
+   {
+    "id": "st1",
+    "label": "Staging",
+    "icon": "i3d:flask"
+   },
+   {
+    "id": "st2",
+    "label": "Production",
+    "icon": "i3d:server",
+    "over": "i3d:users"
+   },
+   {
+    "id": "st3",
+    "label": "Decommission",
+    "icon": "i3d:trash"
+   }
+  ],
+  "gates": [
+   {
+    "id": "g0",
+    "label": "Gate"
+   },
+   {
+    "id": "g1",
+    "label": "Gate",
+    "stampAt": 3
+   },
+   {
+    "id": "g2",
+    "label": "Gate"
+   }
+  ],
+  "lit": [
+   [
+    "st0"
+   ],
+   [
+    "st1"
+   ],
+   [
+    "g1"
+   ]
+  ]
+ },
+ "T18-B": {
+  "mode": "road",
+  "stages": [
+   {
+    "id": "st0",
+    "label": "Dev",
+    "icon": "i3d:laptop"
+   },
+   {
+    "id": "st1",
+    "label": "Staging",
+    "icon": "i3d:flask"
+   },
+   {
+    "id": "st2",
+    "label": "Production",
+    "icon": "i3d:server",
+    "over": "i3d:users"
+   },
+   {
+    "id": "st3",
+    "label": "Decommission",
+    "icon": "i3d:trash"
+   }
+  ],
+  "gates": [
+   {
+    "id": "g0",
+    "label": "Gate"
+   },
+   {
+    "id": "g1",
+    "label": "Gate",
+    "stampAt": 0
+   },
+   {
+    "id": "g2",
+    "label": "Gate"
+   }
+  ],
+  "above": [
+   {
+    "id": "cost",
+    "station": 2,
+    "icon": "i3d:coin",
+    "at": 1,
+    "kind": "badge"
+   },
+   {
+    "id": "fold",
+    "station": 3,
+    "icon": "i3d:server",
+    "at": 2,
+    "kind": "fold"
+   }
+  ],
+  "lit": [
+   [
+    "st2",
+    "cost"
+   ],
+   [
+    "st3",
+    "fold"
+   ]
+  ]
+ },
+ "T19": {
+  "stages": [
+   {
+    "id": "st0",
+    "label": "Dev",
+    "icon": "i3d:laptop"
+   },
+   {
+    "id": "st1",
+    "label": "Staging",
+    "icon": "i3d:flask"
+   },
+   {
+    "id": "st2",
+    "label": "Production",
+    "icon": "i3d:server",
+    "over": "i3d:users"
+   }
+  ],
+  "barriers": [
+   {
+    "id": "b0",
+    "after": 0,
+    "at": 1,
+    "check": {
+     "id": "tests",
+     "icon": "i3d:checklist",
+     "label": "Tests"
+    }
+   },
+   {
+    "id": "b1",
+    "after": 1,
+    "at": 2,
+    "label": "Approval Gate",
+    "check": {
+     "id": "manual",
+     "icon": "i3d:user",
+     "over": "i3d:stamp",
+     "label": "Manual"
+    }
+   }
+  ],
+  "lit": [
+   [
+    "b0"
+   ],
+   [
+    "b1"
+   ]
+  ]
+ },
+ "T19-B": {
+  "stages": [
+   {
+    "id": "st0",
+    "label": "Dev",
+    "icon": "i3d:laptop"
+   },
+   {
+    "id": "st1",
+    "label": "Staging",
+    "icon": "i3d:flask"
+   },
+   {
+    "id": "st2",
+    "label": "Production",
+    "icon": "i3d:server",
+    "over": "i3d:users"
+   }
+  ],
+  "barriers": [
+   {
+    "id": "b0",
+    "after": 0,
+    "at": 0,
+    "check": {
+     "id": "tests",
+     "icon": "i3d:checklist",
+     "label": "Tests"
+    }
+   },
+   {
+    "id": "b1",
+    "after": 1,
+    "at": 0,
+    "label": "Approval Gate",
+    "check": {
+     "id": "manual",
+     "icon": "i3d:user",
+     "over": "i3d:stamp",
+     "label": "Manual"
+    }
+   }
+  ],
+  "pipeline": {
+   "id": "cp",
+   "mark": "img:images/aws-codepipeline.svg",
+   "label": "CodePipeline",
+   "barrier": 1,
+   "at": 1
+  },
+  "smoke": {
+   "id": "smoke",
+   "station": 1,
+   "icon": "i3d:scan",
+   "at": 2
+  },
+  "lit": [
+   [
+    "cp"
+   ],
+   [
+    "smoke"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,537 @@
+{
+ "T01": {
+  "legend": {
+   "old": "Old Version",
+   "new": "New Version"
+  },
+  "items": [
+   {
+    "label": "Recreate",
+    "icon": "i3d:power",
+    "gap": [
+     0.42,
+     0.6
+    ],
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0.42,
+      0
+     ],
+     [
+      0.6,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "label": "Rolling",
+    "icon": "i3d:refresh",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0.2,
+      0
+     ],
+     [
+      0.2,
+      0.25
+     ],
+     [
+      0.35,
+      0.25
+     ],
+     [
+      0.35,
+      0.5
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.5,
+      0.75
+     ],
+     [
+      0.65,
+      0.75
+     ],
+     [
+      0.65,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "label": "Blue-Green",
+    "icon": "i3d:layers",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0.5,
+      0
+     ],
+     [
+      0.5,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "label": "Canary",
+    "icon": "i3d:filter",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0
+     ],
+     [
+      0.25,
+      0.1
+     ],
+     [
+      0.55,
+      0.1
+     ],
+     [
+      0.88,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "T02": {
+  "mode": "spans",
+  "axis": {
+   "from": 0,
+   "to": 12
+  },
+  "users": {
+   "count": 12
+  },
+  "spans": [
+   {
+    "from": 0,
+    "to": 3.2,
+    "tone": "old",
+    "label": "Old"
+   },
+   {
+    "from": 3.2,
+    "to": 5.2,
+    "tone": "gap",
+    "label": "Downtime",
+    "lit": 1
+   },
+   {
+    "from": 5.2,
+    "to": 12,
+    "tone": "new",
+    "label": "New"
+   }
+  ],
+  "brackets": [
+   {
+    "from": 3.2,
+    "to": 5.2,
+    "icon": "i3d:hourglass",
+    "label": "Duration",
+    "at": 1,
+    "lit": 1
+   }
+  ],
+  "nodes": [
+   {
+    "t": 4.2,
+    "icon": "i3d:server",
+    "label": "Server",
+    "at": 2,
+    "lit": 2,
+    "wires": [
+     1.6,
+     6.6
+    ]
+   },
+   {
+    "t": 11.3,
+    "icon": "i3d:chart",
+    "badge": "minus",
+    "label": "Business",
+    "at": 2,
+    "lit": 2
+   }
+  ]
+ },
+ "T02-B": {
+  "mode": "spans",
+  "axis": {
+   "from": 0,
+   "to": 12
+  },
+  "users": {
+   "count": 12
+  },
+  "spans": [
+   {
+    "from": 0,
+    "to": 3.2,
+    "tone": "old",
+    "label": "Old",
+    "tool": {
+     "icon": "i3d:dashboard",
+     "at": 2,
+     "lit": 2
+    }
+   },
+   {
+    "from": 3.2,
+    "to": 5.2,
+    "tone": "gap",
+    "label": "Downtime"
+   },
+   {
+    "from": 5.2,
+    "to": 12,
+    "tone": "new",
+    "label": "New",
+    "cut": {
+     "at": 1,
+     "to": 8
+    }
+   },
+   {
+    "from": 8,
+    "to": 10,
+    "tone": "gap",
+    "label": "Downtime",
+    "at": 1,
+    "lit": 1
+   },
+   {
+    "from": 10,
+    "to": 12,
+    "tone": "old",
+    "label": "Old",
+    "at": 1,
+    "lit": 1
+   }
+  ],
+  "windows": [
+   {
+    "from": 8,
+    "to": 10,
+    "at": 2,
+    "lit": 2
+   }
+  ],
+  "brackets": [
+   {
+    "from": 3.2,
+    "to": 5.2,
+    "icon": "i3d:hourglass",
+    "label": "Duration"
+   },
+   {
+    "from": 8,
+    "to": 10,
+    "icon": "i3d:hourglass",
+    "label": "Duration",
+    "at": 1,
+    "lit": 1
+   }
+  ],
+  "nodes": [
+   {
+    "t": 4.2,
+    "icon": "i3d:server",
+    "label": "Server",
+    "wires": [
+     1.6,
+     6.6
+    ]
+   },
+   {
+    "t": 9,
+    "icon": "i3d:clock",
+    "label": "Maintenance",
+    "at": 2,
+    "lit": 2
+   },
+   {
+    "t": 11.3,
+    "icon": "i3d:chart",
+    "badge": "minus",
+    "label": "Business"
+   }
+  ]
+ },
+ "T09": {
+  "mode": "events",
+  "axis": {
+   "from": 0,
+   "to": 3.5
+  },
+  "ticks": [
+   {
+    "t": 0,
+    "label": "0 min"
+   },
+   {
+    "t": 2,
+    "label": "2 min"
+   },
+   {
+    "t": 2.5,
+    "label": "2.5 min"
+   },
+   {
+    "t": 3,
+    "label": "3 min"
+   }
+  ],
+  "series": {
+   "max": 10,
+   "points": [
+    [
+     0,
+     0.3
+    ],
+    [
+     0.6,
+     0.3
+    ],
+    [
+     1.0,
+     0.9
+    ],
+    [
+     1.4,
+     2.2
+    ],
+    [
+     1.7,
+     4.0
+    ],
+    [
+     1.85,
+     5.6
+    ],
+    [
+     2.0,
+     9
+    ],
+    [
+     2.5,
+     9
+    ]
+   ],
+   "marks": [
+    {
+     "v": 9,
+     "text": "9%"
+    },
+    {
+     "v": 0.3,
+     "text": "0.3%"
+    }
+   ]
+  },
+  "threshold": {
+   "v": 5,
+   "label": "5%",
+   "at": 1,
+   "lit": 1
+  },
+  "events": [
+   {
+    "t": 0,
+    "icon": "i3d:rocket",
+    "tag": "app:2.4.0",
+    "mono": true
+   },
+   {
+    "t": 2,
+    "icon": "i3d:bell",
+    "at": 1,
+    "lit": 1
+   },
+   {
+    "t": 2.5,
+    "icon": "i3d:user",
+    "over": "i3d:toggle",
+    "at": 2,
+    "lit": 2
+   }
+  ]
+ },
+ "T09-B": {
+  "mode": "events",
+  "axis": {
+   "from": 0,
+   "to": 3.5
+  },
+  "ticks": [
+   {
+    "t": 0,
+    "label": "0 min"
+   },
+   {
+    "t": 2,
+    "label": "2 min"
+   },
+   {
+    "t": 2.5,
+    "label": "2.5 min"
+   },
+   {
+    "t": 3,
+    "label": "3 min"
+   }
+  ],
+  "series": {
+   "max": 10,
+   "points": [
+    [
+     0,
+     0.3
+    ],
+    [
+     0.6,
+     0.3
+    ],
+    [
+     1.0,
+     0.9
+    ],
+    [
+     1.4,
+     2.2
+    ],
+    [
+     1.7,
+     4.0
+    ],
+    [
+     1.85,
+     5.6
+    ],
+    [
+     2.0,
+     9
+    ],
+    [
+     2.5,
+     9
+    ]
+   ],
+   "marks": [
+    {
+     "v": 9,
+     "text": "9%"
+    },
+    {
+     "v": 0.3,
+     "text": "0.3%"
+    }
+   ],
+   "more": {
+    "points": [
+     [
+      2.7,
+      4.5
+     ],
+     [
+      2.85,
+      1.2
+     ],
+     [
+      3.0,
+      0.3
+     ],
+     [
+      3.4,
+      0.3
+     ]
+    ],
+    "at": 2,
+    "lit": 2
+   }
+  },
+  "threshold": {
+   "v": 5,
+   "label": "5%"
+  },
+  "events": [
+   {
+    "t": 0,
+    "icon": "i3d:rocket",
+    "tag": "app:2.4.0",
+    "mono": true
+   },
+   {
+    "t": 2,
+    "icon": "i3d:bell"
+   },
+   {
+    "t": 2.5,
+    "icon": "i3d:user",
+    "over": "i3d:toggle"
+   },
+   {
+    "t": 3,
+    "icon": "i3d:check",
+    "at": 2,
+    "lit": 2
+   }
+  ],
+  "bands": [
+   {
+    "from": 0,
+    "to": 3,
+    "icon": "i3d:server",
+    "label": "Blue",
+    "at": 1,
+    "lit": 1
+   }
+  ],
+  "brackets": [
+   {
+    "from": 2,
+    "to": 3,
+    "at": 2,
+    "lit": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,348 @@
+{
+ "T13": {
+  "toggles": [
+   {
+    "icon": "i3d:chat",
+    "on": false
+   },
+   {
+    "icon": "i3d:cart",
+    "on": false
+   },
+   {
+    "icon": "i3d:search",
+    "on": true
+   },
+   {
+    "icon": "i3d:photo",
+    "on": true
+   }
+  ],
+  "app": {
+   "label": "Application",
+   "icon": "i3d:webpage"
+  },
+  "targets": {
+   "at": 2,
+   "items": [
+    {
+     "icon": "i3d:users",
+     "label": "Users"
+    },
+    {
+     "icon": "i3d:globe",
+     "label": "Regions"
+    },
+    {
+     "icon": "i3d:chart",
+     "label": "Percentage"
+    }
+   ]
+  },
+  "store": {
+   "at": 3,
+   "mark": "img:images/aws-appconfig.svg",
+   "label": "AppConfig"
+  },
+  "staff": {
+   "at": 1,
+   "icon": "i3d:idcard"
+  },
+  "stale": {
+   "at": 0
+  },
+  "parts": [
+   "targets",
+   "store"
+  ],
+  "base": []
+ },
+ "T13-B": {
+  "toggles": [
+   {
+    "icon": "i3d:chat",
+    "on": false
+   },
+   {
+    "icon": "i3d:cart",
+    "on": false
+   },
+   {
+    "icon": "i3d:search",
+    "on": true
+   },
+   {
+    "icon": "i3d:photo",
+    "on": true
+   }
+  ],
+  "app": {
+   "label": "Application",
+   "icon": "i3d:webpage"
+  },
+  "targets": {
+   "at": 2,
+   "items": [
+    {
+     "icon": "i3d:users",
+     "label": "Users"
+    },
+    {
+     "icon": "i3d:globe",
+     "label": "Regions"
+    },
+    {
+     "icon": "i3d:chart",
+     "label": "Percentage"
+    }
+   ]
+  },
+  "store": {
+   "at": 3,
+   "mark": "img:images/aws-appconfig.svg",
+   "label": "AppConfig"
+  },
+  "staff": {
+   "at": 1,
+   "icon": "i3d:idcard"
+  },
+  "stale": {
+   "at": 0
+  },
+  "parts": [
+   "staff",
+   "stale"
+  ],
+  "base": [
+   "targets",
+   "store"
+  ]
+ },
+ "T15": {
+  "tiles": [
+   {
+    "label": "Errors",
+    "icon": "i3d:alert",
+    "kind": "line",
+    "note": "5xx",
+    "threshold": 0.5,
+    "calm": [
+     0.18,
+     0.22,
+     0.17,
+     0.2,
+     0.18,
+     0.21,
+     0.19,
+     0.17,
+     0.2,
+     0.18
+    ],
+    "breach": [
+     0.18,
+     0.22,
+     0.17,
+     0.2,
+     0.18,
+     0.55,
+     0.8,
+     0.88,
+     0.84,
+     0.9
+    ]
+   },
+   {
+    "label": "Latency",
+    "icon": "i3d:stopwatch",
+    "kind": "line",
+    "threshold": 0.55,
+    "calm": [
+     0.3,
+     0.32,
+     0.29,
+     0.31,
+     0.3,
+     0.32,
+     0.3,
+     0.31,
+     0.29,
+     0.31
+    ],
+    "breach": [
+     0.3,
+     0.32,
+     0.29,
+     0.31,
+     0.3,
+     0.42,
+     0.56,
+     0.66,
+     0.74,
+     0.8
+    ]
+   },
+   {
+    "label": "Health",
+    "icon": "i3d:heartbeat",
+    "kind": "instances",
+    "mark": "img:images/aws-elastic-load-balancing.svg",
+    "count": 3,
+    "bad": 2
+   },
+   {
+    "label": "Business",
+    "icon": "i3d:cart",
+    "kind": "line",
+    "threshold": 0.36,
+    "calm": [
+     0.62,
+     0.6,
+     0.64,
+     0.61,
+     0.63,
+     0.6,
+     0.62,
+     0.64,
+     0.61,
+     0.63
+    ],
+    "breach": [
+     0.62,
+     0.6,
+     0.64,
+     0.61,
+     0.63,
+     0.45,
+     0.3,
+     0.2,
+     0.16,
+     0.14
+    ]
+   }
+  ],
+  "deployAt": 0.45,
+  "parts": [
+   0,
+   1
+  ],
+  "base": []
+ },
+ "T15-B": {
+  "tiles": [
+   {
+    "label": "Errors",
+    "icon": "i3d:alert",
+    "kind": "line",
+    "note": "5xx",
+    "threshold": 0.5,
+    "calm": [
+     0.18,
+     0.22,
+     0.17,
+     0.2,
+     0.18,
+     0.21,
+     0.19,
+     0.17,
+     0.2,
+     0.18
+    ],
+    "breach": [
+     0.18,
+     0.22,
+     0.17,
+     0.2,
+     0.18,
+     0.55,
+     0.8,
+     0.88,
+     0.84,
+     0.9
+    ]
+   },
+   {
+    "label": "Latency",
+    "icon": "i3d:stopwatch",
+    "kind": "line",
+    "threshold": 0.55,
+    "calm": [
+     0.3,
+     0.32,
+     0.29,
+     0.31,
+     0.3,
+     0.32,
+     0.3,
+     0.31,
+     0.29,
+     0.31
+    ],
+    "breach": [
+     0.3,
+     0.32,
+     0.29,
+     0.31,
+     0.3,
+     0.42,
+     0.56,
+     0.66,
+     0.74,
+     0.8
+    ]
+   },
+   {
+    "label": "Health",
+    "icon": "i3d:heartbeat",
+    "kind": "instances",
+    "mark": "img:images/aws-elastic-load-balancing.svg",
+    "count": 3,
+    "bad": 2
+   },
+   {
+    "label": "Business",
+    "icon": "i3d:cart",
+    "kind": "line",
+    "threshold": 0.36,
+    "calm": [
+     0.62,
+     0.6,
+     0.64,
+     0.61,
+     0.63,
+     0.6,
+     0.62,
+     0.64,
+     0.61,
+     0.63
+    ],
+    "breach": [
+     0.62,
+     0.6,
+     0.64,
+     0.61,
+     0.63,
+     0.45,
+     0.3,
+     0.2,
+     0.16,
+     0.14
+    ]
+   }
+  ],
+  "deployAt": 0.45,
+  "parts": [
+   2,
+   3
+  ],
+  "base": [
+   0,
+   1
+  ]
+ },
+ "T04": {
+  "_table": {
+   "compact": true,
+   "size": 15
+  }
+ }
+}

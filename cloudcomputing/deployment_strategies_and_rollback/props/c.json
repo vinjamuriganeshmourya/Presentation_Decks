@@ -1,0 +1,237 @@
+{
+ "T11": {
+  "shares": [
+   0.08,
+   0.35,
+   0.65,
+   1
+  ],
+  "oldTag": "Old",
+  "newTag": "New",
+  "oldIcon": "i3d:server",
+  "newIcon": "i3d:package",
+  "sliceTag": "Canary",
+  "rowsAt": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "linksAt": 2,
+  "lits": [
+   "slice",
+   "rows"
+  ]
+ },
+ "T11-B": {
+  "shares": [
+   0.08,
+   0.35,
+   0.65,
+   1
+  ],
+  "oldTag": "Old",
+  "newTag": "New",
+  "oldIcon": "i3d:server",
+  "newIcon": "i3d:package",
+  "sliceTag": "Canary",
+  "rowsAt": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "linksAt": 0,
+  "gate": {
+   "icon": "i3d:gauge",
+   "over": "i3d:stopwatch",
+   "at": 1
+  },
+  "flag": {
+   "icon": "i3d:toggle",
+   "feature": "i3d:flag",
+   "row": 3,
+   "at": 2
+  },
+  "lits": [
+   "gates",
+   "flag"
+  ]
+ },
+ "T12": {
+  "form": "rise",
+  "values": [
+   5,
+   25,
+   50,
+   100
+  ],
+  "unit": "%",
+  "stepsAt": 1,
+  "watcher": {
+   "mark": "img:images/aws-cloudwatch.svg",
+   "tag": "CloudWatch"
+  },
+  "watchIcon": "i3d:eye",
+  "watchAt": 2,
+  "lits": [
+   "steps",
+   "watch"
+  ]
+ },
+ "T12-B": {
+  "form": "lines",
+  "mark": {
+   "mark": "img:images/aws-codedeploy.svg",
+   "tag": "CodeDeploy"
+  },
+  "lines": [
+   {
+    "tag": "Canary",
+    "levels": [
+     0.22,
+     0.22,
+     0.22,
+     1
+    ],
+    "at": 1,
+    "wait": {
+     "icon": "i3d:hourglass",
+     "from": 0,
+     "to": 2
+    }
+   },
+   {
+    "tag": "Linear",
+    "levels": [
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "at": 2
+   }
+  ],
+  "rollback": {
+   "line": 0,
+   "seg": 2,
+   "icon": "i3d:refresh",
+   "at": 3
+  },
+  "lits": [
+   "line0",
+   "line1",
+   "rollback"
+  ]
+ },
+ "T22": {
+  "form": "descend",
+  "from": {
+   "tag": "Staging",
+   "icons": [
+    "i3d:server",
+    "i3d:database"
+   ]
+  },
+  "to": {
+   "tag": "Decommissioned",
+   "icons": [
+    "i3d:server",
+    "i3d:database"
+   ],
+   "badge": "cross"
+  },
+  "tools": [
+   {
+    "mark": "img:images/tech-terraform.svg",
+    "tag": "Terraform"
+   },
+   {
+    "mark": "img:images/aws-cloudformation.svg",
+    "tag": "CloudFormation"
+   }
+  ],
+  "toolsAt": 1,
+  "lits": [
+   "tools",
+   "treads"
+  ],
+  "treads": [
+   {
+    "icon": "i3d:vault",
+    "tag": "Backup"
+   },
+   {
+    "icon": "i3d:router",
+    "tag": "Routing",
+    "badge": "minus"
+   },
+   {
+    "icon": "i3d:trash",
+    "tag": "Delete"
+   }
+  ],
+  "treadsAt": 2
+ },
+ "T22-B": {
+  "form": "descend",
+  "from": {
+   "tag": "Staging",
+   "icons": [
+    "i3d:server",
+    "i3d:database"
+   ]
+  },
+  "to": {
+   "tag": "Decommissioned",
+   "icons": [
+    "i3d:server",
+    "i3d:database"
+   ],
+   "badge": "cross"
+  },
+  "tools": [
+   {
+    "mark": "img:images/tech-terraform.svg",
+    "tag": "Terraform"
+   },
+   {
+    "mark": "img:images/aws-cloudformation.svg",
+    "tag": "CloudFormation"
+   }
+  ],
+  "toolsAt": 0,
+  "data": {
+   "at": 1
+  },
+  "leak": {
+   "at": 2,
+   "calendar": "i3d:calendar",
+   "calTag": "Monthly",
+   "stack": "i3d:layers",
+   "stackTag": "Stacks",
+   "coin": "i3d:coin",
+   "coinTag": "Cost"
+  },
+  "lits": [
+   "data",
+   "leak"
+  ],
+  "treads": [
+   {
+    "icon": "i3d:vault",
+    "tag": "Backup"
+   },
+   {
+    "icon": "i3d:router",
+    "tag": "Routing",
+    "badge": "minus"
+   },
+   {
+    "icon": "i3d:trash",
+    "tag": "Delete"
+   }
+  ],
+  "treadsAt": 0
+ }
+}

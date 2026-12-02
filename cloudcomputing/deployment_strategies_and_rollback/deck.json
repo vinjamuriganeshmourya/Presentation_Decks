@@ -1,0 +1,3203 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Deployment Strategies & Rollback",
+  "course": "Cloud Computing",
+  "htmlName": "deployment-strategies-and-rollback",
+  "previous": {
+   "title": "Advanced IaC & Governance",
+   "items": [
+    "Modules",
+    "Remote & Shared State",
+    "Workspaces & Environments",
+    "Drift Detection & Reconciliation",
+    "Policy as Code & AI-Assisted IaC"
+   ]
+  },
+  "agenda": [
+   "Deployment Strategies",
+   "Blue-Green Deployment",
+   "Canary & Progressive Delivery",
+   "Rollback & Recovery",
+   "Environments & Lifecycle"
+  ],
+  "next": "Multi-Cloud Deployment"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 26 : Deployment Strategies & Rollback"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 25 : Advanced IaC & Governance\n1. Modules: Reusable components; module inputs & outputs; composition & public registries\n2. Remote & Shared State: Limits of local state; remote backends; state locking\n3. Workspaces & Environments: Managing dev, staging & production from one codebase\n4. Drift Detection & Reconciliation: Causes of drift; detection & correction; provisioning vs configuration management\n5. Policy as Code & AI-Assisted IaC: Guardrails & compliance checks before apply; AI-generated infrastructure code & its failure modes"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Deployment Strategies: Recreate, rolling, blue-green & canary;\n2. Blue-Green Deployment: Parallel environments; traffic switching; instant rollback\n3. Canary & Progressive Delivery: Gradual traffic shift; metrics-based promotion; feature flags, trade-offs: risk, cost, complexity & rollback speed\n4. Rollback & Recovery: Detecting a bad release; automated rollback triggers\n5. Environments & Lifecycle: Dev to staging to production promotion; per-environment configuration; versioning & decommissioning"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "SECTION 1. Deployment Strategies: Recreate, rolling, blue-green & canary; trade-offs: risk, cost, complexity & rollback speed"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Deployment Strategies",
+   "title": "Four Rollout Methods",
+   "lead": "Releasing a new version always risks breaking something for every user at once; four deployment strategies choose how much risk, cost and downtime that release accepts",
+   "points": [
+    {
+     "text": "Recreate: stop the old version, then start the new one",
+     "icon": "i3d:power",
+     "at": 1
+    },
+    {
+     "text": "Rolling: replace instances in small batches, old and new coexist",
+     "icon": "i3d:refresh",
+     "at": 2
+    },
+    {
+     "text": "Blue-green: run two full environments, switch traffic instantly",
+     "icon": "i3d:layers",
+     "at": 3
+    },
+    {
+     "text": "Canary: send a small traffic slice to the new version first",
+     "icon": "i3d:filter",
+     "at": 4
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-share-multiples",
+    "props": {
+     "legend": {
+      "old": "Old Version",
+      "new": "New Version"
+     },
+     "items": [
+      {
+       "label": "Recreate",
+       "icon": "i3d:power",
+       "gap": [
+        0.42,
+        0.6
+       ],
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0.42,
+         0
+        ],
+        [
+         0.6,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "label": "Rolling",
+       "icon": "i3d:refresh",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0.2,
+         0
+        ],
+        [
+         0.2,
+         0.25
+        ],
+        [
+         0.35,
+         0.25
+        ],
+        [
+         0.35,
+         0.5
+        ],
+        [
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.75
+        ],
+        [
+         0.65,
+         0.75
+        ],
+        [
+         0.65,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "label": "Blue-Green",
+       "icon": "i3d:layers",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.5,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "label": "Canary",
+       "icon": "i3d:filter",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0.25,
+         0
+        ],
+        [
+         0.25,
+         0.1
+        ],
+        [
+         0.55,
+         0.1
+        ],
+        [
+         0.88,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      }
+     ],
+     "steps": 4,
+     "variant": "T01"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Open by asking what could go wrong if a new build replaced the old one for every user simultaneously. Name all four strategies here as the map before going deeper into each. Interviewers commonly ask to name and contrast these four in one breath.\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "Recreate Deployment",
+   "title": "Stop Then Start",
+   "lead": "Shutting every old server down completely before starting any new one avoids running two versions together, but users see downtime meanwhile\nThis recreate strategy terminates all old instances first, then launches the new build",
+   "points": [
+    {
+     "text": "Downtime equals the full deployment duration, visible to every user",
+     "icon": "i3d:hourglass",
+     "at": 1
+    },
+    {
+     "text": "Requires no additional parallel infrastructure, but downtime may affect business operations",
+     "icon": "i3d:server",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-timeline",
+    "props": {
+     "mode": "spans",
+     "axis": {
+      "from": 0,
+      "to": 12
+     },
+     "users": {
+      "count": 12
+     },
+     "spans": [
+      {
+       "from": 0,
+       "to": 3.2,
+       "tone": "old",
+       "label": "Old"
+      },
+      {
+       "from": 3.2,
+       "to": 5.2,
+       "tone": "gap",
+       "label": "Downtime",
+       "lit": 1
+      },
+      {
+       "from": 5.2,
+       "to": 12,
+       "tone": "new",
+       "label": "New"
+      }
+     ],
+     "brackets": [
+      {
+       "from": 3.2,
+       "to": 5.2,
+       "icon": "i3d:hourglass",
+       "label": "Duration",
+       "at": 1,
+       "lit": 1
+      }
+     ],
+     "nodes": [
+      {
+       "t": 4.2,
+       "icon": "i3d:server",
+       "label": "Server",
+       "at": 2,
+       "lit": 2,
+       "wires": [
+        1.6,
+        6.6
+       ]
+      },
+      {
+       "t": 11.3,
+       "icon": "i3d:chart",
+       "badge": "minus",
+       "label": "Business",
+       "at": 2,
+       "lit": 2
+      }
+     ],
+     "steps": 2,
+     "variant": "T02"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Explain that this is the simplest strategy because there is never a moment with two versions running together. Point out the trade: lowest cost and complexity, but a visible outage. Mention batch jobs or internal dashboards as where this is acceptable.\""
+  },
+  {
+   "id": "T02-B",
+   "layout": "points",
+   "kicker": "Recreate Deployment",
+   "title": "Stop Then Start",
+   "points": [
+    {
+     "text": "Rollback means redeploying the prior version, equally slow",
+     "icon": "i3d:version",
+     "at": 1
+    },
+    {
+     "text": "Suited to internal tools and low-traffic maintenance windows",
+     "icon": "i3d:calendar",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-timeline",
+    "props": {
+     "mode": "spans",
+     "axis": {
+      "from": 0,
+      "to": 12
+     },
+     "users": {
+      "count": 12
+     },
+     "spans": [
+      {
+       "from": 0,
+       "to": 3.2,
+       "tone": "old",
+       "label": "Old",
+       "tool": {
+        "icon": "i3d:dashboard",
+        "at": 2,
+        "lit": 2
+       }
+      },
+      {
+       "from": 3.2,
+       "to": 5.2,
+       "tone": "gap",
+       "label": "Downtime"
+      },
+      {
+       "from": 5.2,
+       "to": 12,
+       "tone": "new",
+       "label": "New",
+       "cut": {
+        "at": 1,
+        "to": 8
+       }
+      },
+      {
+       "from": 8,
+       "to": 10,
+       "tone": "gap",
+       "label": "Downtime",
+       "at": 1,
+       "lit": 1
+      },
+      {
+       "from": 10,
+       "to": 12,
+       "tone": "old",
+       "label": "Old",
+       "at": 1,
+       "lit": 1
+      }
+     ],
+     "windows": [
+      {
+       "from": 8,
+       "to": 10,
+       "at": 2,
+       "lit": 2
+      }
+     ],
+     "brackets": [
+      {
+       "from": 3.2,
+       "to": 5.2,
+       "icon": "i3d:hourglass",
+       "label": "Duration"
+      },
+      {
+       "from": 8,
+       "to": 10,
+       "icon": "i3d:hourglass",
+       "label": "Duration",
+       "at": 1,
+       "lit": 1
+      }
+     ],
+     "nodes": [
+      {
+       "t": 4.2,
+       "icon": "i3d:server",
+       "label": "Server",
+       "wires": [
+        1.6,
+        6.6
+       ]
+      },
+      {
+       "t": 9,
+       "icon": "i3d:clock",
+       "label": "Maintenance",
+       "at": 2,
+       "lit": 2
+      },
+      {
+       "t": 11.3,
+       "icon": "i3d:chart",
+       "badge": "minus",
+       "label": "Business"
+      }
+     ],
+     "steps": 2,
+     "variant": "T02-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Explain that this is the simplest strategy because there is never a moment with two versions running together. Point out the trade: lowest cost and complexity, but a visible outage. Mention batch jobs or internal dashboards as where this is acceptable.\""
+  },
+  {
+   "id": "T02-AN",
+   "layout": "analogy",
+   "label": "Analogy: a shop shutting its doors to renovate",
+   "kicker": "Recreate Deployment",
+   "title": "Stop Then Start",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T02Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T02Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A shop shutting its doors completely to renovate before reopening to customers — exactly as a recreate deployment stops the old version fully before the new one starts serving traffic. \"Explain that this is the simplest strategy because there is never a moment with two versions running together. Point out the trade: lowest cost and complexity, but a visible outage. Mention batch jobs or internal dashboards as where this is acceptable.\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Rolling Deployment",
+   "title": "Gradual Instance Swap",
+   "lead": "Swapping servers in small batches, not all at once, keeps some capacity always live\nA rolling deployment replaces instances batch by batch, so the service stays available if enough healthy capacity remains",
+   "points": [
+    {
+     "text": "Batch size controls the trade-off between speed and safety",
+     "icon": "i3d:scale",
+     "at": 1
+    },
+    {
+     "text": "Rollback requires a second rolling pass, slower than a switch",
+     "icon": "i3d:refresh",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-batch-wave",
+    "props": {
+     "servers": 8,
+     "batch": 2,
+     "batchWide": 4,
+     "items": [
+      "batch",
+      "rollback"
+     ],
+     "base": [],
+     "labels": {
+      "old": "Old",
+      "new": "New",
+      "capacity": "Capacity",
+      "speed": "Speed",
+      "safety": "Safety",
+      "tradeoff": "Trade-Off",
+      "users": "Users"
+     },
+     "marks": [
+      {
+       "src": "img:images/aws-elastic-beanstalk.svg",
+       "label": "Elastic Beanstalk"
+      },
+      {
+       "src": "img:images/aws-ecs.svg",
+       "label": "ECS"
+      }
+     ],
+     "steps": 2,
+     "variant": "T03"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Emphasise that capacity never drops to zero, unlike recreate, because only a batch is replaced at any moment. Ask how a larger batch size changes risk versus speed. Note the cost stays low since no duplicate environment is created.\""
+  },
+  {
+   "id": "T03-B",
+   "layout": "points",
+   "kicker": "Rolling Deployment",
+   "title": "Gradual Instance Swap",
+   "points": [
+    {
+     "text": "Old and new versions run together briefly during rollout",
+     "icon": "i3d:layers",
+     "at": 1
+    },
+    {
+     "text": "AWS Elastic Beanstalk and ECS apply this as rolling updates",
+     "icon": "img:images/aws-elastic-beanstalk.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-batch-wave",
+    "props": {
+     "servers": 8,
+     "batch": 2,
+     "batchWide": 4,
+     "items": [
+      "mixed",
+      "marks"
+     ],
+     "base": [
+      "batch",
+      "rollback"
+     ],
+     "labels": {
+      "old": "Old",
+      "new": "New",
+      "capacity": "Capacity",
+      "speed": "Speed",
+      "safety": "Safety",
+      "tradeoff": "Trade-Off",
+      "users": "Users"
+     },
+     "marks": [
+      {
+       "src": "img:images/aws-elastic-beanstalk.svg",
+       "label": "Elastic Beanstalk"
+      },
+      {
+       "src": "img:images/aws-ecs.svg",
+       "label": "ECS"
+      }
+     ],
+     "steps": 2,
+     "variant": "T03-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Emphasise that capacity never drops to zero, unlike recreate, because only a batch is replaced at any moment. Ask how a larger batch size changes risk versus speed. Note the cost stays low since no duplicate environment is created.\""
+  },
+  {
+   "id": "T03-AN",
+   "layout": "analogy",
+   "label": "Analogy: an office replacing its computers one group at a time",
+   "kicker": "Rolling Deployment",
+   "title": "Gradual Instance Swap",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T03Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T03Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: Replacing old computers with new computers one group at a time in an office, while the remaining computers continue working — just as a rolling deployment updates instances in batches while others continue serving requests. \"Emphasise that capacity never drops to zero, unlike recreate, because only a batch is replaced at any moment. Ask how a larger batch size changes risk versus speed. Note the cost stays low since no duplicate environment is created.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "SECTION 2. Blue-Green Deployment: Parallel environments; traffic switching; instant rollback"
+  },
+  {
+   "id": "T07",
+   "layout": "points",
+   "kicker": "Blue-Green Deployment",
+   "title": "Two Live Environments",
+   "lead": "Rolling updates still mix old and new code on live traffic mid-rollout\nBlue-green deployment removes that mix: two identical production environments exist, but only one serves live traffic at a time",
+   "points": [
+    {
+     "text": "Blue: environment currently serving all live user traffic",
+     "icon": "i3d:server",
+     "at": 1
+    },
+    {
+     "text": "Green: identical environment running the new release",
+     "icon": "i3d:package",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-twin-env",
+    "props": {
+     "envs": [
+      {
+       "label": "Blue",
+       "tone": "blue"
+      },
+      {
+       "label": "Green",
+       "tone": "green"
+      }
+     ],
+     "items": [
+      "blue",
+      "green"
+     ],
+     "base": [],
+     "release": {
+      "icon": "i3d:package",
+      "label": "Release"
+     },
+     "live": {
+      "icon": "i3d:heartbeat",
+      "label": "Live"
+     },
+     "tested": {
+      "icon": "i3d:checklist",
+      "label": "Tested"
+     },
+     "rollback": {
+      "icon": "i3d:target",
+      "label": "Rollback"
+     },
+     "steps": 2,
+     "variant": "T07"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\""
+  },
+  {
+   "id": "T07-B",
+   "layout": "points",
+   "kicker": "Blue-Green Deployment",
+   "title": "Two Live Environments",
+   "points": [
+    {
+     "text": "New release is fully deployed and tested on green first",
+     "icon": "i3d:checklist",
+     "at": 1
+    },
+    {
+     "text": "Blue stays running, untouched, as the rollback target",
+     "icon": "i3d:target",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-twin-env",
+    "props": {
+     "envs": [
+      {
+       "label": "Blue",
+       "tone": "blue"
+      },
+      {
+       "label": "Green",
+       "tone": "green"
+      }
+     ],
+     "items": [
+      "tested",
+      "rollback"
+     ],
+     "base": [
+      "blue",
+      "green"
+     ],
+     "release": {
+      "icon": "i3d:package",
+      "label": "Release"
+     },
+     "live": {
+      "icon": "i3d:heartbeat",
+      "label": "Live"
+     },
+     "tested": {
+      "icon": "i3d:checklist",
+      "label": "Tested"
+     },
+     "rollback": {
+      "icon": "i3d:target",
+      "label": "Rollback"
+     },
+     "steps": 2,
+     "variant": "T07-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\""
+  },
+  {
+   "id": "T07-AN",
+   "layout": "analogy",
+   "label": "Analogy: two identical classrooms",
+   "kicker": "Blue-Green Deployment",
+   "title": "Two Live Environments",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T07Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T07Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: Two identical classrooms are prepared. Classes happen in one classroom while the other is prepared for the next batch. Once ready, students are moved to the second classroom — just as blue-green deployment switches live traffic from the old environment to the new one. \"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\""
+  },
+  {
+   "id": "T08",
+   "layout": "points",
+   "kicker": "Traffic Switching",
+   "title": "Router Re-Point Not Redeploy",
+   "lead": "Promotion to green is not a redeploy; it is a single re-point of whatever directs traffic, made after green passes its own health checks",
+   "points": [
+    {
+     "text": "Load balancer swap: an AWS ALB re-targets its listener to the green target group",
+     "icon": "img:images/aws-application-load-balancer.svg",
+     "at": 1
+    },
+    {
+     "text": "DNS weighted switch: Route 53 shifts resolution from blue to green",
+     "icon": "img:images/aws-route-53.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-rail-switch",
+    "props": {
+     "items": [
+      "alb",
+      "dns"
+     ],
+     "base": [],
+     "switch": {
+      "icon": "i3d:router",
+      "label": "Listener"
+     },
+     "targets": [
+      {
+       "label": "Blue",
+       "tone": "blue"
+      },
+      {
+       "label": "Green",
+       "tone": "green"
+      }
+     ],
+     "marks": {
+      "alb": {
+       "src": "img:images/aws-application-load-balancer.svg",
+       "label": "ALB"
+      },
+      "dns": {
+       "src": "img:images/aws-route-53.svg",
+       "label": "Route 53"
+      }
+     },
+     "steps": 2,
+     "variant": "T08"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Point to the AWS Load Balancer console where target groups are swapped behind one listener rule. Contrast this instant switch with rolling's gradual instance replacement. Exam angle: this single-step switch is exactly what makes rollback equally instant.\""
+  },
+  {
+   "id": "T08-B",
+   "layout": "points",
+   "kicker": "Traffic Switching",
+   "title": "Router Re-Point Not Redeploy",
+   "points": [
+    {
+     "text": "Cutover is near-instant with a load balancer",
+     "icon": "i3d:stopwatch",
+     "at": 1
+    },
+    {
+     "text": "A DNS switch waits for cached records to expire",
+     "icon": "i3d:hourglass",
+     "at": 2
+    },
+    {
+     "text": "Traffic can switch all at once or gradually, depending on the traffic-routing method",
+     "icon": "i3d:toggle",
+     "at": 3
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-rail-switch",
+    "props": {
+     "items": [
+      "cutover",
+      "records",
+      "routing"
+     ],
+     "base": [
+      "alb",
+      "dns"
+     ],
+     "switch": {
+      "icon": "i3d:router",
+      "label": "Listener"
+     },
+     "targets": [
+      {
+       "label": "Blue",
+       "tone": "blue"
+      },
+      {
+       "label": "Green",
+       "tone": "green"
+      }
+     ],
+     "marks": {
+      "alb": {
+       "src": "img:images/aws-application-load-balancer.svg",
+       "label": "ALB"
+      },
+      "dns": {
+       "src": "img:images/aws-route-53.svg",
+       "label": "Route 53"
+      }
+     },
+     "cutover": {
+      "icon": "i3d:stopwatch",
+      "label": "Cutover"
+     },
+     "records": {
+      "icon": "i3d:doc",
+      "label": "Records"
+     },
+     "routing": {
+      "icon": "i3d:toggle",
+      "label": "Routing"
+     },
+     "steps": 3,
+     "variant": "T08-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Point to the AWS Load Balancer console where target groups are swapped behind one listener rule. Contrast this instant switch with rolling's gradual instance replacement. Exam angle: this single-step switch is exactly what makes rollback equally instant.\""
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Bad Release Traced",
+   "title": "Instant Rollback In Action",
+   "lead": "Release app:2.4.0 is promoted with a baseline error rate of 0.3%\nOnce 100% of traffic hits green, a latent null-pointer bug surfaces and errors climb to 9% within two minutes",
+   "points": [
+    {
+     "text": "Alarm at the 5% error-rate threshold alerts the operator to roll back",
+     "icon": "i3d:bell",
+     "at": 1
+    },
+    {
+     "text": "Operator re-points the listener back to the blue target group",
+     "icon": "i3d:user",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-timeline",
+    "props": {
+     "mode": "events",
+     "axis": {
+      "from": 0,
+      "to": 3.5
+     },
+     "ticks": [
+      {
+       "t": 0,
+       "label": "0 min"
+      },
+      {
+       "t": 2,
+       "label": "2 min"
+      },
+      {
+       "t": 2.5,
+       "label": "2.5 min"
+      },
+      {
+       "t": 3,
+       "label": "3 min"
+      }
+     ],
+     "series": {
+      "max": 10,
+      "points": [
+       [
+        0,
+        0.3
+       ],
+       [
+        0.6,
+        0.3
+       ],
+       [
+        1.0,
+        0.9
+       ],
+       [
+        1.4,
+        2.2
+       ],
+       [
+        1.7,
+        4.0
+       ],
+       [
+        1.85,
+        5.6
+       ],
+       [
+        2.0,
+        9
+       ],
+       [
+        2.5,
+        9
+       ]
+      ],
+      "marks": [
+       {
+        "v": 9,
+        "text": "9%"
+       },
+       {
+        "v": 0.3,
+        "text": "0.3%"
+       }
+      ]
+     },
+     "threshold": {
+      "v": 5,
+      "label": "5%",
+      "at": 1,
+      "lit": 1
+     },
+     "events": [
+      {
+       "t": 0,
+       "icon": "i3d:rocket",
+       "tag": "app:2.4.0",
+       "mono": true
+      },
+      {
+       "t": 2,
+       "icon": "i3d:bell",
+       "at": 1,
+       "lit": 1
+      },
+      {
+       "t": 2.5,
+       "icon": "i3d:user",
+       "over": "i3d:toggle",
+       "at": 2,
+       "lit": 2
+      }
+     ],
+     "steps": 2,
+     "variant": "T09"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Walk through the alarm-to-rollback timeline on the board, step by step. Stress that this speed is unique to blue-green since blue is still warm. Interview hook: ask what would change if blue had already been decommissioned.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "points",
+   "kicker": "Bad Release Traced",
+   "title": "Instant Rollback In Action",
+   "points": [
+    {
+     "text": "Blue was never torn down, so rollback needs no redeploy",
+     "icon": "i3d:server",
+     "at": 1
+    },
+    {
+     "text": "Full traffic restored to the known-good version within one minute",
+     "icon": "i3d:check",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-timeline",
+    "props": {
+     "mode": "events",
+     "axis": {
+      "from": 0,
+      "to": 3.5
+     },
+     "ticks": [
+      {
+       "t": 0,
+       "label": "0 min"
+      },
+      {
+       "t": 2,
+       "label": "2 min"
+      },
+      {
+       "t": 2.5,
+       "label": "2.5 min"
+      },
+      {
+       "t": 3,
+       "label": "3 min"
+      }
+     ],
+     "series": {
+      "max": 10,
+      "points": [
+       [
+        0,
+        0.3
+       ],
+       [
+        0.6,
+        0.3
+       ],
+       [
+        1.0,
+        0.9
+       ],
+       [
+        1.4,
+        2.2
+       ],
+       [
+        1.7,
+        4.0
+       ],
+       [
+        1.85,
+        5.6
+       ],
+       [
+        2.0,
+        9
+       ],
+       [
+        2.5,
+        9
+       ]
+      ],
+      "marks": [
+       {
+        "v": 9,
+        "text": "9%"
+       },
+       {
+        "v": 0.3,
+        "text": "0.3%"
+       }
+      ],
+      "more": {
+       "points": [
+        [
+         2.7,
+         4.5
+        ],
+        [
+         2.85,
+         1.2
+        ],
+        [
+         3.0,
+         0.3
+        ],
+        [
+         3.4,
+         0.3
+        ]
+       ],
+       "at": 2,
+       "lit": 2
+      }
+     },
+     "threshold": {
+      "v": 5,
+      "label": "5%"
+     },
+     "events": [
+      {
+       "t": 0,
+       "icon": "i3d:rocket",
+       "tag": "app:2.4.0",
+       "mono": true
+      },
+      {
+       "t": 2,
+       "icon": "i3d:bell"
+      },
+      {
+       "t": 2.5,
+       "icon": "i3d:user",
+       "over": "i3d:toggle"
+      },
+      {
+       "t": 3,
+       "icon": "i3d:check",
+       "at": 2,
+       "lit": 2
+      }
+     ],
+     "bands": [
+      {
+       "from": 0,
+       "to": 3,
+       "icon": "i3d:server",
+       "label": "Blue",
+       "at": 1,
+       "lit": 1
+      }
+     ],
+     "brackets": [
+      {
+       "from": 2,
+       "to": 3,
+       "at": 2,
+       "lit": 2
+      }
+     ],
+     "steps": 2,
+     "variant": "T09-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Walk through the alarm-to-rollback timeline on the board, step by step. Stress that this speed is unique to blue-green since blue is still warm. Interview hook: ask what would change if blue had already been decommissioned.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "SECTION 3. Canary & Progressive Delivery: Gradual traffic shift; metrics-based promotion; feature flags"
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Progressive Delivery",
+   "title": "Canary And Flags",
+   "lead": "Blue-green switches all traffic to the new version in one move, so a bad release reaches every user at once\nProgressive delivery shifts traffic gradually and uses live data to decide whether to continue",
+   "points": [
+    {
+     "text": "Canary deployment: new version released to a small user slice first",
+     "icon": "i3d:filter",
+     "at": 1
+    },
+    {
+     "text": "Gradual traffic shift: percentage sent to canary increases in phases",
+     "icon": "i3d:chart",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-share-strips",
+    "props": {
+     "shares": [
+      0.08,
+      0.35,
+      0.65,
+      1
+     ],
+     "oldTag": "Old",
+     "newTag": "New",
+     "oldIcon": "i3d:server",
+     "newIcon": "i3d:package",
+     "sliceTag": "Canary",
+     "rowsAt": [
+      1,
+      2,
+      2,
+      2
+     ],
+     "linksAt": 2,
+     "lits": [
+      "slice",
+      "rows"
+     ],
+     "steps": 2,
+     "variant": "T11"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Introduce progressive delivery as the family that includes canary releases and feature flags. Point out that it trades blue-green's instant switch for tighter blast-radius control. Note this builds on rolling and blue-green, now adding a data-driven gate.\""
+  },
+  {
+   "id": "T11-B",
+   "layout": "points",
+   "kicker": "Progressive Delivery",
+   "title": "Canary And Flags",
+   "points": [
+    {
+     "text": "Metrics-based promotion: error rate and latency gate each phase",
+     "icon": "i3d:gauge",
+     "at": 1
+    },
+    {
+     "text": "Feature flags: toggle features on or off without a new deployment",
+     "icon": "i3d:toggle",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-share-strips",
+    "props": {
+     "shares": [
+      0.08,
+      0.35,
+      0.65,
+      1
+     ],
+     "oldTag": "Old",
+     "newTag": "New",
+     "oldIcon": "i3d:server",
+     "newIcon": "i3d:package",
+     "sliceTag": "Canary",
+     "rowsAt": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "linksAt": 0,
+     "gate": {
+      "icon": "i3d:gauge",
+      "over": "i3d:stopwatch",
+      "at": 1
+     },
+     "flag": {
+      "icon": "i3d:toggle",
+      "feature": "i3d:flag",
+      "row": 3,
+      "at": 2
+     },
+     "lits": [
+      "gates",
+      "flag"
+     ],
+     "steps": 2,
+     "variant": "T11-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Introduce progressive delivery as the family that includes canary releases and feature flags. Point out that it trades blue-green's instant switch for tighter blast-radius control. Note this builds on rolling and blue-green, now adding a data-driven gate.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Canary Deployment",
+   "title": "Traffic Shift Mechanism",
+   "lead": "A canary deployment releases new code to a small slice of users first, named after the miner's canary that detected gas early\nIt limits how many users a bad release can reach before anyone notices",
+   "points": [
+    {
+     "text": "Traffic shifts in phases: commonly 5%, 25%, 50%, then 100%",
+     "icon": "i3d:chart",
+     "at": 1
+    },
+    {
+     "text": "Each phase pauses while CloudWatch monitors error rate and latency",
+     "icon": "img:images/aws-cloudwatch.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-staircase",
+    "props": {
+     "form": "rise",
+     "values": [
+      5,
+      25,
+      50,
+      100
+     ],
+     "unit": "%",
+     "stepsAt": 1,
+     "watcher": {
+      "mark": "img:images/aws-cloudwatch.svg",
+      "tag": "CloudWatch"
+     },
+     "watchIcon": "i3d:eye",
+     "watchAt": 2,
+     "lits": [
+      "steps",
+      "watch"
+     ],
+     "steps": 2,
+     "variant": "T12"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Explain canary using the miner's-lamp origin story, then stress that promotion is gated by metrics, not a calendar date. Point to the phase bar chart's shrinking old-version share. Interviewers often ask how canary differs from blue-green — the answer is partial exposure versus an instant switch.\""
+  },
+  {
+   "id": "T12-B",
+   "layout": "points",
+   "kicker": "Canary Deployment",
+   "title": "Traffic Shift Mechanism",
+   "points": [
+    {
+     "text": "AWS CodeDeploy canary configs shift a small share first, then the rest after a wait",
+     "icon": "img:images/aws-codedeploy.svg",
+     "at": 1
+    },
+    {
+     "text": "Linear configs shift in equal steps",
+     "icon": "i3d:list",
+     "at": 2
+    },
+    {
+     "text": "Automatic rollback can be configured to trigger if a monitored metric breaches its threshold",
+     "icon": "i3d:refresh",
+     "at": 3
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-staircase",
+    "props": {
+     "form": "lines",
+     "mark": {
+      "mark": "img:images/aws-codedeploy.svg",
+      "tag": "CodeDeploy"
+     },
+     "lines": [
+      {
+       "tag": "Canary",
+       "levels": [
+        0.22,
+        0.22,
+        0.22,
+        1
+       ],
+       "at": 1,
+       "wait": {
+        "icon": "i3d:hourglass",
+        "from": 0,
+        "to": 2
+       }
+      },
+      {
+       "tag": "Linear",
+       "levels": [
+        0.25,
+        0.5,
+        0.75,
+        1
+       ],
+       "at": 2
+      }
+     ],
+     "rollback": {
+      "line": 0,
+      "seg": 2,
+      "icon": "i3d:refresh",
+      "at": 3
+     },
+     "lits": [
+      "line0",
+      "line1",
+      "rollback"
+     ],
+     "steps": 3,
+     "variant": "T12-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Explain canary using the miner's-lamp origin story, then stress that promotion is gated by metrics, not a calendar date. Point to the phase bar chart's shrinking old-version share. Interviewers often ask how canary differs from blue-green — the answer is partial exposure versus an instant switch.\""
+  },
+  {
+   "id": "T12-AN",
+   "layout": "analogy",
+   "label": "Analogy: a restaurant trying a new dish on a few customers",
+   "kicker": "Canary Deployment",
+   "title": "Traffic Shift Mechanism",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T12Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T12Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A restaurant introduces a new dish to a few customers first, collects their feedback, and then adds it to the full menu if the response is good — just as a canary deployment releases a new version to a small group of users before expanding it to everyone. \"Explain canary using the miner's-lamp origin story, then stress that promotion is gated by metrics, not a calendar date. Point to the phase bar chart's shrinking old-version share. Interviewers often ask how canary differs from blue-green — the answer is partial exposure versus an instant switch.\""
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "Feature Flags",
+   "title": "Decoupling Deploy Release",
+   "lead": "A feature flag is a toggle in code that switches a feature on or off without a new deployment\nIt separates deploying code from releasing it to users",
+   "points": [
+    {
+     "text": "Flags can target specific users, regions, or percentage of traffic",
+     "icon": "i3d:target",
+     "at": 1
+    },
+    {
+     "text": "AWS AppConfig stores and delivers flag values without a redeploy",
+     "icon": "img:images/aws-appconfig.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-switchboard",
+    "props": {
+     "toggles": [
+      {
+       "icon": "i3d:chat",
+       "on": false
+      },
+      {
+       "icon": "i3d:cart",
+       "on": false
+      },
+      {
+       "icon": "i3d:search",
+       "on": true
+      },
+      {
+       "icon": "i3d:photo",
+       "on": true
+      }
+     ],
+     "app": {
+      "label": "Application",
+      "icon": "i3d:webpage"
+     },
+     "targets": {
+      "at": 2,
+      "items": [
+       {
+        "icon": "i3d:users",
+        "label": "Users"
+       },
+       {
+        "icon": "i3d:globe",
+        "label": "Regions"
+       },
+       {
+        "icon": "i3d:chart",
+        "label": "Percentage"
+       }
+      ]
+     },
+     "store": {
+      "at": 3,
+      "mark": "img:images/aws-appconfig.svg",
+      "label": "AppConfig"
+     },
+     "staff": {
+      "at": 1,
+      "icon": "i3d:idcard"
+     },
+     "stale": {
+      "at": 0
+     },
+     "parts": [
+      "targets",
+      "store"
+     ],
+     "base": [],
+     "steps": 2,
+     "variant": "T13"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Stress that a feature flag is a runtime switch, not a deployment — this is the key interview distinction from a canary rollout. Point to the toggle panel and note each switch can target one group of users. Mention AWS AppConfig as the managed way to store and push flag values.\""
+  },
+  {
+   "id": "T13-B",
+   "layout": "points",
+   "kicker": "Feature Flags",
+   "title": "Decoupling Deploy Release",
+   "points": [
+    {
+     "text": "Used to trial a feature with internal staff before public release",
+     "icon": "i3d:idcard",
+     "at": 1
+    },
+    {
+     "text": "Stale flags left unremoved add complexity and must be cleaned up",
+     "icon": "i3d:warn",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-switchboard",
+    "props": {
+     "toggles": [
+      {
+       "icon": "i3d:chat",
+       "on": false
+      },
+      {
+       "icon": "i3d:cart",
+       "on": false
+      },
+      {
+       "icon": "i3d:search",
+       "on": true
+      },
+      {
+       "icon": "i3d:photo",
+       "on": true
+      }
+     ],
+     "app": {
+      "label": "Application",
+      "icon": "i3d:webpage"
+     },
+     "targets": {
+      "at": 2,
+      "items": [
+       {
+        "icon": "i3d:users",
+        "label": "Users"
+       },
+       {
+        "icon": "i3d:globe",
+        "label": "Regions"
+       },
+       {
+        "icon": "i3d:chart",
+        "label": "Percentage"
+       }
+      ]
+     },
+     "store": {
+      "at": 3,
+      "mark": "img:images/aws-appconfig.svg",
+      "label": "AppConfig"
+     },
+     "staff": {
+      "at": 1,
+      "icon": "i3d:idcard"
+     },
+     "stale": {
+      "at": 0
+     },
+     "parts": [
+      "staff",
+      "stale"
+     ],
+     "base": [
+      "targets",
+      "store"
+     ],
+     "steps": 2,
+     "variant": "T13-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Stress that a feature flag is a runtime switch, not a deployment — this is the key interview distinction from a canary rollout. Point to the toggle panel and note each switch can target one group of users. Mention AWS AppConfig as the managed way to store and push flag values.\""
+  },
+  {
+   "id": "T13-AN",
+   "layout": "analogy",
+   "label": "Analogy: switches on an electrical panel",
+   "kicker": "Feature Flags",
+   "title": "Decoupling Deploy Release",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T13Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T13Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: An electrical panel has separate switches that turn power to one room on or off without rewiring the house — just as a feature flag turns one feature on or off without redeploying the application. \"Stress that a feature flag is a runtime switch, not a deployment — this is the key interview distinction from a canary rollout. Point to the toggle panel and note each switch can target one group of users. Mention AWS AppConfig as the managed way to store and push flag values.\""
+  },
+  {
+   "id": "T04",
+   "layout": "table",
+   "kicker": "Strategy Trade-Offs",
+   "title": "Risk Cost Complexity",
+   "lead": "Recreate, rolling, blue-green and canary each spend risk, cost, complexity and rollback speed differently, and no strategy wins on every dimension",
+   "table": {
+    "type": "table",
+    "heat": true,
+    "freshMs": 2500,
+    "compact": true,
+    "size": 15,
+    "columns": [
+     {
+      "label": "Strategy",
+      "icon": "i3d:list",
+      "weight": 0.8
+     },
+     {
+      "label": "Risk",
+      "icon": "i3d:warn",
+      "weight": 1
+     },
+     {
+      "label": "Cost",
+      "icon": "i3d:coin",
+      "weight": 1.2
+     },
+     {
+      "label": "Complexity",
+      "icon": "i3d:gear",
+      "weight": 1
+     },
+     {
+      "label": "Rollback Speed",
+      "icon": "i3d:stopwatch",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:power",
+      "cells": [
+       "Recreate",
+       {
+        "text": "Highest, full outage during switch",
+        "tone": "worst"
+       },
+       {
+        "text": "Low infrastructure cost, but downtime may increase business impact",
+        "tone": "best"
+       },
+       {
+        "text": "Lowest, single pass",
+        "tone": "best"
+       },
+       {
+        "text": "Slow, full redeploy needed",
+        "tone": "worst"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:refresh",
+      "cells": [
+       "Rolling",
+       {
+        "text": "Moderate, partial exposure mid-rollout",
+        "tone": "good"
+       },
+       {
+        "text": "Low, no doubled capacity",
+        "tone": "best"
+       },
+       {
+        "text": "Moderate, batch tuning needed",
+        "tone": "good"
+       },
+       {
+        "text": "Moderate, another rolling pass",
+        "tone": "good"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:layers",
+      "cells": [
+       "Blue-Green",
+       {
+        "text": "Low, new environment fully isolated",
+        "tone": "best"
+       },
+       {
+        "text": "High, two environments running",
+        "tone": "fair"
+       },
+       {
+        "text": "Moderate, needs environment duplication",
+        "tone": "good"
+       },
+       {
+        "text": "Fast, switch traffic back to the previous environment",
+        "tone": "best"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:filter",
+      "cells": [
+       "Canary",
+       {
+        "text": "Low, limits initial exposure to a small portion of users",
+        "tone": "best"
+       },
+       {
+        "text": "Moderate, partial duplicate capacity",
+        "tone": "good"
+       },
+       {
+        "text": "High, needs metrics and gating",
+        "tone": "fair"
+       },
+       {
+        "text": "Fast, route traffic back quickly",
+        "tone": "best"
+       }
+      ]
+     }
+    ]
+   },
+   "notes": "\"Walk the table column by column rather than row by row, since each column is one decision variable a team actually argues over. Point out that blue-green and canary trade cost for rollback speed. Flag this table as a frequent interview whiteboard question.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "SECTION 4. Rollback & Recovery: Detecting a bad release; automated rollback triggers"
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Detecting Bad Releases",
+   "title": "Signals Of Failure",
+   "lead": "A release can look successful at deploy time yet start failing minutes later, so the system must watch live signals rather than trust the deploy step alone\nRollback detection is the practice of catching that failure from metrics, not from user complaints",
+   "points": [
+    {
+     "text": "Error rate spike: 5xx responses rise sharply after deploy",
+     "icon": "i3d:alert",
+     "at": 1
+    },
+    {
+     "text": "Latency increase: response times exceed the normal baseline",
+     "icon": "i3d:stopwatch",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-dashboard",
+    "props": {
+     "tiles": [
+      {
+       "label": "Errors",
+       "icon": "i3d:alert",
+       "kind": "line",
+       "note": "5xx",
+       "threshold": 0.5,
+       "calm": [
+        0.18,
+        0.22,
+        0.17,
+        0.2,
+        0.18,
+        0.21,
+        0.19,
+        0.17,
+        0.2,
+        0.18
+       ],
+       "breach": [
+        0.18,
+        0.22,
+        0.17,
+        0.2,
+        0.18,
+        0.55,
+        0.8,
+        0.88,
+        0.84,
+        0.9
+       ]
+      },
+      {
+       "label": "Latency",
+       "icon": "i3d:stopwatch",
+       "kind": "line",
+       "threshold": 0.55,
+       "calm": [
+        0.3,
+        0.32,
+        0.29,
+        0.31,
+        0.3,
+        0.32,
+        0.3,
+        0.31,
+        0.29,
+        0.31
+       ],
+       "breach": [
+        0.3,
+        0.32,
+        0.29,
+        0.31,
+        0.3,
+        0.42,
+        0.56,
+        0.66,
+        0.74,
+        0.8
+       ]
+      },
+      {
+       "label": "Health",
+       "icon": "i3d:heartbeat",
+       "kind": "instances",
+       "mark": "img:images/aws-elastic-load-balancing.svg",
+       "count": 3,
+       "bad": 2
+      },
+      {
+       "label": "Business",
+       "icon": "i3d:cart",
+       "kind": "line",
+       "threshold": 0.36,
+       "calm": [
+        0.62,
+        0.6,
+        0.64,
+        0.61,
+        0.63,
+        0.6,
+        0.62,
+        0.64,
+        0.61,
+        0.63
+       ],
+       "breach": [
+        0.62,
+        0.6,
+        0.64,
+        0.61,
+        0.63,
+        0.45,
+        0.3,
+        0.2,
+        0.16,
+        0.14
+       ]
+      }
+     ],
+     "deployAt": 0.45,
+     "parts": [
+      0,
+      1
+     ],
+     "base": [],
+     "steps": 2,
+     "variant": "T15"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Stress that detection must be continuous and automatic, since nobody watches a dashboard every second after a release. Point to the error-rate tile as the most common real trigger. Interview hook: ask which signal catches a silent failure fastest.\""
+  },
+  {
+   "id": "T15-B",
+   "layout": "points",
+   "kicker": "Detecting Bad Releases",
+   "title": "Signals Of Failure",
+   "points": [
+    {
+     "text": "Health check failures: load balancer marks new instances unhealthy",
+     "icon": "i3d:heartbeat",
+     "at": 1
+    },
+    {
+     "text": "Business metric drop: checkout or signup rate falls suddenly",
+     "icon": "i3d:cart",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-dashboard",
+    "props": {
+     "tiles": [
+      {
+       "label": "Errors",
+       "icon": "i3d:alert",
+       "kind": "line",
+       "note": "5xx",
+       "threshold": 0.5,
+       "calm": [
+        0.18,
+        0.22,
+        0.17,
+        0.2,
+        0.18,
+        0.21,
+        0.19,
+        0.17,
+        0.2,
+        0.18
+       ],
+       "breach": [
+        0.18,
+        0.22,
+        0.17,
+        0.2,
+        0.18,
+        0.55,
+        0.8,
+        0.88,
+        0.84,
+        0.9
+       ]
+      },
+      {
+       "label": "Latency",
+       "icon": "i3d:stopwatch",
+       "kind": "line",
+       "threshold": 0.55,
+       "calm": [
+        0.3,
+        0.32,
+        0.29,
+        0.31,
+        0.3,
+        0.32,
+        0.3,
+        0.31,
+        0.29,
+        0.31
+       ],
+       "breach": [
+        0.3,
+        0.32,
+        0.29,
+        0.31,
+        0.3,
+        0.42,
+        0.56,
+        0.66,
+        0.74,
+        0.8
+       ]
+      },
+      {
+       "label": "Health",
+       "icon": "i3d:heartbeat",
+       "kind": "instances",
+       "mark": "img:images/aws-elastic-load-balancing.svg",
+       "count": 3,
+       "bad": 2
+      },
+      {
+       "label": "Business",
+       "icon": "i3d:cart",
+       "kind": "line",
+       "threshold": 0.36,
+       "calm": [
+        0.62,
+        0.6,
+        0.64,
+        0.61,
+        0.63,
+        0.6,
+        0.62,
+        0.64,
+        0.61,
+        0.63
+       ],
+       "breach": [
+        0.62,
+        0.6,
+        0.64,
+        0.61,
+        0.63,
+        0.45,
+        0.3,
+        0.2,
+        0.16,
+        0.14
+       ]
+      }
+     ],
+     "deployAt": 0.45,
+     "parts": [
+      2,
+      3
+     ],
+     "base": [
+      0,
+      1
+     ],
+     "steps": 2,
+     "variant": "T15-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Stress that detection must be continuous and automatic, since nobody watches a dashboard every second after a release. Point to the error-rate tile as the most common real trigger. Interview hook: ask which signal catches a silent failure fastest.\""
+  },
+  {
+   "id": "T15-AN",
+   "layout": "analogy",
+   "label": "Analogy: a security team watching CCTV",
+   "kicker": "Detecting Bad Releases",
+   "title": "Signals Of Failure",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T15Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T15Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A security team monitors CCTV cameras to detect unusual activity and responds when something goes wrong — just as deployment monitoring tracks errors, latency, and health checks to detect a bad release. \"Stress that detection must be continuous and automatic, since nobody watches a dashboard every second after a release. Point to the error-rate tile as the most common real trigger. Interview hook: ask which signal catches a silent failure fastest.\""
+  },
+  {
+   "id": "T16",
+   "layout": "points",
+   "kicker": "Automated Rollback Triggers",
+   "title": "Threshold To Action",
+   "lead": "Once a signal crosses its threshold, the recovery step cannot wait for a person to notice it; the same alarm that detects the problem also fires the fix",
+   "points": [
+    {
+     "text": "A configured CloudWatch alarm can trigger an automatic CodeDeploy rollback",
+     "icon": "img:images/aws-cloudwatch-alarm.svg",
+     "at": 1
+    },
+    {
+     "text": "CodeDeploy redeploys last known-good revision automatically",
+     "icon": "img:images/aws-codedeploy.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-chain",
+    "props": {
+     "mode": "chain",
+     "stages": [
+      {
+       "id": "s0",
+       "label": "Metric",
+       "icon": "i3d:chart",
+       "at": 1
+      },
+      {
+       "id": "s1",
+       "label": "CloudWatch",
+       "mark": "img:images/aws-cloudwatch-alarm.svg",
+       "at": 1
+      },
+      {
+       "id": "s2",
+       "label": "CodeDeploy",
+       "mark": "img:images/aws-codedeploy.svg",
+       "at": 1
+      }
+     ],
+     "stack": {
+      "id": "rev",
+      "label": "Revision",
+      "at": 2,
+      "target": 1,
+      "rows": [
+       {
+        "badge": "cross"
+       },
+       {
+        "badge": "check"
+       },
+       {
+        "badge": "check",
+        "dim": true
+       }
+      ]
+     },
+     "lit": [
+      [
+       "s1",
+       "s2",
+       "w2"
+      ],
+      [
+       "rev",
+       "wstack"
+      ]
+     ],
+     "steps": 2,
+     "variant": "T16"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Walk through the chain from alarm to redeploy, naming AWS CodeDeploy's built-in rollback-on-alarm feature as the concrete example. Note that the rolled-back target is the last version known to be healthy, not an arbitrary earlier one. Interview hook: ask what happens if the alarm itself is misconfigured.\""
+  },
+  {
+   "id": "T16-B",
+   "layout": "points",
+   "kicker": "Automated Rollback Triggers",
+   "title": "Threshold To Action",
+   "points": [
+    {
+     "text": "Alarm-based rollback is usually faster than manual recovery",
+     "icon": "i3d:bolt",
+     "at": 1
+    },
+    {
+     "text": "Manual trigger still available for undetected anomalies",
+     "icon": "i3d:user",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-chain",
+    "props": {
+     "mode": "chain",
+     "stages": [
+      {
+       "id": "s0",
+       "label": "Metric",
+       "icon": "i3d:chart",
+       "at": 0
+      },
+      {
+       "id": "s1",
+       "label": "CloudWatch",
+       "mark": "img:images/aws-cloudwatch-alarm.svg",
+       "at": 0
+      },
+      {
+       "id": "s2",
+       "label": "CodeDeploy",
+       "mark": "img:images/aws-codedeploy.svg",
+       "at": 0
+      }
+     ],
+     "stack": {
+      "id": "rev",
+      "label": "Revision",
+      "at": 0,
+      "target": 1,
+      "rows": [
+       {
+        "badge": "cross"
+       },
+       {
+        "badge": "check"
+       },
+       {
+        "badge": "check",
+        "dim": true
+       }
+      ]
+     },
+     "race": {
+      "id": "race",
+      "at": 1,
+      "fast": {
+       "icon": "i3d:bolt",
+       "label": "Alarm"
+      },
+      "slow": {
+       "icon": "i3d:user",
+       "label": "Manual"
+      },
+      "frac": 0.3
+     },
+     "trigger": {
+      "id": "trig",
+      "at": 2,
+      "into": 2,
+      "nodes": [
+       {
+        "icon": "i3d:bug",
+        "label": "Anomaly"
+       },
+       {
+        "icon": "i3d:user",
+        "label": "Manual"
+       },
+       {
+        "icon": "i3d:power",
+        "label": "Trigger"
+       }
+      ]
+     },
+     "lit": [
+      [
+       "race"
+      ],
+      [
+       "trig"
+      ]
+     ],
+     "steps": 2,
+     "variant": "T16-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Walk through the chain from alarm to redeploy, naming AWS CodeDeploy's built-in rollback-on-alarm feature as the concrete example. Note that the rolled-back target is the last version known to be healthy, not an arbitrary earlier one. Interview hook: ask what happens if the alarm itself is misconfigured.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "SECTION 5. Environments & Lifecycle: Dev to staging to production promotion; per-environment configuration; versioning & decommissioning"
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "Environment Pipeline",
+   "title": "Dev To Production",
+   "lead": "Software moves through a sequence of environments before reaching live users, each stage catching problems a fast dev build would miss",
+   "points": [
+    {
+     "text": "Development: individual testing on a developer's own build",
+     "icon": "i3d:laptop",
+     "at": 1
+    },
+    {
+     "text": "Staging: a production-like copy for final validation",
+     "icon": "i3d:flask",
+     "at": 2
+    },
+    {
+     "text": "Promote to production only after staging validation and required approvals",
+     "icon": "i3d:gate",
+     "at": 3
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-chain",
+    "props": {
+     "mode": "road",
+     "stages": [
+      {
+       "id": "st0",
+       "label": "Dev",
+       "icon": "i3d:laptop"
+      },
+      {
+       "id": "st1",
+       "label": "Staging",
+       "icon": "i3d:flask"
+      },
+      {
+       "id": "st2",
+       "label": "Production",
+       "icon": "i3d:server",
+       "over": "i3d:users"
+      },
+      {
+       "id": "st3",
+       "label": "Decommission",
+       "icon": "i3d:trash"
+      }
+     ],
+     "gates": [
+      {
+       "id": "g0",
+       "label": "Gate"
+      },
+      {
+       "id": "g1",
+       "label": "Gate",
+       "stampAt": 3
+      },
+      {
+       "id": "g2",
+       "label": "Gate"
+      }
+     ],
+     "lit": [
+      [
+       "st0"
+      ],
+      [
+       "st1"
+      ],
+      [
+       "g1"
+      ]
+     ],
+     "steps": 3,
+     "variant": "T18"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Name the four stages as one map before going into each; AWS CodePipeline models the first three as pipeline stages. Interview hook: ask the difference between staging and production readiness.\""
+  },
+  {
+   "id": "T18-B",
+   "layout": "points",
+   "kicker": "Environment Pipeline",
+   "title": "Dev To Production",
+   "points": [
+    {
+     "text": "Production: live traffic, so changes here cost the most if wrong",
+     "icon": "i3d:users",
+     "at": 1
+    },
+    {
+     "text": "Decommissioning: planned retirement of an environment or its resources",
+     "icon": "i3d:trash",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-chain",
+    "props": {
+     "mode": "road",
+     "stages": [
+      {
+       "id": "st0",
+       "label": "Dev",
+       "icon": "i3d:laptop"
+      },
+      {
+       "id": "st1",
+       "label": "Staging",
+       "icon": "i3d:flask"
+      },
+      {
+       "id": "st2",
+       "label": "Production",
+       "icon": "i3d:server",
+       "over": "i3d:users"
+      },
+      {
+       "id": "st3",
+       "label": "Decommission",
+       "icon": "i3d:trash"
+      }
+     ],
+     "gates": [
+      {
+       "id": "g0",
+       "label": "Gate"
+      },
+      {
+       "id": "g1",
+       "label": "Gate",
+       "stampAt": 0
+      },
+      {
+       "id": "g2",
+       "label": "Gate"
+      }
+     ],
+     "above": [
+      {
+       "id": "cost",
+       "station": 2,
+       "icon": "i3d:coin",
+       "at": 1,
+       "kind": "badge"
+      },
+      {
+       "id": "fold",
+       "station": 3,
+       "icon": "i3d:server",
+       "at": 2,
+       "kind": "fold"
+      }
+     ],
+     "lit": [
+      [
+       "st2",
+       "cost"
+      ],
+      [
+       "st3",
+       "fold"
+      ]
+     ],
+     "steps": 2,
+     "variant": "T18-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Name the four stages as one map before going into each; AWS CodePipeline models the first three as pipeline stages. Interview hook: ask the difference between staging and production readiness.\""
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "Promotion Gates",
+   "title": "Moving Forward Stages",
+   "lead": "Moving a build from one environment to the next is called promotion, and it happens only after the build clears a defined checkpoint, never blindly",
+   "points": [
+    {
+     "text": "Automated tests must pass before staging promotion is allowed",
+     "icon": "i3d:checklist",
+     "at": 1
+    },
+    {
+     "text": "Manual approval gate often guards the staging-to-production step",
+     "icon": "i3d:stamp",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-barriers",
+    "props": {
+     "stages": [
+      {
+       "id": "st0",
+       "label": "Dev",
+       "icon": "i3d:laptop"
+      },
+      {
+       "id": "st1",
+       "label": "Staging",
+       "icon": "i3d:flask"
+      },
+      {
+       "id": "st2",
+       "label": "Production",
+       "icon": "i3d:server",
+       "over": "i3d:users"
+      }
+     ],
+     "barriers": [
+      {
+       "id": "b0",
+       "after": 0,
+       "at": 1,
+       "check": {
+        "id": "tests",
+        "icon": "i3d:checklist",
+        "label": "Tests"
+       }
+      },
+      {
+       "id": "b1",
+       "after": 1,
+       "at": 2,
+       "label": "Approval Gate",
+       "check": {
+        "id": "manual",
+        "icon": "i3d:user",
+        "over": "i3d:stamp",
+        "label": "Manual"
+       }
+      }
+     ],
+     "lit": [
+      [
+       "b0"
+      ],
+      [
+       "b1"
+      ]
+     ],
+     "steps": 2,
+     "variant": "T19"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Stress that promotion is conditional, not blind, and that both automated and manual gates can block it. Point to CodePipeline's manual approval action as the real screen where this happens.\""
+  },
+  {
+   "id": "T19-B",
+   "layout": "points",
+   "kicker": "Promotion Gates",
+   "title": "Moving Forward Stages",
+   "points": [
+    {
+     "text": "AWS CodePipeline approval actions pause a stage until approved",
+     "icon": "img:images/aws-codepipeline.svg",
+     "at": 1
+    },
+    {
+     "text": "Smoke tests on staging confirm the build behaves as expected",
+     "icon": "i3d:scan",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-barriers",
+    "props": {
+     "stages": [
+      {
+       "id": "st0",
+       "label": "Dev",
+       "icon": "i3d:laptop"
+      },
+      {
+       "id": "st1",
+       "label": "Staging",
+       "icon": "i3d:flask"
+      },
+      {
+       "id": "st2",
+       "label": "Production",
+       "icon": "i3d:server",
+       "over": "i3d:users"
+      }
+     ],
+     "barriers": [
+      {
+       "id": "b0",
+       "after": 0,
+       "at": 0,
+       "check": {
+        "id": "tests",
+        "icon": "i3d:checklist",
+        "label": "Tests"
+       }
+      },
+      {
+       "id": "b1",
+       "after": 1,
+       "at": 0,
+       "label": "Approval Gate",
+       "check": {
+        "id": "manual",
+        "icon": "i3d:user",
+        "over": "i3d:stamp",
+        "label": "Manual"
+       }
+      }
+     ],
+     "pipeline": {
+      "id": "cp",
+      "mark": "img:images/aws-codepipeline.svg",
+      "label": "CodePipeline",
+      "barrier": 1,
+      "at": 1
+     },
+     "smoke": {
+      "id": "smoke",
+      "station": 1,
+      "icon": "i3d:scan",
+      "at": 2
+     },
+     "lit": [
+      [
+       "cp"
+      ],
+      [
+       "smoke"
+      ]
+     ],
+     "steps": 2,
+     "variant": "T19-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Stress that promotion is conditional, not blind, and that both automated and manual gates can block it. Point to CodePipeline's manual approval action as the real screen where this happens.\""
+  },
+  {
+   "id": "T19-AN",
+   "layout": "analogy",
+   "label": "Analogy: a product passing quality checks before the stores",
+   "kicker": "Promotion Gates",
+   "title": "Moving Forward Stages",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T19Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T19Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A product passes quality checks before being sent to stores for sale — just as a software build must pass testing and approval checks before being promoted to production. \"Stress that promotion is conditional, not blind, and that both automated and manual gates can block it. Point to CodePipeline's manual approval action as the real screen where this happens.\""
+  },
+  {
+   "id": "T20",
+   "layout": "points",
+   "kicker": "Per-Environment Config",
+   "title": "Config Without Rebuild",
+   "lead": "The same build behaves differently per environment because configuration values, not the code itself, change between development, staging and production",
+   "points": [
+    {
+     "text": "Database endpoints, API keys and hostnames vary by environment",
+     "icon": "i3d:database",
+     "at": 1
+    },
+    {
+     "text": "AWS Systems Manager Parameter Store holds environment-specific values",
+     "icon": "img:images/aws-systems-manager-parameter-store.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-fanout",
+    "props": {
+     "source": {
+      "icon": "i3d:package",
+      "label": "Artifact"
+     },
+     "targets": [
+      {
+       "icon": "i3d:laptop",
+       "label": "Dev"
+      },
+      {
+       "icon": "i3d:flask",
+       "label": "Staging"
+      },
+      {
+       "icon": "i3d:server",
+       "label": "Production"
+      }
+     ],
+     "rows": [
+      {
+       "icon": "i3d:database"
+      },
+      {
+       "icon": "i3d:key"
+      },
+      {
+       "icon": "i3d:globe"
+      }
+     ],
+     "store": {
+      "mark": "img:images/aws-systems-manager-parameter-store.svg",
+      "label": "Parameter Store"
+     },
+     "store2": {
+      "mark": "img:images/aws-secrets-manager.svg",
+      "label": "Secrets Manager",
+      "row": 1
+     },
+     "startup": {
+      "icon": "i3d:container",
+      "label": "Container"
+     },
+     "base": [],
+     "adds": [
+      "rows",
+      "store"
+     ],
+     "steps": 2,
+     "variant": "T20"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Explain that externalising configuration is what lets one artifact run unchanged across all three environments. Point to the Parameter Store console as the actual AWS location for this.\""
+  },
+  {
+   "id": "T20-B",
+   "layout": "points",
+   "kicker": "Per-Environment Config",
+   "title": "Config Without Rebuild",
+   "points": [
+    {
+     "text": "AWS Secrets Manager stores credentials separately from configuration",
+     "icon": "img:images/aws-secrets-manager.svg",
+     "at": 1
+    },
+    {
+     "text": "Environment variables inject these values at container or instance startup",
+     "icon": "i3d:container",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-fanout",
+    "props": {
+     "source": {
+      "icon": "i3d:package",
+      "label": "Artifact"
+     },
+     "targets": [
+      {
+       "icon": "i3d:laptop",
+       "label": "Dev"
+      },
+      {
+       "icon": "i3d:flask",
+       "label": "Staging"
+      },
+      {
+       "icon": "i3d:server",
+       "label": "Production"
+      }
+     ],
+     "rows": [
+      {
+       "icon": "i3d:database"
+      },
+      {
+       "icon": "i3d:key"
+      },
+      {
+       "icon": "i3d:globe"
+      }
+     ],
+     "store": {
+      "mark": "img:images/aws-systems-manager-parameter-store.svg",
+      "label": "Parameter Store"
+     },
+     "store2": {
+      "mark": "img:images/aws-secrets-manager.svg",
+      "label": "Secrets Manager",
+      "row": 1
+     },
+     "startup": {
+      "icon": "i3d:container",
+      "label": "Container"
+     },
+     "base": [
+      "rows",
+      "store"
+     ],
+     "adds": [
+      "store2",
+      "startup"
+     ],
+     "steps": 2,
+     "variant": "T20-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Explain that externalising configuration is what lets one artifact run unchanged across all three environments. Point to the Parameter Store console as the actual AWS location for this.\""
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Versioning For Promotion",
+   "title": "Same Artifact Tagged",
+   "lead": "Promotion must carry forward the exact artifact validated in staging, so it is versioned once and that same artifact is deployed to the next environment rather than rebuilt",
+   "points": [
+    {
+     "text": "Immutable image tag identifies the exact validated build",
+     "icon": "i3d:tag",
+     "at": 1
+    },
+    {
+     "text": "Amazon ECR retains that tag across every environment promotion",
+     "icon": "img:images/aws-ecr.svg",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-conveyor",
+    "props": {
+     "item": {
+      "icon": "i3d:package",
+      "tag": "app:2.4.0"
+     },
+     "stations": [
+      {
+       "icon": "i3d:laptop",
+       "label": "Dev"
+      },
+      {
+       "icon": "i3d:flask",
+       "label": "Staging"
+      },
+      {
+       "icon": "i3d:server",
+       "label": "Production"
+      }
+     ],
+     "registry": {
+      "mark": "img:images/aws-ecr.svg",
+      "label": "Amazon ECR"
+     },
+     "rebuild": {
+      "from": 1,
+      "to": 2,
+      "icon": "i3d:cube",
+      "over": "i3d:gear"
+     },
+     "rollback": {
+      "at": 2
+     },
+     "base": [],
+     "adds": [
+      "tag",
+      "registry"
+     ],
+     "steps": 2,
+     "variant": "T21"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Emphasise 'build once, promote the same artifact' as the rule that prevents environment-specific drift. Exam hook: ask why promoting the same artifact, not recompiling, is the safe practice.\""
+  },
+  {
+   "id": "T21-B",
+   "layout": "points",
+   "kicker": "Versioning For Promotion",
+   "title": "Same Artifact Tagged",
+   "points": [
+    {
+     "text": "Rebuilding per environment risks promoting an unvalidated artifact",
+     "icon": "i3d:warn",
+     "at": 1
+    },
+    {
+     "text": "Rollback redeploys the previous immutable version with no rebuild",
+     "icon": "i3d:version",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-conveyor",
+    "props": {
+     "item": {
+      "icon": "i3d:package",
+      "tag": "app:2.4.0"
+     },
+     "stations": [
+      {
+       "icon": "i3d:laptop",
+       "label": "Dev"
+      },
+      {
+       "icon": "i3d:flask",
+       "label": "Staging"
+      },
+      {
+       "icon": "i3d:server",
+       "label": "Production"
+      }
+     ],
+     "registry": {
+      "mark": "img:images/aws-ecr.svg",
+      "label": "Amazon ECR"
+     },
+     "rebuild": {
+      "from": 1,
+      "to": 2,
+      "icon": "i3d:cube",
+      "over": "i3d:gear"
+     },
+     "rollback": {
+      "at": 2
+     },
+     "base": [
+      "tag",
+      "registry"
+     ],
+     "adds": [
+      "rebuild",
+      "rollback"
+     ],
+     "steps": 2,
+     "variant": "T21-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Emphasise 'build once, promote the same artifact' as the rule that prevents environment-specific drift. Exam hook: ask why promoting the same artifact, not recompiling, is the safe practice.\""
+  },
+  {
+   "id": "T22",
+   "layout": "points",
+   "kicker": "Decommissioning Environments",
+   "title": "Retiring Safely",
+   "lead": "An environment that no longer serves a purpose keeps consuming billed resources, so it is retired through a deliberate decommissioning step rather than left running idle",
+   "points": [
+    {
+     "text": "Terraform destroy or CloudFormation stack deletion removes provisioned resources",
+     "icon": "img:images/tech-terraform.svg",
+     "at": 1
+    },
+    {
+     "text": "Back up data first, then remove routing and delete resources",
+     "icon": "i3d:vault",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-staircase",
+    "props": {
+     "form": "descend",
+     "from": {
+      "tag": "Staging",
+      "icons": [
+       "i3d:server",
+       "i3d:database"
+      ]
+     },
+     "to": {
+      "tag": "Decommissioned",
+      "icons": [
+       "i3d:server",
+       "i3d:database"
+      ],
+      "badge": "cross"
+     },
+     "tools": [
+      {
+       "mark": "img:images/tech-terraform.svg",
+       "tag": "Terraform"
+      },
+      {
+       "mark": "img:images/aws-cloudformation.svg",
+       "tag": "CloudFormation"
+      }
+     ],
+     "toolsAt": 1,
+     "lits": [
+      "tools",
+      "treads"
+     ],
+     "treads": [
+      {
+       "icon": "i3d:vault",
+       "tag": "Backup"
+      },
+      {
+       "icon": "i3d:router",
+       "tag": "Routing",
+       "badge": "minus"
+      },
+      {
+       "icon": "i3d:trash",
+       "tag": "Delete"
+      }
+     ],
+     "treadsAt": 2,
+     "steps": 2,
+     "variant": "T22"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Point out that decommissioning is the deliberate reverse of provisioning, following the same destroy workflow already used for infrastructure as code. Mention that forgotten staging stacks are a common real-world cost leak.\""
+  },
+  {
+   "id": "T22-B",
+   "layout": "points",
+   "kicker": "Decommissioning Environments",
+   "title": "Retiring Safely",
+   "points": [
+    {
+     "text": "Data is backed up or migrated before resources are deleted",
+     "icon": "i3d:database",
+     "at": 1
+    },
+    {
+     "text": "Forgotten staging stacks are a recurring, avoidable monthly cost leak",
+     "icon": "i3d:coin",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-staircase",
+    "props": {
+     "form": "descend",
+     "from": {
+      "tag": "Staging",
+      "icons": [
+       "i3d:server",
+       "i3d:database"
+      ]
+     },
+     "to": {
+      "tag": "Decommissioned",
+      "icons": [
+       "i3d:server",
+       "i3d:database"
+      ],
+      "badge": "cross"
+     },
+     "tools": [
+      {
+       "mark": "img:images/tech-terraform.svg",
+       "tag": "Terraform"
+      },
+      {
+       "mark": "img:images/aws-cloudformation.svg",
+       "tag": "CloudFormation"
+      }
+     ],
+     "toolsAt": 0,
+     "data": {
+      "at": 1
+     },
+     "leak": {
+      "at": 2,
+      "calendar": "i3d:calendar",
+      "calTag": "Monthly",
+      "stack": "i3d:layers",
+      "stackTag": "Stacks",
+      "coin": "i3d:coin",
+      "coinTag": "Cost"
+     },
+     "lits": [
+      "data",
+      "leak"
+     ],
+     "treads": [
+      {
+       "icon": "i3d:vault",
+       "tag": "Backup"
+      },
+      {
+       "icon": "i3d:router",
+       "tag": "Routing",
+       "badge": "minus"
+      },
+      {
+       "icon": "i3d:trash",
+       "tag": "Delete"
+      }
+     ],
+     "treadsAt": 0,
+     "steps": 2,
+     "variant": "T22-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "firstHold": 2.5,
+   "notes": "\"Point out that decommissioning is the deliberate reverse of provisioning, following the same destroy workflow already used for infrastructure as code. Mention that forgotten staging stacks are a common real-world cost leak.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Deployment Strategies & Rollback. Q1. Which strategy stops the old version before starting the new one? Answer: Recreate. Q2. Why does a rolling deployment keep the service available? Answer: Instances are replaced in small batches, so some capacity is always live. Q3. In blue-green, why is rollback instant? Answer: Blue was never torn down, so the listener is re-pointed back with no redeploy. Q4. Why can a DNS switch be slower than a load balancer swap? Answer: It waits for cached records to expire. Q5. What gates each phase of a canary rollout? Answer: Error rate and latency, monitored by CloudWatch. Q6. How does a feature flag differ from a canary? Answer: A flag switches a feature on or off without a new deployment. Q7. Name two signals of a bad release. Answer: Error rate spike, latency increase, health check failures, business metric drop. Q8. Why promote the same artifact instead of rebuilding per environment? Answer: Rebuilding risks promoting an unvalidated artifact."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Deployment Strategies: Recreate, rolling, blue-green & canary; trade-offs: risk, cost, complexity & rollback speed\n2. Blue-Green Deployment: Parallel environments; traffic switching; instant rollback\n3. Canary & Progressive Delivery: Gradual traffic shift; metrics-based promotion; feature flags\n4. Rollback & Recovery: Detecting a bad release; automated rollback triggers\n5. Environments & Lifecycle: Dev to staging to production promotion; per-environment configuration; versioning & decommissioning"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Multi-Cloud Deployment",
+   "notes": "Upcoming Session : Multi-Cloud Deployment"
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
