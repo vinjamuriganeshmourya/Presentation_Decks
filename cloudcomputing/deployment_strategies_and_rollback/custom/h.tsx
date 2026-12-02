@@ -795,19 +795,23 @@ function armAt(b: Body, side: 'L' | 'R', k: THREE.Vector3, camera: THREE.Camera,
  * The forearms and hands of `sp` drawn again `d` metres nearer the camera (in front of a prop). Call the returned
  * function every frame with the arms of the frame the sprite is showing; `null` hides that arm's copy.
  */
-function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera, key: string, d: number) {
+/** `o.whole`: keep EVERY drawn pixel within `o.hand` rig px of the hand (no skin test) and a forearm `o.fore` wide; for a
+ *  hand held flat against a turned prop, where the skin test dropped the knuckle shading and the wrist (S26 slide 16, round 6) */
+function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera, key: string, d: number, o: { whole?: boolean; hand?: number; fore?: number; all?: boolean } = {}) {
   const plane = (sp as unknown as { plane: THREE.Mesh }).plane
   const planeM = plane.material as THREE.MeshBasicMaterial
   const fore = { value: [new THREE.Vector4(), new THREE.Vector4()] }
   const hands = { value: [new THREE.Vector3(), new THREE.Vector3()] }
+  const upper = { value: [new THREE.Vector4(), new THREE.Vector4()] }
   const frontM = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, toneMapped: false })
   frontM.map = planeM.map
   frontM.onBeforeCompile = (shd) => {
     shd.uniforms.uFore = fore
     shd.uniforms.uHand = hands
+    shd.uniforms.uUpper = upper
     shd.vertexShader = shd.vertexShader.replace('void main() {', 'varying vec2 vPlaneUv;\nvoid main() {\n  vPlaneUv = uv;')
     shd.fragmentShader = shd.fragmentShader
-      .replace('void main() {', 'uniform vec4 uFore[2];\nuniform vec3 uHand[2];\nvarying vec2 vPlaneUv;\nvoid main() {')
+      .replace('void main() {', 'uniform vec4 uFore[2];\nuniform vec4 uUpper[2];\nuniform vec3 uHand[2];\nvarying vec2 vPlaneUv;\nvoid main() {')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -820,9 +824,11 @@ function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera
             vec2 pa = r - uFore[i].xy;
             vec2 ba = uFore[i].zw - uFore[i].xy;
             float u = clamp(dot(pa, ba) / max(dot(ba, ba), 1.0), 0.0, 1.0);
-            if (length(pa - ba * u) < 12.5) keep = true;
-            if (skin && distance(r, uHand[i].xy) < uHand[i].z) keep = true;
+            if (length(pa - ba * u) < ${(o.fore ?? 12.5).toFixed(1)}) keep = true;
+            if (${o.whole ? 'true' : 'skin'} && distance(r, uHand[i].xy) < uHand[i].z) keep = true;
+            ${o.whole ? `vec2 qa = r - uUpper[i].xy; vec2 qb = uUpper[i].zw - uUpper[i].xy; float v = clamp(dot(qa, qb) / max(dot(qb, qb), 1.0), 0.0, 1.0); if (length(qa - qb * v) < ${(o.fore ?? 12.5).toFixed(1)}) keep = true;` : ''}
           }
+          ${o.all ? 'keep = true; // the whole figure (o.all)' : ''}
           if (!keep) discard;
         }`,
       )
@@ -838,12 +844,16 @@ function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera
     if (!a) {
       fore.value[i].set(-999, -999, -999, -999)
       hands.value[i].set(-999, -999, 0)
+      upper.value[i].set(-999, -999, -999, -999)
       return
     }
     const e = elbowAt(side, b.sh, a, twist)
     const h = handAt(side, b.sh, a, twist)
     fore.value[i].set(e.x, e.y, h.x, h.y)
-    hands.value[i].set(h.x, h.y, 34)
+    hands.value[i].set(h.x, h.y, o.hand ?? 34)
+    /* the upper arm, shoulder to elbow (used with o.whole): elbowAt's shoulder */
+    const sg = side === 'L' ? -1 : 1
+    upper.value[i].set(200 + sg * (b.sh - 6) + twist, 205, e.x, e.y)
   }
   return (armL: Arm | null, armR: Arm | null, twist = 0) => {
     if (frontM.map !== planeM.map) frontM.map = planeM.map
@@ -1924,13 +1934,13 @@ function boardPaint(g: CanvasRenderingContext2D, s: number) {
 function boardState(room: 0 | 1, c: number) {
   const q = (v: number) => Math.round(clamp01(v) * 10)
   if (room === 0) {
-    if (c < 5.2) return 1000
-    if (c < 6.0) return 1000 + q(seg(c, 5.2, 6.0))
+    if (c < 4.9) return 1000
+    if (c < 6.0) return 1000 + q(seg(c, 4.9, 5.75))
     if (c < 8.0) return 0
     return q(seg(c, 8.4, 8.9)) * 100
   }
   if (c < 0.3) return 1000
-  if (c < 2.0) return 1000 + q(seg(c, 0.3, 2.0))
+  if (c < 2.0) return 1000 + q(seg(c, 0.3, 1.75))
   if (c < 4.2) return 0
   return q(seg(c, 4.35, 5.6)) * 100
 }
@@ -2004,7 +2014,12 @@ function setupT07Everyday(kit: StageKit): Update {
   /* he leaves by the room's back door (hidden behind the wall while out) and comes in by the other room's */
   const IN = WALL07 + 0.45
   const OUT = WALL07 - 0.4
-  const helpKeys: [number, number, number][] = [[0, HELP[0] + ROOM_DX, HELP[1]], [2.05, HELP[0] + ROOM_DX, HELP[1]], [2.45, DOOR_X[1], IN], [2.85, DOOR_X[1], OUT], [4.55, DOOR_X[1], OUT], [4.56, DOOR_X[0], OUT], [4.9, DOOR_X[0], IN], [5.15, HELP[0], HELP[1]], [6.05, HELP[0], HELP[1]], [6.3, DOOR_X[0], IN], [6.55, DOOR_X[0], OUT], [8.15, DOOR_X[0], OUT], [8.16, DOOR_X[1], OUT], [8.5, DOOR_X[1], IN], [8.95, HELP[0] + ROOM_DX, HELP[1]], [9, HELP[0] + ROOM_DX, HELP[1]]]
+  /* round 6: a reach from one spot covered only the board's near half (the arm locked straight, the fist went edge-on),
+     so he wipes in three spots along the board, a side-step between, standing in front of the part already wiped */
+  const wipeSpot = (r: number, u: number, n = 0.3): [number, number] => [BOARD.x + r * ROOM_DX + Math.cos(BOARD.rot) * u + Math.sin(BOARD.rot) * n, BOARD.z - Math.sin(BOARD.rot) * u + Math.cos(BOARD.rot) * n]
+  const W0 = [0.6, 0.42, 0.22].map((u) => wipeSpot(0, u))
+  const W1 = [0.6, 0.42, 0.22].map((u) => wipeSpot(1, u))
+  const helpKeys: [number, number, number][] = [[0, ...W1[0]], [0.7, ...W1[0]], [0.9, ...W1[1]], [1.2, ...W1[1]], [1.4, ...W1[2]], [2.05, ...W1[2]], [2.45, DOOR_X[1], IN], [2.85, DOOR_X[1], OUT], [4.25, DOOR_X[1], OUT], [4.26, DOOR_X[0], OUT], [4.55, DOOR_X[0], IN], [4.8, ...W0[0]], [5.15, ...W0[0]], [5.35, ...W0[1]], [5.5, ...W0[1]], [5.7, ...W0[2]], [6.1, ...W0[2]], [6.4, DOOR_X[0], IN], [6.6, DOOR_X[0], OUT], [8.15, DOOR_X[0], OUT], [8.16, DOOR_X[1], OUT], [8.5, DOOR_X[1], IN], [8.95, ...W1[0]], [9, ...W1[0]]]
   const stuAt = STU.map((_, i) => walkPath(stuKeys(i)))
   const teachAt = walkPath(teachKeys)
   const helpAt = walkPath(helpKeys)
@@ -2063,11 +2078,13 @@ function setupT07Everyday(kit: StageKit): Update {
   }
   /* the helper wipes the empty room's board with a duster */
   const hb = body(who(CAST_PRESETS.rohan, { name: 'Helper', skinTone: 'deep', hair: { style: 'short', color: 'black' }, outfit: { top: 'shirt', topColor: '#C9B27C', bottom: 'trousers', bottomColor: '#A08A5A', shoeColor: '#4A3426' }, accessories: { beard: 'short', watch: false, glasses: 'none' } }), [HELP[0], 0, HELP[1]], 1.72)
-  const wiping = (c: number) => Math.max(hold(c, 0.2, 0.35, 1.95, 2.1), hold(c, 5.1, 5.25, 5.95, 6.05))
+  const wiping = (c: number) => Math.max(hold(c, 0.2, 0.35, 1.95, 2.1), hold(c, 4.8, 4.95, 5.95, 6.1))
   const dusterAt = (c: number, out: THREE.Vector3) => {
     const r = c > 4.5 ? 0 : 1
-    const ph = r === 1 ? seg(c, 0.3, 2.0) : seg(c, 5.2, 6.0)
-    return boardPt(r, BOARD.w / 2 - 0.1 - ph * (BOARD.w - 0.2), 0.12 * Math.sin(ph * TAU * 4), 0.06, out)
+    const ph = r === 1 ? seg(c, 0.3, 1.75) : seg(c, 4.9, 5.75)
+    /* round 6: the wipe ends at the far edge, then the duster comes back toward him before the arm drops */
+    const back = r === 1 ? seg(c, 1.75, 1.98) : seg(c, 5.75, 5.98)
+    return boardPt(r, lerp(BOARD.w / 2 - 0.1 - ph * (BOARD.w - 0.2), -0.02, back), 0.12 * Math.sin(ph * TAU * 4) * (1 - back) - 0.2 * back, 0.06, out)
   }
   const hRoot = new THREE.Vector3()
   const du = new THREE.Vector3()
@@ -2075,7 +2092,8 @@ function setupT07Everyday(kit: StageKit): Update {
     helpAt(c, hRoot)
     const b2: Body = { ...hb, root: hRoot.clone() }
     dusterAt(c, du)
-    return mixArm(REST, armAt(b2, 'L', du, camera, 'straight'), wiping(c))
+    /* round 5: the full reach; the pose blends it in once (it was blended twice, so the duster drifted off his hand) */
+    return armAt(b2, 'L', du, camera, 'low') // round 6: the elbow low and out, never up across his face
   }
   const hPose = (p: Pose, c: number) => {
     const w = helpAt(c, pos)
@@ -2103,7 +2121,11 @@ function setupT07Everyday(kit: StageKit): Update {
   const duster = box(0.12, 0.05, 0.05, mat('#C49A6C', { roughness: 0.7 }), [0, 0, 0], 0.01)
   scene.add(flat(marker), flat(duster))
   const tFront = frontArms(scene, tp, tch, camera, 't07t', 0.12)
-  const hFront = frontArms(scene, hp, hb, camera, 't07h', 0.12)
+  /* round 5-6: the turned board's near half is up to ~0.45 closer to the camera than he is. While he wipes, standing in
+     front of it, his WHOLE figure is drawn again 0.5 nearer (the same pixels): a masked forearm copy left the fist,
+     wrist and sleeve torn where the mask edge crossed the board. The student desks stay nearer than that. */
+  const H_NEAR = 0.5
+  const hFront = frontArms(scene, hp, hb, camera, 't07h', H_NEAR, { all: true })
   const clk = slideClock('S26T07', scene, HB, people)
   const hand = new THREE.Vector3()
   return (t: number) => {
@@ -2128,11 +2150,11 @@ function setupT07Everyday(kit: StageKit): Update {
       marker.rotation.set(0, 0, -0.6)
     }
     tFront(null, d > 0.3 ? ta : null)
-    const ha = hArm(cq)
     const wp = wiping(cq)
-    duster.visible = wp > 0.3
+    const ha = mixArm(REST, hArm(cq), wp)
+    duster.visible = wp > 0.6
     if (duster.visible) {
-      handWorld('L', hb.sh, ha, hb.h, hb.root, camera, hand, 0.08)
+      handWorld('L', hb.sh, ha, hb.h, hb.root, camera, hand, H_NEAR)
       duster.position.copy(hand)
       duster.rotation.set(0, 0, 0)
     }
