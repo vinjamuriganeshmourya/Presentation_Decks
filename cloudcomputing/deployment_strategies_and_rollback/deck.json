@@ -675,10 +675,11 @@
     }
    },
    "figH": 380,
-   "pointsW": 520,
+   "pointsW": 552,
    "pointsLoop": 2.5,
    "firstHold": 2.5,
-   "notes": "\"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\""
+   "notes": "\"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\"",
+   "figOut": 32
   },
   {
    "id": "T07-B",
@@ -740,10 +741,11 @@
     }
    },
    "figH": 380,
-   "pointsW": 520,
+   "pointsW": 552,
    "pointsLoop": 2.5,
    "firstHold": 2.5,
-   "notes": "\"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\""
+   "notes": "\"Emphasise both environments are full copies, not patches, unlike rolling's partial mix. Point out this maps to two target groups behind one AWS Application Load Balancer. Ask why rolling can never offer this same safety net.\"",
+   "figOut": 32
   },
   {
    "id": "T07-AN",

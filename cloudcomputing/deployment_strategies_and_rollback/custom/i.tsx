@@ -408,7 +408,7 @@ const who = (base: CharacterConfig, o: { name: string; gender?: CharacterConfig[
   build: { ...base.build, ...o.build },
 })
 /* every person: frames built at the size they are drawn on this screen (`adaptive`), no idle breathing */
-function person(o: { config: CharacterConfig; dress?: (s: Skin) => Skin; seed: number; faces: [number, string][]; pose: (p: Pose, c: number) => void; loop: number; height: number; frames: number; redraw: () => void; holdT: number }): Sprite {
+function person(o: { config: CharacterConfig; dress?: (s: Skin) => Skin; seed: number; faces: [number, string][]; pose: (p: Pose, c: number) => void; loop: number; height: number; frames: number; redraw: () => void; holdT: number; /** the frame's margin past the rig box, px (default 40; frontArms assumes 40) */ wide?: number }): Sprite {
   /* no blink in the half second around the held moment, so a ?still frame never shows closed eyes */
   const quiet = (c: number) => Math.abs(c - o.holdT) < 0.35
   return castSprite({
@@ -417,7 +417,7 @@ function person(o: { config: CharacterConfig; dress?: (s: Skin) => Skin; seed: n
     loop: o.loop,
     frames: o.frames,
     height: o.height,
-    wide: 40,
+    wide: o.wide ?? 40,
     adaptive: true,
     shadow: 0.2,
     onReady: o.redraw,
@@ -1057,7 +1057,8 @@ const FEED_H = 84
 /* the screen that alerts: top row, middle */
 const ALERT_I = 1
 const DESK15 = { x0: 0.05, x1: 1.55, zf: 0.12, zb: -0.3, h: 0.86 }
-const RADIO_AT: V3 = [1.24, DESK15.h, -0.08]
+/* the radio at the desk's right end, out at her side (under her shoulder, every reach to it folded her arm: 2026-12-03) */
+const RADIO_AT: V3 = [1.45, DESK15.h, -0.08]
 
 /** a person on a CCTV picture: head and body, in one light tone */
 function camPerson(g: CanvasRenderingContext2D, x: number, y: number, s: number, col: string) {
@@ -1325,39 +1326,68 @@ function setupT15Everyday(kit: StageKit): Update {
   const gb = body(who(CAST_PRESETS.riya, { name: 'Guard B', skinTone: 'dusky', hair: { style: 'ponytail', color: '#1E1E24' }, outfit: { top: 'shirt', topColor: '#2B3F86', bottom: 'trousers', bottomColor: '#1F2A4A', shoeColor: '#2A2A30' }, accessories: { earrings: false } }), [1.1, 0, -0.62], 1.64)
   const tmp = new THREE.Vector3()
   const pointW = (c: number) => hold(c, ...T15.point)
-  const armA = (c: number): Arm => mixArm(REST, armAt(ga, 'L', wall.alertPt, camera, 'straight'), pointW(c))
-  const radioTop = v3(RADIO_AT).add(new THREE.Vector3(0, 0.11, 0))
-  /* the radio held up at the side of her chin, her face clear */
-  const mouth = new THREE.Vector3(gb.root.x + 0.05, gb.h * 0.6, gb.root.z)
-  const lifted = radioTop.clone().add(new THREE.Vector3(0, 0.1, 0))
-  const byBody = new THREE.Vector3(gb.root.x + 0.04, radioTop.y + 0.02, RADIO_AT[2])
-  /** the arm putting her hand on world point k, choosing the IK branch nearer `guide` */
-  const armToward = (k: THREE.Vector3, guide: Arm): Arm => {
+  /* review 2026-12-03: aimed AT the alert screen his reach ran past the 40 px margin of his own sprite frame, so the wrist
+     and hand were cut off at the monitor. His arm now points along the line from his shoulder to the red screen, nearly
+     straight, in front of the monitor's right-hand screens; his frame is widened (WIDE_A) so the hand and finger fit
+     inside it (he has no drawn-again arm, which assumes the 40 px margin) */
+  const alertR = worldToRig(wall.alertPt, ga.root, ga.h, camera)
+  const shA = { x: 200 - (ga.sh - 6), y: 205 }
+  const dir = { x: alertR.x - shA.x, y: alertR.y - 6 - shA.y }
+  const dl = Math.hypot(dir.x, dir.y)
+  /* the hand point (the knuckles) keeps 44 px inside the frame's edge for the pointing finger */
+  const WIDE_A = 110
+  const reachPx = Math.min(UA + FA - 12, ((shA.x - (-WIDE_A + 44)) * dl) / Math.max(1, -dir.x))
+  const POINT_AT = { x: shA.x + (dir.x / dl) * reachPx, y: shA.y + (dir.y / dl) * reachPx }
+  const pointArm = (() => {
+    const u = ik2('L', ga.sh, POINT_AT, false)
+    const v = ik2('L', ga.sh, POINT_AT, true)
+    return Math.cos(u.s * DEG) >= Math.cos(v.s * DEG) ? u : v
+  })()
+  const armA = (c: number): Arm => mixArm(REST, pointArm, pointW(c))
+  /* review 2026-12-03 ("the hand position is unnatural when she picks it up"): her fist closes round the radio's middle
+     (it sat on top of the fist), her arm keeps its elbow DOWN all the way (it went out flat at chest height, and on the
+     reach folded into a Z), and the radio comes up beside her jaw, its antenna by her cheek, the way a radio is spoken
+     into; her hand is drawn again in front of it, so the fingers wrap round its front */
+  const RADIO_MID = 0.075
+  const grab = v3(RADIO_AT).add(new THREE.Vector3(0, RADIO_MID, 0))
+  const lifted = grab.clone().add(new THREE.Vector3(0, 0.07, 0))
+  const jaw = rigToWorld({ x: 200 + gb.sh * 0.8, y: 194 }, gb.h, gb.root, camera, new THREE.Vector3())
+  /** the arm that puts her fist on world point k, of the two elbows the one nearer `guide` */
+  const armNear = (k: THREE.Vector3, guide: Arm): Arm => {
     const pr = worldToRig(k, gb.root, gb.h, camera)
     const a = ik2('R', gb.sh, pr, false)
     const d = ik2('R', gb.sh, pr, true)
-    const far = (x: Arm) => Math.abs(x.s - guide.s) + Math.abs(x.e - guide.e)
-    return far(a) <= far(d) ? a : d
+    return Math.abs(a.s - guide.s) + Math.abs(a.e - guide.e) <= Math.abs(d.s - guide.s) + Math.abs(d.e - guide.e) ? a : d
   }
-  /* how far her hand is to the radio on the desk, and up at her mouth */
+  const lowOf = (k: THREE.Vector3): Arm => {
+    const pr = worldToRig(k, gb.root, gb.h, camera)
+    const a = ik2('R', gb.sh, pr, false)
+    const d = ik2('R', gb.sh, pr, true)
+    return Math.cos(a.s * DEG) >= Math.cos(d.s * DEG) ? a : d
+  }
+  /* the two end poses, both elbow down (her arm out and down to the radio on the desk; her fist at her jaw), and the
+     fist lifted straight up off the desk between them; the rest of the way is a blend of the JOINTS, so the elbow
+     swings smoothly down and in instead of flipping across her body or up to the side (review 2026-12-03) */
+  const deskArm = lowOf(grab)
+  const liftArm = armNear(lifted, deskArm)
+  /* the jaw pose's angles taken the short way round from the lifted pose, so the forearm sweeps UP to the jaw (stored a
+     turn away, the blend swung it down through the desk) */
+  const unwrap = (v: number, ref: number) => v - 360 * Math.round((v - ref) / 360)
+  const jaw0 = lowOf(jaw)
+  const jawArm: Arm = { s: unwrap(jaw0.s, liftArm.s), e: unwrap(jaw0.e, liftArm.e) }
+  /* how far her hand is to the radio on the desk, and up at her jaw */
   const reachW = (c: number) => hold(c, T15.reach[0], T15.reach[1], T15.lift[0], T15.lift[1]) + hold(c, T15.lower[0], T15.lower[1], T15.rest[0], T15.rest[1])
   const upW = (c: number) => hold(c, T15.lift[0], T15.lift[1], T15.lower[0], T15.lower[1])
   const held = (c: number) => c > T15.reach[1] - 0.05 && c < T15.rest[0] + 0.05
+  const at = new THREE.Vector3()
   const armB = (c: number): Arm => {
     let a = REST
     const r = reachW(c)
-    /* to the radio and back: from her side up to a point over the desk by her body, then across to the radio, so
-       the hand rises and returns close to her, never down through the desk top */
-    if (r > 0) a = r < 0.5 ? reachArm(gb, 'R', REST, byBody, camera, r * 2, 'low') : armToward(tmp.copy(byBody).lerp(radioTop, r * 2 - 1), armAt(gb, 'R', radioTop, camera, 'low'))
+    /* to the radio and back: the arm swings out and down to it (a plain blend of two elbow-down arms) */
+    if (r > 0) a = mixArm(REST, deskArm, r)
     const u = upW(c)
-    /* radio to chin and back: the HAND follows a set path (straight up off the desk, then to the chin), so it never
-       dips below the radio's grip, where the desk would hide it (standing correction 18); of the two arms that put the
-       hand there, the one nearer the blend of the two elbow-down end poses, so the elbow stays down */
-    if (u > 0) {
-      if (u <= 0.3) tmp.copy(radioTop).lerp(lifted, u / 0.3)
-      else tmp.copy(lifted).lerp(mouth, (u - 0.3) / 0.7)
-      a = armToward(tmp, mixArm(armAt(gb, 'R', radioTop, camera, 'low'), armAt(gb, 'R', mouth, camera, 'low'), u))
-    }
+    /* radio to jaw and back: the fist straight up off the desk, then the joints blend to the jaw pose */
+    if (u > 0) a = u <= 0.25 ? armNear(at.copy(grab).lerp(lifted, u / 0.25), deskArm) : mixArm(liftArm, jawArm, (u - 0.25) / 0.75)
     return a
   }
   const watch = (p: Pose) => lookAt(p, -0.78, 1, -0.15)
@@ -1376,7 +1406,7 @@ function setupT15Everyday(kit: StageKit): Update {
     lookAt(p, 0.3, hold(c, T15.reach[0], T15.reach[0] + 0.15, T15.reach[1], T15.lift[0] + 0.1) + hold(c, T15.lower[0] + 0.15, T15.lower[1], T15.rest[0], T15.rest[0] + 0.15), 0.85)
   }
   const HB = devHold(HOLD15)
-  const pa = person({ config: ga.cfg, dress: withTop(BADGE), seed: 2615, faces: [[0, 'neutral'], [2.55, 'surprised'], [3.3, 'worried'], [5.0, 'happy'], [6.3, 'neutral']], pose: poseA, loop: L15, height: ga.h, frames: F15, redraw, holdT: HB })
+  const pa = person({ config: ga.cfg, dress: withTop(BADGE), seed: 2615, faces: [[0, 'neutral'], [2.55, 'surprised'], [3.3, 'worried'], [5.0, 'happy'], [6.3, 'neutral']], pose: poseA, loop: L15, height: ga.h, frames: F15, redraw, holdT: HB, wide: WIDE_A })
   const pb = person({ config: gb.cfg, dress: withTop(BADGE), seed: 2616, faces: [[0, 'neutral'], [2.7, 'worried'], [3.7, 'thinking'], [5.0, 'happy'], [6.3, 'neutral']], pose: poseB, loop: L15, height: gb.h, frames: F15, redraw, holdT: HB })
   pa.object.position.copy(ga.root)
   pb.object.position.copy(gb.root)
@@ -1399,10 +1429,11 @@ function setupT15Everyday(kit: StageKit): Update {
     front(null, held(cq) || reachW(cq) > 0.35 ? armB(cq) : null)
     /* the radio: on the desk, or in her hand (in front of her, behind her drawn-again hand) */
     if (held(cq)) {
+      /* the radio's middle in her fist: drawn just behind her drawn-again hand (0.56), in front of her body */
       rigToWorld(handPt('R', gb.sh, armB(cq)), gb.h, gb.root, camera, hw)
       towardCamera(hw, camera, 0.5)
-      radio.position.set(hw.x, hw.y - 0.035, hw.z)
-      radio.rotation.set(0, 0, -0.12 * upW(cq))
+      radio.position.set(hw.x, hw.y - RADIO_MID, hw.z)
+      radio.rotation.set(0, -0.2 * (1 - upW(cq)), 0.08 * upW(cq))
     } else {
       radio.position.set(...RADIO_AT)
       radio.rotation.set(0, -0.2, 0)

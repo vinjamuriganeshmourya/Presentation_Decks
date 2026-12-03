@@ -1594,10 +1594,48 @@ const AT03: V3 = [0.12, 1.0, -0.5]
 const FOV03 = 33
 /** the typists' places (x) and the groups; the technician's place behind each group */
 const WX = [-2.12, -0.82, 0.48, 1.78]
-/** each desk's swap (the technician behind it): lift out, into the crate, back out new, set down */
-const SW = [0.4, 1.85, 3.6, 5.05].map((o) => ({ out: o, dip: o + 0.55, up: o + 0.75, set: o + 1.3 }))
-/** the groups' waits: both users of a group stop while either laptop is away */
-const GW = [[SW[0].out - 0.2, SW[1].set + 0.2], [SW[2].out - 0.2, SW[3].set + 0.2]] as const
+/* Slide 12 review (user, 2026-12-03): "the person picks up and hands over the laptop too quickly", the giver's and the
+ * receiver's hands did not line up with the laptop, and the technician jumped from desk to desk (one laptop swapped in
+ * 1.3 s, a 0.4 s dash between desks). The everyday card now runs its own 22 s loop (the concept card keeps its 9 s),
+ * every move eased. Per desk, from its start o (PH03):
+ *   -0.2..0.25  the group stops typing (both users of a group wait, as before)
+ *   0.1..0.55   this user's hands come off the keys; 0.15..0.6 the technician's hands come to the laptop's two sides
+ *   0.6..1.3    he lifts it and carries it over the crate (an arc); 1.3..1.65 lowers it in
+ *   1.85..2.25  he lifts the new one out; 2.25..2.95 carries it over and sets it down at his side of the desk
+ *   2.55..2.95  the user's hands come up to its near edge: both hold it, 2.95..3.15, the hand-over
+ *   3.15..3.5   he lets go; 3.15..3.65 she draws it back to her place; the group types again when its second laptop is in
+ * then he walks (eased, ~1.4 s) to the next desk; after desk 4 back to desk 1; the old look returns at the loop's end. */
+const L03E = 22
+const F03E = 220
+const O03 = [0.5, 5.25, 10.1, 14.85]
+const PH03 = { stop: [-0.2, 0.25], away: [0.1, 0.55], reach: [0.15, 0.6], carry: [0.6, 1.3], lower: [1.3, 1.65], lift: [1.85, 2.25], deliver: [2.25, 2.95], recv: [2.55, 2.95], let: [3.15, 3.5], pull: [3.15, 3.65], type: [3.5, 3.9] } as const
+/** the held frame: desk 2's hand-over, both people's hands on the new laptop */
+const HOLD03E = O03[1] + 3.05
+const T03RE = [21.2, 21.8] as const
+/** a typist's finger taps on a three-frame cycle, so their frames repeat (one picture each) instead of 220 new ones */
+const tap03 = (c: number) => (Math.round(c * (F03E / L03E)) % 3) * ((2 * Math.PI) / 26 / 3)
+/** a walk between places with an eased start and stop (the technician's) */
+function easedWalk(keys: [number, number, number][]) {
+  return (c: number, out: THREE.Vector3) => {
+    let w = 0
+    out.set(keys[0][1], 0, keys[0][2])
+    for (let i = 1; i < keys.length; i++) {
+      const [t0, x0, z0] = keys[i - 1]
+      const [t1, x1, z1] = keys[i]
+      if (c >= t1) {
+        out.set(x1, 0, z1)
+        continue
+      }
+      if (c > t0) {
+        const k = 0.5 - 0.5 * Math.cos(Math.PI * ((c - t0) / (t1 - t0)))
+        out.set(lerp(x0, x1, k), 0, lerp(z0, z1, k))
+        if (Math.hypot(x1 - x0, z1 - z0) > 0.01) w = Math.min(1, Math.min(c - t0, t1 - c) / 0.35)
+      }
+      break
+    }
+    return w
+  }
+}
 const TECH_Z = -0.72
 const T03R = [8.4, 9.0] as const
 
@@ -1644,15 +1682,18 @@ function setupT03Everyday(kit: StageKit): Update {
   const looks = desks.map((d) => lapLook(d.lap))
   const home = desks.map((d) => d.lap.position.clone())
   const homeRot = desks.map((d) => d.lap.rotation.y)
-  /* each group's swap weight: 1 while that group's laptops are away (its users wait, hands off) */
-  const away = (g: number, c: number) => hold(c, GW[g][0] - 0.25, GW[g][0], GW[g][1], GW[g][1] + 0.25)
-  const groupOf = (i: number) => (i < 2 ? 0 : 1)
   /* the technician and his crate on a trolley: behind group A, then group B, then back */
   /* midway between two typists AS SEEN: he stands further back, so his x is spread out from the camera's axis by the
      depth ratio (perspective would otherwise pull him onto the typist in front) */
   const tx = WX.map((x) => (x + 0.65 - CAM03[0]) * ((CAM03[2] - TECH_Z) / (CAM03[2] - 0.05)) + CAM03[0])
-  const tKeys: [number, number, number][] = [[0, tx[0], TECH_Z], [SW[0].set + 0.02, tx[0], TECH_Z], [SW[1].out - 0.05, tx[1], TECH_Z], [SW[1].set + 0.02, tx[1], TECH_Z], [SW[2].out - 0.05, tx[2], TECH_Z], [SW[2].set + 0.02, tx[2], TECH_Z], [SW[3].out - 0.05, tx[3], TECH_Z], [6.6, tx[3], TECH_Z], [8.3, tx[0], TECH_Z], [9, tx[0], TECH_Z]]
-  const tAt = walkPath(tKeys)
+  const at = (i: number, k: number) => O03[i] + k
+  const tKeys: [number, number, number][] = [[0, tx[0], TECH_Z]]
+  O03.forEach((_, i) => {
+    if (i > 0) tKeys.push([at(i, 0.1), tx[i], TECH_Z])
+    tKeys.push([at(i, 3.45), tx[i], TECH_Z])
+  })
+  tKeys.push([L03E - 0.5, tx[0], TECH_Z], [L03E, tx[0], TECH_Z])
+  const tAt = easedWalk(tKeys)
   const tb = body(who(CAST_PRESETS.dev, { name: 'Technician', skinTone: 'fair', hair: { style: 'buzz', color: 'darkBrown' }, outfit: { top: 'polo', topColor: '#1F2E63', bottom: 'jeans', bottomColor: '#2C3C81', shoeColor: '#2A2A30' }, accessories: { glasses: 'round', beard: 'stubble', watch: true } }), [tx[0], 0, TECH_Z], 1.74)
   const CRATE = { w: 0.5, h: 0.22, d: 0.34, y: 0.62, dz: 0.38 }
   const trolley = new THREE.Group()
@@ -1670,107 +1711,230 @@ function setupT03Everyday(kit: StageKit): Update {
   trolley.add(flat(box(CRATE.w * 0.6, 0.04, 0.005, mat('#2D63FB'), [0, CRATE.y + CRATE.h * 0.6, CRATE.d / 2 + 0.012])))
   scene.add(trolley)
   const tPos = new THREE.Vector3()
-  /** a laptop's place at c: on its desk, lifted to the crate, down inside it, up and back to the desk */
+  /* where he sets the new laptop down: on the desk, 0.1 m from its place toward him (she draws it back from there) */
+  const hp = home.map((h, i) => {
+    const d = new THREE.Vector3(tx[i] - h.x, 0, TECH_Z - h.z).normalize()
+    return h.clone().addScaledVector(d, 0.1)
+  })
+  /* where he carries a laptop: low in front of him, centred on his body AS SEEN (rig x 200, hands at rig y CARRY_Y, the
+     elbows a little bent), a little nearer the camera than he is, so both arms hang to its two sides (carried at
+     shoulder height and off-centre, one arm went out flat and the other elbow-up: review 2026-12-03) */
+  const CARRY_Y = 384
+  const carryAt = tx.map((x) => {
+    const root = new THREE.Vector3(x, 0, TECH_Z)
+    const pl = rigToWorld({ x: 200, y: CARRY_Y }, tb.h, root, camera, new THREE.Vector3())
+    const cam = camera.position
+    const zH = TECH_Z + 0.16
+    return cam.clone().addScaledVector(pl.clone().sub(cam), (zH - cam.z) / (pl.z - cam.z))
+  })
+  /** a laptop's place at c: on its desk, carried over the crate, lowered in; the new one lifted out, carried, set down
+   *  near him, drawn back to its place */
   const lapAt = (i: number, c: number, out: THREE.Vector3) => {
-    const s = SW[i]
-    tAt(Math.min(Math.max(c, s.out), s.set), tPos)
-    const inCrate = new THREE.Vector3(tPos.x, CRATE.y + 0.03, tPos.z + CRATE.dz)
-    const over = inCrate.clone().setY(CRATE.y + CRATE.h + 0.12)
+    const P = PH03
     const a = home[i]
-    if (c < s.out || c >= s.set) return out.copy(a)
-    if (c < s.dip) {
-      const k = seg(c, s.out, s.dip - 0.2)
+    if (c < at(i, P.carry[0]) || c >= at(i, P.pull[1])) return out.copy(a)
+    tAt(at(i, 1.5), tPos)
+    const inCrate = new THREE.Vector3(tPos.x, CRATE.y + 0.05, tPos.z + CRATE.dz)
+    const over = carryAt[i]
+    if (c < at(i, P.carry[1])) {
+      const k = seg(c, at(i, P.carry[0]), at(i, P.carry[1]))
       out.lerpVectors(a, over, k)
-      out.y += Math.sin(k * Math.PI) * 0.18
-      if (c > s.dip - 0.2) out.lerpVectors(over, inCrate, seg(c, s.dip - 0.2, s.dip))
+      out.y += Math.sin(k * Math.PI) * 0.06
       return out
     }
-    if (c < s.up) return out.copy(inCrate)
-    const k = seg(c, s.up, s.set)
-    if (k < 0.25) return out.lerpVectors(inCrate, over, k / 0.25)
-    out.lerpVectors(over, a, (k - 0.25) / 0.75)
-    out.y += Math.sin(((k - 0.25) / 0.75) * Math.PI) * 0.18
-    return out
+    if (c < at(i, P.lower[1])) return out.lerpVectors(over, inCrate, seg(c, at(i, P.lower[0]), at(i, P.lower[1])))
+    if (c < at(i, P.lift[0])) return out.copy(inCrate)
+    if (c < at(i, P.lift[1])) return out.lerpVectors(inCrate, over, seg(c, at(i, P.lift[0]), at(i, P.lift[1])))
+    if (c < at(i, P.deliver[1])) {
+      const k = seg(c, at(i, P.deliver[0]), at(i, P.deliver[1]))
+      out.lerpVectors(over, hp[i], k)
+      out.y += Math.sin(k * Math.PI) * 0.06
+      return out
+    }
+    if (c < at(i, P.pull[0])) return out.copy(hp[i])
+    return out.lerpVectors(hp[i], a, seg(c, at(i, P.pull[0]), at(i, P.pull[1])))
   }
-  /* the technician's hands are on the laptops whenever they travel (left hand the left laptop of the group) */
+  /* the technician's hands. At the desk only his near hand (R, the side away from the user) holds the laptop, so no arm
+     crosses its screen; the other hand joins once it is lifted clear and leaves before it is set down. A hand going to
+     or from the laptop travels on a raised path, so it never passes under the desk top in front of it. */
   const lapPos = new THREE.Vector3()
+  const handW = (side: 'L' | 'R', i: number, c: number) =>
+    side === 'R'
+      ? hold(c, at(i, PH03.reach[0]), at(i, PH03.reach[1]), at(i, PH03.let[0]), at(i, PH03.let[1]))
+      : hold(c, at(i, PH03.carry[0]) + 0.3, at(i, PH03.carry[1]), at(i, PH03.deliver[0]) + 0.3, at(i, PH03.deliver[1]) - 0.1)
   const tArms = (c: number): [Arm, Arm] => {
     tAt(c, tPos)
     const b2: Body = { ...tb, root: tPos.clone() }
+    const walkW = tAt(c, new THREE.Vector3())
     const out: Arm[] = []
     for (const side of ['L', 'R'] as const) {
       let a: Arm = REST
       for (let i = 0; i < 4; i++) {
-        const w = hold(c, SW[i].out - 0.25, SW[i].out, SW[i].set, SW[i].set + 0.25)
+        const w = handW(side, i, c)
         if (w <= 0) continue
-        lapAt(i, Math.min(Math.max(c, SW[i].out), SW[i].set - 0.001), lapPos)
-        lapPos.x += side === 'L' ? -0.14 : 0.14
-        lapPos.y += 0.04
-        a = mixArm(a, armAt(b2, side, lapPos, camera, 'low'), w)
+        lapAt(i, Math.min(Math.max(c, at(i, PH03.reach[1])), at(i, PH03.let[0])), lapPos)
+        /* close to him (carried) his grip is a little wider than his shoulders and the elbows bend outward, the way a
+           low-held tray reads face-on; out over the desk his near hand takes the side nearest him */
+        const near = lapPos.z - TECH_Z < 0.42
+        lapPos.x += (side === 'L' ? -1 : 1) * (near ? 0.2 : 0.17)
+        lapPos.y += 0.012
+        const f = armAt(b2, side, lapPos, camera, near ? 'out' : 'low')
+        if (w >= 0.999) {
+          a = f
+          continue
+        }
+        const h0 = handPt(side, b2.sh, REST)
+        const h1 = handPt(side, b2.sh, f)
+        const q = { x: lerp(h0.x, h1.x, w), y: lerp(h0.y, h1.y, w) - (side === 'R' ? 70 : 0) * Math.sin(Math.PI * w) }
+        const u = ik2(side, b2.sh, q, false)
+        const v = ik2(side, b2.sh, q, true)
+        a = near ? (Math.sin(u.s * DEG) >= Math.sin(v.s * DEG) ? u : v) : Math.cos(u.s * DEG) >= Math.cos(v.s * DEG) ? u : v
       }
       /* pushing the trolley while he walks between desks */
-      const walkW = Math.min(1, tAt(c, new THREE.Vector3()) * 3)
       a = mixArm(a, armAt(b2, side, new THREE.Vector3(tPos.x + (side === 'L' ? -0.2 : 0.2), CRATE.y + CRATE.h, tPos.z + CRATE.dz - CRATE.d / 2), camera, 'low'), walkW)
       out.push(a)
     }
     return [out[0], out[1]]
+  }
+  /** the desk top's height on his rig while he works at desk i (a hand drawn in front of the desk must be above it) */
+  const deskTopY = (i: number) => {
+    tAt(at(i, 1.5), tPos)
+    /* the desk top's NEAR edge (the camera's side): below it a hand would be drawn over the desk's front */
+    const near = hp[i].clone().setY(desks[i].deskH)
+    near.z += 0.3
+    return worldToRig(near, tPos, tb.h, camera).y
   }
   const pos = new THREE.Vector3()
   const tPose = (p: Pose, c: number) => {
     const w = tAt(c, pos)
     const [l, r] = tArms(c)
     setArms(p, l, r)
-    const carry = Math.max(...[0, 1, 2, 3].map((i) => hold(c, SW[i].out - 0.1, SW[i].out + 0.1, SW[i].set - 0.1, SW[i].set + 0.1)))
-    grip(p, 'L', Math.max(carry, w))
+    const carry = Math.max(...[0, 1, 2, 3].map((i) => hold(c, at(i, PH03.reach[1]) - 0.15, at(i, PH03.reach[1]), at(i, PH03.let[0]), at(i, PH03.let[0]) + 0.2)))
+    const carryL = Math.max(...[0, 1, 2, 3].map((i) => handW('L', i, c)))
+    grip(p, 'L', Math.max(carryL, w))
     grip(p, 'R', Math.max(carry, w))
-    walkLegs(p, c, w, c < 6.5 ? 1 : -1)
+    walkLegs(p, c, w, c < at(3, 3.45) ? 1 : -1)
     to(p, 'headNod', 0.28, carry)
     to(p, 'lookY', 0.6, carry)
+    /* at the hand-over he looks across at the user taking it */
+    const meet = Math.max(...[0, 1, 2, 3].map((i) => hold(c, at(i, PH03.recv[0]), at(i, PH03.recv[1]), at(i, PH03.let[0]), at(i, PH03.let[1]))))
+    to(p, 'headTurn', -0.35, meet)
+    to(p, 'lookX', -0.8, meet)
+    to(p, 'headNod', 0.12, meet)
+  }
+  const groupOf = (i: number) => (i < 2 ? 0 : 1)
+  /** the group's typing: off from its first desk's stop to its second desk's return */
+  const typing = (i: number, c: number) => {
+    const g = groupOf(i) * 2
+    return 1 - hold(c, at(g, PH03.stop[0]), at(g, PH03.stop[1]), at(g + 1, PH03.type[0]), at(g + 1, PH03.type[1]))
+  }
+  /** this user's hands on her laptop: off while it is away, back on it as it is set down */
+  const onKeys = (i: number, c: number) => 1 - hold(c, at(i, PH03.away[0]), at(i, PH03.away[1]), at(i, PH03.recv[0]), at(i, PH03.recv[1]))
+  const lapNow = new THREE.Vector3()
+  /** her arms: the typing arms, carried by the laptop's offset from its place (the hand-over point, then drawn home);
+   *  while it is away, the laptop she reaches for is the one about to be set down */
+  const typArms = (i: number, c: number): [Arm, Arm] => {
+    const b = bodies[i]
+    const [l, r] = desks[i].arms(tap03(c), typing(i, c))
+    const on = onKeys(i, c)
+    const away = c >= at(i, PH03.carry[0]) && c < at(i, PH03.deliver[1])
+    lapAt(i, away ? at(i, PH03.deliver[1]) : c, lapNow)
+    const p0 = worldToRig(home[i], b.root, b.h, camera)
+    const p1 = worldToRig(lapNow, b.root, b.h, camera)
+    const dx = p1.x - p0.x
+    const dy = p1.y - p0.y
+    const follow = (side: 'L' | 'R', ref: Arm): Arm => {
+      if (Math.hypot(dx, dy) < 0.5) return ref
+      const h = handPt(side, b.sh, ref)
+      const q = { x: h.x + dx, y: h.y + dy }
+      const u = ik2(side, b.sh, q, false)
+      const v = ik2(side, b.sh, q, true)
+      const du = Math.abs(u.s - ref.s) + Math.abs(u.e - ref.e)
+      const dv = Math.abs(v.s - ref.s) + Math.abs(v.e - ref.e)
+      return du <= dv ? u : v
+    }
+    /* off the keys and back: the hand travels on a raised path (blending the angles took the near hand under the desk
+       top on its way up, review 2026-12-03) */
+    const lift = (side: 'L' | 'R', ref: Arm): Arm => {
+      const f = follow(side, ref)
+      if (on >= 0.999) return f
+      if (on <= 0.001) return REST
+      const h0 = handPt(side, b.sh, REST)
+      const h1 = handPt(side, b.sh, f)
+      const q = { x: lerp(h0.x, h1.x, on), y: lerp(h0.y, h1.y, on) - 46 * Math.sin(Math.PI * on) }
+      const u = ik2(side, b.sh, q, false)
+      const v = ik2(side, b.sh, q, true)
+      /* of the two elbows, the one nearer the plain blend of the two poses (never a flip out to the side) */
+      const m = mixArm(REST, f, on)
+      return Math.abs(u.s - m.s) + Math.abs(u.e - m.e) <= Math.abs(v.s - m.s) + Math.abs(v.e - m.e) ? u : v
+    }
+    return [lift('L', l), lift('R', r)]
   }
   const typPose = (i: number) => (p: Pose, c: number) => {
-    const aw = away(groupOf(i), c)
-    desks[i].pose(p, c, 1, 1 - aw)
-    /* waiting: hands down, a look across at the technician */
-    to(p, 'headTurn', i % 2 === 0 ? 0.45 : -0.45, aw)
-    to(p, 'lookX', i % 2 === 0 ? 0.9 : -0.9, aw)
-    to(p, 'headNod', 0.05, aw)
-    to(p, 'lookY', 0, aw)
+    const on = onKeys(i, c)
+    const wait = 1 - typing(i, c)
+    desks[i].pose(p, tap03(c), typing(i, c), on)
+    const [l, r] = typArms(i, c)
+    setArms(p, l, r)
+    /* waiting: a look across at the technician behind her desk */
+    to(p, 'headTurn', 0.45, wait)
+    to(p, 'lookX', 0.9, wait)
+    to(p, 'headNod', 0.12 * on + 0.05 * (1 - on), wait)
+    to(p, 'lookY', 0.2 * on, wait)
   }
-  const HB = devHold(HOLD03)
+  const HB = devHold(HOLD03E)
   const faces = (i: number): [number, string][] => {
-    const g = groupOf(i)
-    return [[0, 'neutral'], [GW[g][0], 'listening'], [GW[g][1], 'happy'], [GW[g][1] + 1.2, 'neutral']].sort((a, b) => (a[0] as number) - (b[0] as number)) as [number, string][]
+    const g = groupOf(i) * 2
+    return [[0, 'neutral'], [at(g, PH03.stop[0]), 'listening'], [at(g + 1, PH03.type[0]), 'happy'], [at(g + 1, PH03.type[0]) + 1.4, 'neutral']].sort((x, y) => (x[0] as number) - (y[0] as number)) as [number, string][]
   }
   const typists = bodies.map((b, i) => {
-    const sp = person({ config: b.cfg, seed: 2631 + i, faces: faces(i), pose: typPose(i), loop: L03, height: b.h, frames: F03, redraw, holdT: HB })
+    const sp = person({ config: b.cfg, seed: 2631 + i, faces: faces(i), pose: typPose(i), loop: L03E, height: b.h, frames: F03E, redraw, holdT: HB })
     sp.object.position.copy(b.root)
     scene.add(sp.object)
     return sp
   })
-  const tp = person({ config: tb.cfg, dress: withNeck(LANYARD('#2D63FB')), seed: 2639, faces: [[0, 'neutral'], [SW[0].out, 'thinking'], [SW[1].set, 'happy'], [SW[2].out, 'thinking'], [SW[3].set, 'proud'], [7.6, 'neutral']], pose: tPose, loop: L03, height: tb.h, frames: F03, redraw, holdT: HB })
+  const tp = person({ config: tb.cfg, dress: withNeck(LANYARD('#2D63FB')), seed: 2639, faces: [[0, 'neutral'], [at(0, 0), 'thinking'], [at(1, 3.4), 'happy'], [at(2, 0), 'thinking'], [at(3, 3.4), 'proud'], [L03E - 2.4, 'neutral']], pose: tPose, loop: L03E, height: tb.h, frames: F03E, redraw, holdT: HB })
   scene.add(tp.object)
   const people = [...typists, tp]
   const fronts = desks.map((d, i) => d.front(typists[i]))
-  const tFront = frontArms(scene, tp, tb, camera, 't03t', 0.12)
+  /* his forearms and hands drawn in front of the laptop he carries (it is held 0.16 m in front of him) */
+  const tFront = frontArms(scene, tp, tb, camera, 't03t', 0.3)
+  /* ... and in front of the laptop on the desk (0.6-0.75 m in front of him) while he takes it from / gives it to the user */
+  const tFrontDesk = frontArms(scene, tp, tb, camera, 't03td', 0.85)
+  const DESK_Y = O03.map((_, i) => deskTopY(i))
+  /** the desk whose laptop his hands are on, or -1; and how far in front of him that laptop is (which overlay draws
+   *  his hands: the near one while it is out over the desk, the other while it is close to him) */
+  const working = (c: number) => [0, 1, 2, 3].findIndex((i) => c >= at(i, PH03.reach[0]) && c < at(i, PH03.let[1]))
+  const lapDepth = new THREE.Vector3()
+  const farOut = (i: number, c: number) => {
+    lapAt(i, Math.min(Math.max(c, at(i, PH03.reach[1])), at(i, PH03.let[0])), lapDepth)
+    return lapDepth.z - TECH_Z > 0.42
+  }
   const clk = slideClock('S26T03', scene, HB, people)
   return (t: number) => {
-    const c = mod(clk.time(t), L03)
-    const cq = frameT(c, L03, F03)
+    const tt = clk.time(t)
+    const c = tt === HB ? HB : mod(tt, L03E)
+    const cq = c === HB ? HB : frameT(c, L03E, F03E)
     tAt(c, tp.object.position)
     tb.root.copy(tp.object.position)
     trolley.position.set(tb.root.x, 0, tb.root.z + CRATE.dz)
     people.forEach((s) => s.update(c, camera))
     desks.forEach((d, i) => {
-      const aw = away(groupOf(i), cq)
-      const [al, ar] = d.arms(cq, 1)
-      fronts[i](aw > 0.5 ? null : al, aw > 0.5 ? null : ar, TWIST)
+      const on = onKeys(i, cq)
+      const [al, ar] = typArms(i, cq)
+      fronts[i](on < 0.5 ? null : al, on < 0.5 ? null : ar, TWIST)
       lapAt(i, c, d.lap.position)
       d.lap.rotation.y = homeRot[i]
       /* the new laptop comes up out of the crate; the old look returns at the loop's end */
-      looks[i]((c >= SW[i].up ? 1 : 0) * (1 - seg(c, T03R[0], T03R[1])))
+      looks[i]((c >= at(i, PH03.lift[0]) ? 1 : 0) * (1 - seg(c, T03RE[0], T03RE[1])))
     })
     const [la, ra] = tArms(cq)
-    tFront(la, ra)
+    const di = working(cq)
+    const out = di >= 0 && farOut(di, cq)
+    /* out over the desk: his hand is drawn in front only while it is above the desk top (on its way it is behind it) */
+    const show = (a: Arm, side: 'L' | 'R') => !out || handPt(side, tb.sh, a).y < DESK_Y[di]
+    tFront(out ? null : la, out ? null : ra)
+    tFrontDesk(out && show(la, 'L') ? la : null, out && show(ra, 'R') ? ra : null)
   }
 }
 
@@ -2648,7 +2812,7 @@ const card = (id: string, setup: (k: StageKit) => Update, holdT: number) => {
 export const figures: Record<string, (p: Record<string, unknown>) => ReactNode> = {
   H_T02Everyday: card('S26T02', setupT02Everyday, devHold(HOLD02)),
   H_T02Concept: card('S26T02', setupT02Concept, devHold(HOLD02)),
-  H_T03Everyday: card('S26T03', setupT03Everyday, devHold(HOLD03)),
+  H_T03Everyday: card('S26T03', setupT03Everyday, devHold(HOLD03E)),
   H_T03Concept: card('S26T03', setupT03Concept, devHold(HOLD03)),
   H_T07Everyday: card('S26T07', setupT07Everyday, devHold(HOLD07)),
   H_T07Concept: card('S26T07', setupT07Concept, devHold(HOLD07)),
