@@ -52,7 +52,7 @@
           "at": 1796212403295
         }
       },
-      "resolved": false,
+      "resolved": true,
       "slide": "T21-B",
       "author": "Pallavi",
       "text": "Production tag pill (the orange one showing only 🏷🔒): add the text 🔒 app:2.3.0 to it.",
