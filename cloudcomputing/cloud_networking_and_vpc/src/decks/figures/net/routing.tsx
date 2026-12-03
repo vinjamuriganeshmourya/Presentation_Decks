@@ -985,11 +985,11 @@ export function InternetGateway({ lesson }: { lesson: string }) {
 
 /* ===== T16-1 · The NAT gateway */
 
-const T16_LEAD = 'A private subnet still needs to download updates or call external services, but it must never accept an unsolicited inbound connection'
+const T16_LEAD = 'A private subnet still needs to download updates or call external services, but it must never accept an unsolicited inbound connection (uninvited outside connection)'
 /* FS review (slide 36, BRIEF2 rule 1): the first point cut at the TR's own clause boundaries into three, every word kept, in order */
 const T16_POINTS: ReactNode[] = [
   'A NAT (Network Address Translation) gateway, placed in a public subnet',
-  'Lets private instances start outbound connections',
+  'Lets private instances start outbound connections (started from inside)',
   'While blocking anything started from outside',
   'Deployed inside a public subnet so it can itself reach the internet gateway',
   <>
@@ -1310,7 +1310,7 @@ const T17_LEAD = "Two VPCs that need to exchange data privately, without the tra
 const T17_POINTS: ReactNode[] = [
   "Each side still adds its own route table entries pointing the peer's CIDR block at the peering connection",
   'Works between VPCs in the same account or across accounts, same region or across regions',
-  'Non-transitive: a peering connection does not extend automatically to a third VPC',
+  'Non-transitive: a peering connection (direct link between two VPCs) does not extend automatically to a third VPC',
   'Overlapping CIDR blocks between the two VPCs cannot be peered',
   'No hourly charge, only data-transfer fees, usually cheaper than routing through NAT and the internet',
 ]

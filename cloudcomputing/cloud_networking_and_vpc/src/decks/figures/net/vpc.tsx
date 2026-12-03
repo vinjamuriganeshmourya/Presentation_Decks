@@ -85,7 +85,7 @@ function Act({ kind, delay = 0, dur, children }: { kind: string; delay?: number;
 
 /* ================================================================== T03-1 · What a VPC is */
 
-const T031_LEAD = 'Public cloud infrastructure is shared by many customers, so each needs an isolated network'
+const T031_LEAD = 'Public cloud infrastructure is shared by many customers, so each needs an isolated network (private network, separate from others)'
 const T031_POINTS = [
   { icon: <ShieldCheck size={20} />, text: 'A VPC (Virtual Private Cloud) provides a logically isolated network with its own IP address range and traffic rules' },
   { icon: <Lock size={20} />, text: 'Resources such as servers and databases commonly use a VPC to communicate securely' },

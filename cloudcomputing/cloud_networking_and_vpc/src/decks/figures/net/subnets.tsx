@@ -39,7 +39,7 @@ import { ZONES_CSS } from './subnets-zones'
 /* ===== T07-1 · Subnets: size, type, zone */
 
 const T07_POINTS: ReactNode[] = [
-  'A larger slice kept for a subnet means fewer subnets can be carved from the same VPC block',
+  'A larger slice kept for a subnet means fewer subnets can be carved from the same VPC block (split from one VPC)',
   'Public subnets have a route to an internet gateway; private subnets do not',
   'Every subnet is created inside exactly one availability zone, a physically separate data centre',
   'Subnet type and size together decide how many resources a zone can host and how exposed they are',

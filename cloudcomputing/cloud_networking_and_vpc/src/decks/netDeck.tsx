@@ -1,7 +1,7 @@
 import type React from 'react'
 import type { DeckMeta, SlideDef } from '@/deck/types'
 import { BrandSlide, NextSessionSlide, SectionBreakerSlide, ThankYouSlide, WelcomeSlide } from '@/slides'
-import { AgendaColumns, QuizCard } from './figures/variants'
+import { AgendaColumns } from './figures/variants'
 import { Takeaways } from './figures/closing'
 import { installSpecKeys } from '@/ui/foundations/keys'
 import { revealEveryStep } from '@/motion/Stepper'
@@ -12,16 +12,16 @@ import { ART_CSS, mountClayDefs } from './figures/art'
 import { NET_CSS } from './figures/net/frames'
 import { FX_CSS, FX_CSS_2, FX_CSS_3 } from './figures/net/fx'
 import { OVERVIEW_CSS, Boundary1b, Pieces2 } from './figures/net/overview'
-import { VPC_CSS, VpcToSubnets2 } from './figures/net/vpc'
+import { VPC_CSS } from './figures/net/vpc'
 import { SUBNETS_CSS } from './figures/net/subnets'
 import { ROUTING_CSS } from './figures/net/routing'
 import { SECURITY_CSS, NetworkAcl2 } from './figures/net/security'
 import { LAB_CSS } from './figures/net/lab'
 import { Boundary1, SchoolAnalogy, Pieces, FourBlocks, Planes } from './figures/net/overview'
-import { WhatIsVpc, FourParts, SocietyAnalogy, DefaultCustom, DefaultCustom2, Providers, VpcToSubnets } from './figures/net/vpc'
+import { WhatIsVpc, FourParts, SocietyAnalogy, DefaultCustom, DefaultCustom2, Providers } from './figures/net/vpc'
 import { SubnetsOverview, SubnetsOverview2, CidrSizing, CidrSizing2, WorkedSplit, SplitTotals, PublicPrivate, ZonePlacement, ZonePlacement2 } from './figures/net/subnets'
-import { FourPieces, FourPieces2, RouteTables, RouteTables2, PostalAnalogy, InternetGateway, NatGateway, NatGateway2, TicketAnalogy, Peering, Peering2, SiteToSiteVpn, PhoneLineAnalogy, RoutingCompared, RoutingNotPermission } from './figures/net/routing'
-import { TwoFilters, DoorCheckpointAnalogy, SecurityGroup, SecurityGroup2, SecurityGroup3, SecurityGroupStacking, NetworkAcl, AclWholeSubnet, GroupsVsAcls, LeastPrivilege, LeastPrivilege2 } from './figures/net/security'
+import { RouteTables, RouteTables2, PostalAnalogy, InternetGateway, NatGateway, NatGateway2, TicketAnalogy, Peering, Peering2, SiteToSiteVpn, PhoneLineAnalogy } from './figures/net/routing'
+import { SecurityGroup, SecurityGroup2, SecurityGroup3, SecurityGroupStacking, NetworkAcl, AclWholeSubnet, GroupsVsAcls, LeastPrivilege, LeastPrivilege2 } from './figures/net/security'
 
 /**
  * CLOUD COMPUTING · "Cloud Networking & VPC" (session 5)
@@ -128,8 +128,6 @@ export const netDeck: SlideDef[] = [
   slide('T04-1', S[1], 'Default VPC or custom VPC', DefaultCustom),
   slide('T04-1b', S[1], 'Default VPC or custom VPC, the CIDR', DefaultCustom2),
   slide('T05-1', S[1], 'Same idea, three names', Providers),
-  slide('T06-1', S[1], 'From one VPC to its subnets', VpcToSubnets),
-  slide('T06-1b', S[1], 'From VPC to subnets: names and zones', VpcToSubnets2),
 
   /* ── 3 · SUBNETS & IP ADDRESSING ─────────────────────────────────────── */
   breaker(2),
@@ -143,13 +141,8 @@ export const netDeck: SlideDef[] = [
   slide('T11-1', S[2], 'Two zones', ZonePlacement),
   slide('T11-1b', S[2], 'One zone goes down', ZonePlacement2),
 
-  /* a quiz after sections 1 to 3 (user, 2026-11-17: "add a quiz slide before slide 32"), the closing quiz's frame */
-  { id: 'S-QUIZ-1', section: S[2], label: 'Quiz Time', transition: 'zoom', element: <QuizCard lesson={SESSION} title="Quiz Time" /> },
-
   /* ── 4 · ROUTING & GATEWAYS ──────────────────────────────────────────── */
   breaker(3),
-  slide('T13-1', S[3], 'The route tables', FourPieces),
-  slide('T13-1b', S[3], 'The three exits', FourPieces2),
   slide('T14-1', S[3], 'A route table, entry by entry', RouteTables),
   slide('T14-1b', S[3], 'A route table, the default route', RouteTables2),
   slide('T14-AN', S[3], 'Analogy: A postal sorting hub', PostalAnalogy),
@@ -162,13 +155,9 @@ export const netDeck: SlideDef[] = [
   slide('T17-1b', S[3], 'VPC peering, its limits and cost', Peering2),
   slide('T17-2', S[3], 'Site-to-Site VPN', SiteToSiteVpn),
   slide('T17-AN', S[3], 'Analogy: A private telephone line', PhoneLineAnalogy),
-  slide('T18-1', S[3], 'Four routing options compared', RoutingCompared),
-  slide('T18-2', S[3], 'Routing is not permission', RoutingNotPermission),
 
   /* ── 5 · NETWORK SECURITY CONTROLS ───────────────────────────────────── */
   breaker(4),
-  slide('T19-1', S[4], 'Two filters, two places', TwoFilters),
-  slide('T19-AN', S[4], 'Analogy: A door and a checkpoint', DoorCheckpointAnalogy),
   slide('T20-1', S[4], 'How a security group filters', SecurityGroup),
   slide('T20-1b', S[4], 'Allow rules, evaluated together', SecurityGroup2),
   slide('T20-1c', S[4], 'The reply, let through', SecurityGroup3),
@@ -181,8 +170,6 @@ export const netDeck: SlideDef[] = [
   slide('T23-1b', S[4], 'Least privilege, the rules', LeastPrivilege2),
 
   /* ── CLOSING ─────────────────────────────────────────────────────────── */
-  /* quiz1, the title card with the question cube (user, 2026-10-30: "replace the quiz slide with the Quizslide 1 version") */
-  { id: 'S-QUIZ', section: 'Closing', label: 'Quiz Time', transition: 'zoom', element: <QuizCard lesson={SESSION} title="Quiz Time" /> },
   { id: 'S-TAKEAWAYS', section: 'Closing', label: 'Key Takeaways', element: <Takeaways id="S-TAKEAWAYS" lesson={SESSION} items={AGENDA.map(({ title }) => ({ title }))} /> },
   { id: 'S-NEXT', section: 'Closing', label: 'Next session', transition: 'zoom', element: <NextSessionSlide title="Load Balancing & CDN" lesson={SESSION} /> },
   { id: 'S-THANKS', section: 'Closing', label: 'Thank You', transition: 'zoom', element: <ThankYouSlide title="Thank You" lesson={SESSION} /> },

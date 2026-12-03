@@ -361,7 +361,7 @@ const T021_POINTS = [
   'All of it runs on software-defined networking (SDN)',
   'The model where a control plane makes routing and security decisions in software',
   'Then pushes them onto hardware shared across many customers',
-  'So creating a VPC is an API call, not a cabling job',
+  'So creating a VPC is an API call, not a cabling job (physically wiring network cables)',
 ]
 const T021_ICONS = [<LayoutDashboard key="a" />, <Network key="b" />, <Route key="c" />, <Users key="d" />, <Unplug key="e" />]
 const S7_POINTS_W = 540
