@@ -20,7 +20,7 @@ import { LAB_CSS } from './figures/net/lab'
 import { Boundary1, SchoolAnalogy, Pieces, FourBlocks, Planes } from './figures/net/overview'
 import { WhatIsVpc, FourParts, SocietyAnalogy, DefaultCustom, DefaultCustom2, Providers } from './figures/net/vpc'
 import { SubnetsOverview, SubnetsOverview2, CidrSizing, CidrSizing2, WorkedSplit, SplitTotals, PublicPrivate, ZonePlacement, ZonePlacement2 } from './figures/net/subnets'
-import { RouteTables, RouteTables2, PostalAnalogy, InternetGateway, NatGateway, NatGateway2, TicketAnalogy, Peering, Peering2, SiteToSiteVpn, PhoneLineAnalogy } from './figures/net/routing'
+import { RouteTables, RouteTables2, PostalAnalogy, InternetGateway, NatGateway, NatGateway2, TicketAnalogy, Peering, Peering2, SiteToSiteVpn } from './figures/net/routing'
 import { SecurityGroup, SecurityGroup2, SecurityGroup3, SecurityGroupStacking, NetworkAcl, AclWholeSubnet, GroupsVsAcls, LeastPrivilege, LeastPrivilege2 } from './figures/net/security'
 
 /**
@@ -154,7 +154,6 @@ export const netDeck: SlideDef[] = [
   slide('T17-1', S[3], 'VPC peering', Peering),
   slide('T17-1b', S[3], 'VPC peering, its limits and cost', Peering2),
   slide('T17-2', S[3], 'Site-to-Site VPN', SiteToSiteVpn),
-  slide('T17-AN', S[3], 'Analogy: A private telephone line', PhoneLineAnalogy),
 
   /* ── 5 · NETWORK SECURITY CONTROLS ───────────────────────────────────── */
   breaker(4),
