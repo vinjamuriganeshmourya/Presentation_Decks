@@ -175,33 +175,24 @@
     },
     {
       "id": "T03",
-      "layout": "points",
+      "layout": "lead",
       "kicker": "Cryptography Essentials",
       "title": "Three Core Tools",
       "lead": "Protecting data at each state relies on three cryptographic tools, each solving a different problem",
-      "points": [
-        {
-          "text": "Symmetric encryption: one shared key encrypts and decrypts data",
-          "icon": "i3d:key"
-        },
-        {
-          "text": "Asymmetric encryption: a public-private key pair replaces key sharing",
-          "icon": "i3d:keypair"
-        },
-        {
-          "text": "Hashing: a one-way fingerprint checks integrity, not confidentiality",
-          "icon": "i3d:fingerprint"
-        }
-      ],
       "figure": {
         "type": "custom",
-        "name": "A_T03",
+        "name": "Zoom",
         "props": {
+          "of": "A_T03",
+          "k": 1.12,
+          "w0": 546,
+          "h0": 330,
           "steps": 3
         }
       },
-      "figH": 330,
-      "pointsW": 540,
+      "figW": 612,
+      "figH": 370,
+      "leadW": 1000,
       "notes": "\"Explain that each tool answers a different question: who can read, who proves identity, whether data changed. Mention AWS KMS and ACM as the services built on these primitives. Exam angle: hashing is not encryption because it cannot be reversed.\""
     },
     {
@@ -388,7 +379,7 @@
       "lead": "Before any application data flows, the client and server run a short handshake that agrees how to encrypt, proves the server's identity and creates a shared session key",
       "points": [
         {
-          "text": "Client hello: the client lists the TLS versions and cipher suites it supports",
+          "text": "Client hello: the client lists the TLS versions and cipher suites (encryption method options) it supports",
           "icon": "i3d:laptop"
         },
         {
@@ -504,7 +495,7 @@
       "lead": "A cloud certificate manager automates the trust-chain work: issuing a leaf certificate, linking it to a trusted root, and renewing it before expiry",
       "points": [
         {
-          "text": "Root CA signs an intermediate CA, which signs the leaf cert",
+          "text": "Root CA signs an intermediate CA (middle certificate issuer), which signs the leaf cert (the website's own certificate)",
           "icon": "i3d:certificate"
         },
         {
@@ -516,7 +507,7 @@
           "icon": "img:images/aws-private-certificate-authority.svg"
         },
         {
-          "text": "ACM auto-renews certificates it issues; imported certificates must be renewed manually",
+          "text": "ACM (AWS Certificate Manager) auto-renews certificates it issues; imported certificates must be renewed manually",
           "icon": "img:images/aws-certificate-manager.svg"
         }
       ],
@@ -589,12 +580,6 @@
       "notes": "\"Name ACM as the exact AWS console location, since the topic names a specific tool. Exam hook: ask why aws:SecureTransport in a bucket policy blocks plaintext S3 access.\""
     },
     {
-      "id": "S-QUIZ-1",
-      "layout": "quiz",
-      "label": "Quiz Time",
-      "notes": "Quiz on Data States, Core Tools and Encryption in Transit. Q1. Name the three data states. Answer: At rest, in transit and in use. Q2. Why is hashing not encryption? Answer: It is one-way and cannot be reversed. Q3. Which key type is used at each stage of the TLS handshake? Answer: Asymmetric keys set up trust, then a symmetric session key encrypts the traffic. Q4. Why does aws:SecureTransport in a bucket policy block plaintext S3 access? Answer: The policy denies requests where aws:SecureTransport is false."
-    },
-    {
       "id": "D4",
       "layout": "breaker",
       "index": 4,
@@ -602,37 +587,24 @@
     },
     {
       "id": "T14",
-      "layout": "points",
+      "layout": "lead",
       "kicker": "Encryption At Rest",
       "title": "Protecting Stored Data",
       "lead": "A stolen disk, a leaked backup or an exposed snapshot exposes whatever sits on it; encryption at rest scrambles that data into ciphertext at the storage layer itself, so a copied file reveals nothing without the key",
-      "points": [
-        {
-          "text": "Block volumes: the attached disk behind a compute instance",
-          "icon": "i3d:disk"
-        },
-        {
-          "text": "Object buckets: the files written to a storage bucket",
-          "icon": "i3d:bucket"
-        },
-        {
-          "text": "Databases: the underlying storage, backups and replicas",
-          "icon": "i3d:database"
-        },
-        {
-          "text": "Each can be encrypted server-side or client-side",
-          "icon": "i3d:lock"
-        }
-      ],
       "figure": {
         "type": "custom",
-        "name": "C_T14",
+        "name": "Zoom",
         "props": {
+          "of": "C_T14",
+          "k": 1.04,
+          "w0": 546,
+          "h0": 330,
           "steps": 4
         }
       },
-      "figH": 330,
-      "pointsW": 540,
+      "figW": 568,
+      "figH": 343,
+      "leadW": 1110,
       "notes": "\"Open by naming the risk: a lost disk or a leaked backup is plaintext unless it was encrypted before it left the service. State that three storage types get this treatment and a fourth question (where the work happens) cuts across all three.\""
     },
     {
@@ -867,37 +839,24 @@
     },
     {
       "id": "T20",
-      "layout": "points",
+      "layout": "lead",
       "kicker": "Key Management Landscape",
       "title": "Protecting The Keys",
       "lead": "Encryption only protects data if the keys themselves stay protected, so cloud providers offer a dedicated service to generate, store and control those keys rather than leaving it to each application",
-      "points": [
-        {
-          "text": "Key Management Service (KMS): central creation, storage and control of keys",
-          "icon": "img:images/aws-kms.svg"
-        },
-        {
-          "text": "Provider-managed vs customer-managed keys: who sets policy and rotation",
-          "icon": "i3d:users"
-        },
-        {
-          "text": "Envelope encryption: a data key encrypts data, a KMS key wraps it",
-          "icon": "i3d:envelope"
-        },
-        {
-          "text": "Rotation, HSM & BYOK: refreshing keys, hardware custody, importing own key material",
-          "icon": "i3d:refresh"
-        }
-      ],
       "figure": {
         "type": "custom",
-        "name": "D_T20",
+        "name": "Zoom",
         "props": {
+          "of": "D_T20",
+          "k": 1.04,
+          "w0": 546,
+          "h0": 330,
           "steps": 4
         }
       },
-      "figH": 330,
-      "pointsW": 540,
+      "figW": 568,
+      "figH": 343,
+      "leadW": 1110,
       "notes": "\"Set this as the map for the section before going into KMS itself. Say plainly: data gets locked, but who locks the lock. Interview hook: ask why key management is treated as a separate concern from encryption itself.\""
     },
     {
@@ -1138,11 +1097,11 @@
       "title": "Refresh And Hardware",
       "points": [
         {
-          "text": "Hardware Security Module (HSM): tamper-resistant hardware that never exposes raw keys",
+          "text": "Hardware Security Module (HSM): tamper-resistant (hard to break into) hardware that never exposes raw keys (actual secret keys)",
           "icon": "i3d:hsm"
         },
         {
-          "text": "AWS CloudHSM offers single-tenant, dedicated hardware for stricter compliance needs",
+          "text": "AWS CloudHSM offers single-tenant (used by only one customer), dedicated hardware for stricter compliance (legal/security rules) needs",
           "icon": "img:images/aws-cloudhsm.svg"
         }
       ],
