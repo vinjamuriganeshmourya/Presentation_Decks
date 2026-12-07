@@ -1,0 +1,23 @@
+{
+  "T03": {
+    "form": "zones",
+    "pins": [
+      {"id": "data", "zone": 0, "x": 96, "y": 132, "icon": "i3d:database", "badge": "lock", "label": "Data", "at": 1},
+      {"id": "gov", "zone": 1, "x": 360, "y": 132, "icon": "i3d:building", "over": "i3d:certificate", "label": "Government", "at": 2},
+      {"id": "bank", "zone": 0, "x": 200, "y": 218, "icon": "i3d:bank", "label": "Finance", "at": 3, "rings": 2},
+      {"id": "hospital", "zone": 1, "x": 430, "y": 218, "icon": "i3d:hospital", "label": "Healthcare", "at": 3, "rings": 2},
+      {"id": "copy", "zone": 1, "x": 470, "y": 132, "icon": "i3d:database", "badge": "lock", "label": "Copy", "at": 4}
+    ],
+    "stop": {"pin": "data", "zone": 0},
+    "cloud": {"icon": "i3d:cloud", "label": "Cloud", "at": 4, "joins": ["data", "copy"]},
+    "lit": [["zone0", "data"], ["gov"], ["bank", "hospital"], ["zone0", "zone1"]],
+    "_slide": {"figH": 330}
+  },
+  "T15": {
+    "form": "routes",
+    "badges": ["", "lock", ""],
+    "zone": 1,
+    "hubLabel": "Route 53",
+    "_slide": {"figH": 350}
+  }
+}

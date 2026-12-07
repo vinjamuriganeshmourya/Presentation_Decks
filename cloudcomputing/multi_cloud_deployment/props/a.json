@@ -1,0 +1,4 @@
+{
+  "T01": {"openAt": 3, "_slide": {"figH": 320}},
+  "T04": {"overs": [null, "i3d:shield", "i3d:idcard"], "gateAt": 4, "_slide": {"figH": 320}}
+}

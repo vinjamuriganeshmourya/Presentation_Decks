@@ -1,0 +1,176 @@
+{
+ "T05": {
+  "_table": {
+   "dense": true
+  }
+ },
+ "T07": {
+  "form": "columns",
+  "source": {
+   "icon": "i3d:container",
+   "label": "Image"
+  },
+  "columns": [
+   {
+    "marks": [
+     "img:images/aws-ecs.svg",
+     "img:images/aws-eks.svg"
+    ],
+    "label": "ECS/EKS",
+    "store": {
+     "mark": "img:images/aws-ecr.svg",
+     "label": "Registry"
+    },
+    "tint": "#E4EDFF"
+   },
+   {
+    "marks": [
+     "img:images/azure-kubernetes-services.svg"
+    ],
+    "label": "AKS",
+    "store": {
+     "mark": "img:images/azure-container-registries.svg",
+     "label": "Registry"
+    },
+    "tint": "#C7D8FF"
+   },
+   {
+    "marks": [
+     "img:images/gcp-google-kubernetes-engine.svg"
+    ],
+    "label": "GKE",
+    "store": {
+     "mark": "img:images/gcp-artifact-registry.svg",
+     "label": "Registry"
+    },
+    "tint": "#A6C0FF"
+   }
+  ],
+  "adds": [
+   "fan",
+   "store"
+  ],
+  "_slide": {
+   "pointsW": 580
+  }
+ },
+ "T07-B": {
+  "form": "columns",
+  "source": {
+   "icon": "i3d:container",
+   "label": "Image"
+  },
+  "columns": [
+   {
+    "marks": [
+     "img:images/aws-ecs.svg",
+     "img:images/aws-eks.svg"
+    ],
+    "label": "ECS/EKS",
+    "store": {
+     "mark": "img:images/aws-ecr.svg",
+     "label": "Registry"
+    },
+    "tint": "#E4EDFF"
+   },
+   {
+    "marks": [
+     "img:images/azure-kubernetes-services.svg"
+    ],
+    "label": "AKS",
+    "store": {
+     "mark": "img:images/azure-container-registries.svg",
+     "label": "Registry"
+    },
+    "tint": "#C7D8FF"
+   },
+   {
+    "marks": [
+     "img:images/gcp-google-kubernetes-engine.svg"
+    ],
+    "label": "GKE",
+    "store": {
+     "mark": "img:images/gcp-artifact-registry.svg",
+     "label": "Registry"
+    },
+    "tint": "#A6C0FF"
+   }
+  ],
+  "rider": {
+   "mark": "img:images/tech-kubernetes.svg",
+   "label": "Manifest"
+  },
+  "local": {
+   "icon": "i3d:doc",
+   "label": "Task Definition",
+   "col": 0
+  },
+  "settings": {
+   "icons": [
+    "i3d:router",
+    "i3d:merge",
+    "i3d:disk",
+    "i3d:idcard"
+   ],
+   "label": "Settings"
+  },
+  "base": [
+   "fan",
+   "store"
+  ],
+  "adds": [
+   "rider",
+   "local",
+   "settings"
+  ],
+  "_slide": {
+   "pointsW": 580
+  }
+ },
+ "T11": {
+  "rows": [
+   {
+    "items": [
+     {
+      "icon": "i3d:container",
+      "label": "Container"
+     },
+     {
+      "mark": "img:images/tech-kubernetes.svg",
+      "label": "Kubernetes"
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "mark": "img:images/tech-postgresql.svg",
+      "label": "PostgreSQL"
+     },
+     {
+      "mark": "img:images/tech-mysql.svg",
+      "label": "MySQL"
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "icon": "i3d:globe",
+      "label": "HTTP"
+     },
+     {
+      "mark": "img:images/tech-grpc.svg",
+      "w": 66
+     }
+    ]
+   }
+  ],
+  "rowY": [
+   109,
+   189,
+   268
+  ],
+  "head": "Any Provider"
+ }
+}

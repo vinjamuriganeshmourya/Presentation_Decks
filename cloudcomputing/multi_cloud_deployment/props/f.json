@@ -1,0 +1,237 @@
+{
+ "T08": {
+  "cards": [
+   {
+    "mark": "img:images/aws.png",
+    "lines": [
+     {
+      "t": "provider \"[[aws]]\" {",
+      "g": "provider"
+     },
+     {
+      "t": "  [[region]] = var.region",
+      "g": "provider"
+     },
+     {
+      "t": "}",
+      "g": "provider"
+     },
+     {
+      "gap": true
+     },
+     {
+      "t": "resource \"[[aws_instance]]\" \"vm\" {",
+      "g": "resource"
+     },
+     {
+      "t": "  [[ami]]           = var.image",
+      "g": "resource"
+     },
+     {
+      "t": "  [[instance_type]] = var.size",
+      "g": "resource"
+     },
+     {
+      "t": "}",
+      "g": "resource"
+     }
+    ]
+   },
+   {
+    "mark": "img:images/azure.svg",
+    "lines": [
+     {
+      "t": "provider \"[[azurerm]]\" {",
+      "g": "provider"
+     },
+     {
+      "t": "  [[features {}]]",
+      "g": "provider"
+     },
+     {
+      "t": "}",
+      "g": "provider"
+     },
+     {
+      "gap": true
+     },
+     {
+      "t": "resource \"[[azurerm_linux_virtual_machine]]\" \"vm\" {",
+      "g": "resource"
+     },
+     {
+      "t": "  [[name]]                = var.name",
+      "g": "resource"
+     },
+     {
+      "t": "  [[resource_group_name]] = var.group",
+      "g": "resource"
+     },
+     {
+      "t": "  [[location]]            = var.location",
+      "g": "resource"
+     },
+     {
+      "t": "  [[size]]                = var.size",
+      "g": "resource"
+     },
+     {
+      "t": "  # also required: [[admin_username]], [[os_disk]],",
+      "g": "resource"
+     },
+     {
+      "t": "  # [[network_interface_ids]], [[source_image_reference]]",
+      "g": "resource"
+     },
+     {
+      "t": "}",
+      "g": "resource"
+     }
+    ]
+   }
+  ],
+  "codeSize": 13,
+  "lights": [
+   "provider",
+   "resource"
+  ],
+  "top": 44,
+  "calloutH": [
+   92,
+   140
+  ],
+  "_slide": {
+   "figH": 334
+  }
+ },
+ "T08-B": {
+  "cards": [
+   {
+    "mark": "img:images/aws.png",
+    "lines": [
+     {
+      "t": "provider \"[[aws]]\" {",
+      "g": "provider"
+     },
+     {
+      "t": "  [[region]] = var.region",
+      "g": "provider"
+     },
+     {
+      "t": "}",
+      "g": "provider"
+     },
+     {
+      "gap": true
+     },
+     {
+      "t": "resource \"[[aws_instance]]\" \"vm\" {",
+      "g": "resource"
+     },
+     {
+      "t": "  [[ami]]           = var.image",
+      "g": "resource"
+     },
+     {
+      "t": "  [[instance_type]] = var.size",
+      "g": "resource"
+     },
+     {
+      "t": "}",
+      "g": "resource"
+     }
+    ]
+   },
+   {
+    "mark": "img:images/azure.svg",
+    "lines": [
+     {
+      "t": "provider \"[[azurerm]]\" {",
+      "g": "provider"
+     },
+     {
+      "t": "  [[features {}]]",
+      "g": "provider"
+     },
+     {
+      "t": "}",
+      "g": "provider"
+     },
+     {
+      "gap": true
+     },
+     {
+      "t": "resource \"[[azurerm_linux_virtual_machine]]\" \"vm\" {",
+      "g": "resource"
+     },
+     {
+      "t": "  [[name]]                = var.name",
+      "g": "resource"
+     },
+     {
+      "t": "  [[resource_group_name]] = var.group",
+      "g": "resource"
+     },
+     {
+      "t": "  [[location]]            = var.location",
+      "g": "resource"
+     },
+     {
+      "t": "  [[size]]                = var.size",
+      "g": "resource"
+     },
+     {
+      "t": "  # also required: [[admin_username]], [[os_disk]],",
+      "g": "resource"
+     },
+     {
+      "t": "  # [[network_interface_ids]], [[source_image_reference]]",
+      "g": "resource"
+     },
+     {
+      "t": "}",
+      "g": "resource"
+     }
+    ]
+   }
+  ],
+  "codeSize": 13,
+  "lights": [
+   "strip",
+   "module"
+  ],
+  "top": 66,
+  "calloutH": [
+   107,
+   130
+  ],
+  "calloutY": [
+   210,
+   66
+  ],
+  "stripY": 331,
+  "strip": {
+   "vars": [
+    "variable",
+    "output"
+   ],
+   "flow": [
+    "terraform init",
+    "plan",
+    "apply"
+   ]
+  },
+  "module": {
+   "label": "module \"vm\"",
+   "icon": "i3d:layers"
+  },
+  "_slide": {
+   "figH": 436
+  }
+ },
+ "T10": {
+  "_slide": {
+   "figH": 362
+  }
+ }
+}

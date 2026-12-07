@@ -1,0 +1,35 @@
+{
+  "T06": {
+    "markTags": [
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "_slide": {
+      "figH": 350
+    }
+  },
+  "T09": {
+    "tags": [
+      [
+        "ECR",
+        "Registry"
+      ],
+      [
+        "Terraform",
+        "Terraform"
+      ],
+      [
+        "EKS",
+        "AKS"
+      ],
+      [
+        "DynamoDB",
+        "Cosmos DB"
+      ]
+    ],
+    "_slide": {
+      "figH": 352
+    }
+  }
+}

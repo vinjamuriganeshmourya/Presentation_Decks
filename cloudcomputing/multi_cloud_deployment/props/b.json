@@ -1,0 +1,113 @@
+{
+ "T02": {
+  "labels": {
+   "locked": "Locked-In",
+   "portable": "Portable",
+   "contract": "Contract",
+   "exit": "Exit Price",
+   "discount": "Discount",
+   "sla": "SLA",
+   "hike": "Hike",
+   "leverage": "Leverage",
+   "open": "Open Standards"
+  },
+  "exitTiles": [
+   {
+    "icon": "i3d:wrench",
+    "label": "Rebuild"
+   },
+   {
+    "icon": "i3d:upload",
+    "label": "Transfer"
+   },
+   {
+    "icon": "i3d:book",
+    "label": "Retraining"
+   }
+  ],
+  "providers": [
+   {
+    "label": "AWS",
+    "mark": "img:images/aws.png"
+   },
+   {
+    "label": "Azure",
+    "mark": "img:images/azure.svg"
+   },
+   {
+    "label": "Google Cloud",
+    "mark": "img:images/google-cloud.svg"
+   }
+  ],
+  "openIcon": "i3d:container",
+  "openMark": "img:images/tech-kubernetes.svg",
+  "base": [],
+  "adds": [
+   "offers",
+   "exit"
+  ],
+  "_slide": {
+   "pointsW": 580
+  }
+ },
+ "T02-B": {
+  "labels": {
+   "locked": "Locked-In",
+   "portable": "Portable",
+   "contract": "Contract",
+   "exit": "Exit Price",
+   "discount": "Discount",
+   "sla": "SLA",
+   "hike": "Hike",
+   "leverage": "Leverage",
+   "open": "Open Standards"
+  },
+  "exitTiles": [
+   {
+    "icon": "i3d:wrench",
+    "label": "Rebuild"
+   },
+   {
+    "icon": "i3d:upload",
+    "label": "Transfer"
+   },
+   {
+    "icon": "i3d:book",
+    "label": "Retraining"
+   }
+  ],
+  "providers": [
+   {
+    "label": "AWS",
+    "mark": "img:images/aws.png"
+   },
+   {
+    "label": "Azure",
+    "mark": "img:images/azure.svg"
+   },
+   {
+    "label": "Google Cloud",
+    "mark": "img:images/google-cloud.svg"
+   }
+  ],
+  "openIcon": "i3d:container",
+  "openMark": "img:images/tech-kubernetes.svg",
+  "base": [
+   "offers",
+   "exit",
+   "meter"
+  ],
+  "adds": [
+   "hike",
+   "open"
+  ],
+  "_slide": {
+   "pointsW": 580
+  }
+ },
+ "T16": {
+  "_slide": {
+   "figH": 340
+  }
+ }
+}

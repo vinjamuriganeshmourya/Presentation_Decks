@@ -1,0 +1,92 @@
+{
+  "T13": {
+    "users": {
+      "icon": "i3d:users",
+      "label": "Users"
+    },
+    "router": {
+      "icon": "i3d:globe",
+      "label": "DNS"
+    },
+    "providers": [
+      {
+        "label": "Provider A"
+      },
+      {
+        "label": "Provider B"
+      }
+    ],
+    "live": "Live",
+    "workload": {
+      "icon": "i3d:server",
+      "label": "Workload"
+    },
+    "capacity": "Capacity",
+    "data": {
+      "icon": "i3d:database",
+      "label": "Data"
+    },
+    "sync": "Live Sync",
+    "adds": [
+      "split",
+      "live"
+    ]
+  },
+  "T13-B": {
+    "users": {
+      "icon": "i3d:users",
+      "label": "Users"
+    },
+    "router": {
+      "icon": "i3d:globe",
+      "label": "DNS"
+    },
+    "providers": [
+      {
+        "label": "Provider A"
+      },
+      {
+        "label": "Provider B"
+      }
+    ],
+    "live": "Live",
+    "workload": {
+      "icon": "i3d:server",
+      "label": "Workload"
+    },
+    "capacity": "Capacity",
+    "data": {
+      "icon": "i3d:database",
+      "label": "Data"
+    },
+    "sync": "Live Sync",
+    "fail": {
+      "icon": "i3d:warn"
+    },
+    "base": [
+      "split",
+      "live"
+    ],
+    "adds": [
+      "fail",
+      "sync"
+    ]
+  },
+  "T14": {
+    "providers": [
+      "Provider A",
+      "Provider B"
+    ],
+    "router": {
+      "icon": "i3d:globe",
+      "label": "DNS"
+    },
+    "modes": [
+      "both",
+      "standby"
+    ],
+    "_slide": {
+      "figH": 340
+    }
+  }
+}

@@ -38,7 +38,7 @@
     { "title": "Infrastructure as Code", "folder": "infrastructure_as_code" },
     { "title": "Advanced IaC & Governance", "folder": null },
     { "title": "Deployment Strategies & Rollback", "folder": "deployment_strategies_and_rollback" },
-    { "title": "Multi-Cloud Deployment", "folder": null },
+    { "title": "Multi-Cloud Deployment", "folder": "multi_cloud_deployment" },
     { "title": "Cloud Monitoring & Observability", "folder": null },
     { "title": "Monitoring & AIOps", "folder": null },
     { "title": "Autoscaling & Performance", "folder": null },

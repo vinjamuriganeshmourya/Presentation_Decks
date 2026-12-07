@@ -1,0 +1,1991 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Multi-Cloud Deployment",
+  "course": "Cloud Computing",
+  "htmlName": "multi-cloud-deployment",
+  "previous": {
+   "title": "Deployment Strategies & Rollback",
+   "items": [
+    "Deployment Strategies",
+    "Blue-Green Deployment",
+    "Canary & Progressive Delivery",
+    "Rollback & Recovery",
+    "Environments & Lifecycle"
+   ]
+  },
+  "agenda": [
+   "Portability & Lock-In",
+   "Service Mapping Across Providers",
+   "Deploying the Same Workload Elsewhere",
+   "Degrees of Lock-In",
+   "Multi-Cloud Patterns & Provider Choice"
+  ],
+  "agendaLabels": [
+   "Portability &\nLock-In",
+   "Service Mapping\nAcross Providers",
+   "Deploying the Same\nWorkload Elsewhere",
+   "Degrees of\nLock-In",
+   "Multi-Cloud Patterns\n& Provider Choice"
+  ],
+  "agendaWeights": [
+   0.8,
+   1,
+   1.2,
+   0.8,
+   1.2
+  ],
+  "next": "Cost Optimization Strategies"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 27 : Multi-Platform Deployment (deck named Multi-Cloud Deployment, user 2026-12-07)"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 26 : Deployment Strategies & Rollback\n1. Deployment Strategies: Recreate, rolling, blue-green & canary; trade-offs: risk, cost, complexity & rollback speed\n2. Blue-Green Deployment: Parallel environments; traffic switching; instant rollback\n3. Canary & Progressive Delivery: Gradual traffic shift; metrics-based promotion; feature flags\n4. Rollback & Recovery: Detecting a bad release; automated rollback triggers\n5. Environments & Lifecycle: Dev to staging to production promotion; per-environment configuration; versioning & decommissioning"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Portability & Lock-In: Vendor lock-in; negotiating position; regulatory drivers\n2. Service Mapping Across Providers: Compute, storage, networking, database & identity equivalents in AWS, Azure & GCP\n3. Deploying the Same Workload Elsewhere: Portable vs provider-specific components; containers & IaC as portability layers\n4. Degrees of Lock-In: Low: containers & open standards; high: proprietary managed services & provider APIs\n5. Multi-Cloud Patterns & Provider Choice: Active-active & active-passive; workload placement; criteria: services, price, regions, compliance & skills"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "SECTION 1: 1. Portability & Lock-In: Vendor lock-in; negotiating position; regulatory drivers"
+  },
+  {
+   "id": "T01",
+   "layout": "lead",
+   "kicker": "Portability Vs Lock-In",
+   "title": "Setting The Map",
+   "lead": "Portability is the deliberate design choice that keeps switching cost low enough to negotiate from strength or satisfy a regulator's demand (legal requirement)\nVendor lock-in (being so tied to one provider that leaving is costly) is the problem it counters",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-converge",
+    "props": {
+     "openAt": 3,
+     "items": [
+      {
+       "label": "Negotiating Position",
+       "icon": "i3d:receipt"
+      },
+      {
+       "label": "Regulatory Drivers",
+       "icon": "i3d:gavel"
+      },
+      {
+       "label": "Technical Layer",
+       "icon": "i3d:layers"
+      }
+     ],
+     "centre": {
+      "label": "Portability",
+      "icon": "i3d:container"
+     },
+     "lockin": {
+      "label": "Lock-In",
+      "icon": "i3d:lock"
+     },
+     "steps": 3,
+     "variant": "T01"
+    }
+   },
+   "figW": 1110,
+   "figH": 320,
+   "pointsLoop": 4,
+   "buildS": 0.65,
+   "notes": "\"Frame portability as the counterweight to lock-in's switching cost. Use the mobile-number-porting hook to make the idea concrete. Exam angle: ask what design choice reduces switching cost before a contract is signed.\""
+  },
+  {
+   "id": "T01-AN",
+   "layout": "analogy",
+   "label": "Analogy: one document opening in different applications",
+   "kicker": "Portability Vs Lock-In",
+   "title": "Setting The Map",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T01Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T01Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A document saved in a standard format like PDF can be opened using different applications. Similarly, a workload built using open standards can be moved between cloud providers with less rework. \"Frame portability as the counterweight to lock-in's switching cost. Use the mobile-number-porting hook to make the idea concrete. Exam angle: ask what design choice reduces switching cost before a contract is signed.\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "Negotiating Leverage",
+   "title": "Exit Threat Value",
+   "lead": "A credible ability to leave changes contract terms before signing, not after: a customer who cannot leave loses pricing power at renewal",
+   "points": [
+    {
+     "text": "Multi-sourcing (using more than one provider) wins better discounts and stronger SLA (uptime promise) terms",
+     "icon": "i3d:tag",
+     "at": 1
+    },
+    {
+     "text": "Migration cost (rebuild effort, data transfer and retraining) sets the exit price",
+     "icon": "i3d:coin",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-price-bars",
+    "props": {
+     "labels": {
+      "locked": "Locked-In",
+      "portable": "Portable",
+      "contract": "Contract",
+      "exit": "Exit Price",
+      "discount": "Discount",
+      "sla": "SLA",
+      "hike": "Hike",
+      "leverage": "Leverage",
+      "open": "Open Standards"
+     },
+     "exitTiles": [
+      {
+       "icon": "i3d:wrench",
+       "label": "Rebuild"
+      },
+      {
+       "icon": "i3d:upload",
+       "label": "Transfer"
+      },
+      {
+       "icon": "i3d:book",
+       "label": "Retraining"
+      }
+     ],
+     "providers": [
+      {
+       "label": "AWS",
+       "mark": "img:images/aws.png"
+      },
+      {
+       "label": "Azure",
+       "mark": "img:images/azure.svg"
+      },
+      {
+       "label": "Google Cloud",
+       "mark": "img:images/google-cloud.svg"
+      }
+     ],
+     "openIcon": "i3d:container",
+     "openMark": "img:images/tech-kubernetes.svg",
+     "base": [],
+     "adds": [
+      "offers",
+      "exit"
+     ],
+     "steps": 2,
+     "variant": "T02"
+    }
+   },
+   "figH": 380,
+   "pointsW": 580,
+   "litSync": false,
+   "buildS": 0.65,
+   "notes": "\"Explain negotiating position as the business payoff of technical portability. Point to the two bars to show why providers compete harder for a customer who can leave. Interview hook: ask why CIOs insist on multi-cloud-capable contracts even while running single-cloud today.\""
+  },
+  {
+   "id": "T02-B",
+   "layout": "points",
+   "kicker": "Negotiating Leverage",
+   "title": "Exit Threat Value",
+   "points": [
+    {
+     "text": "Renewal leverage shrinks once migration cost exceeds the price hike",
+     "icon": "i3d:gauge",
+     "at": 1
+    },
+    {
+     "text": "Open standards keep this leverage credible, not just theoretical",
+     "icon": "i3d:container",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-price-bars",
+    "props": {
+     "labels": {
+      "locked": "Locked-In",
+      "portable": "Portable",
+      "contract": "Contract",
+      "exit": "Exit Price",
+      "discount": "Discount",
+      "sla": "SLA",
+      "hike": "Hike",
+      "leverage": "Leverage",
+      "open": "Open Standards"
+     },
+     "exitTiles": [
+      {
+       "icon": "i3d:wrench",
+       "label": "Rebuild"
+      },
+      {
+       "icon": "i3d:upload",
+       "label": "Transfer"
+      },
+      {
+       "icon": "i3d:book",
+       "label": "Retraining"
+      }
+     ],
+     "providers": [
+      {
+       "label": "AWS",
+       "mark": "img:images/aws.png"
+      },
+      {
+       "label": "Azure",
+       "mark": "img:images/azure.svg"
+      },
+      {
+       "label": "Google Cloud",
+       "mark": "img:images/google-cloud.svg"
+      }
+     ],
+     "openIcon": "i3d:container",
+     "openMark": "img:images/tech-kubernetes.svg",
+     "base": [
+      "offers",
+      "exit",
+      "meter"
+     ],
+     "adds": [
+      "hike",
+      "open"
+     ],
+     "steps": 2,
+     "variant": "T02-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 580,
+   "litSync": false,
+   "buildS": 0.65,
+   "notes": "\"Explain negotiating position as the business payoff of technical portability. Point to the two bars to show why providers compete harder for a customer who can leave. Interview hook: ask why CIOs insist on multi-cloud-capable contracts even while running single-cloud today.\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Regulatory Drivers",
+   "title": "Compliance Forces Choice",
+   "lead": "Certain workloads cannot sit wherever compute is cheapest, because data residency and sovereignty rules (residency: where data is stored; sovereignty: whose laws govern it) name the exact country or region a provider must operate in",
+   "points": [
+    {
+     "text": "Some residency laws keep certain data in-country",
+     "icon": "i3d:pin",
+     "at": 1
+    },
+    {
+     "text": "Government workloads often mandate a government-certified cloud region",
+     "icon": "i3d:building",
+     "at": 2
+    },
+    {
+     "text": "Sector rules in finance and healthcare add extra hosting constraints",
+     "icon": "i3d:policy",
+     "at": 3
+    },
+    {
+     "text": "Multi-region or multi-cloud design satisfies overlapping regulations together",
+     "icon": "i3d:globe",
+     "at": 4
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-region-map",
+    "props": {
+     "form": "zones",
+     "pins": [
+      {
+       "id": "data",
+       "zone": 0,
+       "x": 96,
+       "y": 132,
+       "icon": "i3d:database",
+       "badge": "lock",
+       "label": "Data",
+       "at": 1
+      },
+      {
+       "id": "gov",
+       "zone": 1,
+       "x": 360,
+       "y": 132,
+       "icon": "i3d:building",
+       "over": "i3d:certificate",
+       "label": "Government",
+       "at": 2
+      },
+      {
+       "id": "bank",
+       "zone": 0,
+       "x": 200,
+       "y": 218,
+       "icon": "i3d:bank",
+       "label": "Finance",
+       "at": 3,
+       "rings": 2
+      },
+      {
+       "id": "hospital",
+       "zone": 1,
+       "x": 430,
+       "y": 218,
+       "icon": "i3d:hospital",
+       "label": "Healthcare",
+       "at": 3,
+       "rings": 2
+      },
+      {
+       "id": "copy",
+       "zone": 1,
+       "x": 470,
+       "y": 132,
+       "icon": "i3d:database",
+       "badge": "lock",
+       "label": "Copy",
+       "at": 4
+      }
+     ],
+     "stop": {
+      "pin": "data",
+      "zone": 0
+     },
+     "cloud": {
+      "icon": "i3d:cloud",
+      "label": "Cloud",
+      "at": 4,
+      "joins": [
+       "data",
+       "copy"
+      ]
+     },
+     "lit": [
+      [
+       "zone0",
+       "data"
+      ],
+      [
+       "gov"
+      ],
+      [
+       "bank",
+       "hospital"
+      ],
+      [
+       "zone0",
+       "zone1"
+      ]
+     ],
+     "steps": 4,
+     "variant": "T03"
+    }
+   },
+   "figH": 330,
+   "pointsW": 520,
+   "pointsLoop": 4,
+   "notes": "\"Name regulations such as GDPR and the DPDP Act as the source of these residency rules without re-explaining them. Give the example of a bank required to keep customer records inside the country. Exam hook: ask why a firm might run multi-cloud purely for compliance, not resilience.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "SECTION 2: 2. Service Mapping Across Providers: Compute, storage, networking, database & identity equivalents in AWS, Azure & GCP"
+  },
+  {
+   "id": "T04",
+   "layout": "lead",
+   "kicker": "Identity Equivalents",
+   "title": "Who Can Access What",
+   "lead": "Identity and access management (IAM) is the service that decides which user or application may act on which resource; AWS IAM, Microsoft Entra ID (formerly Azure Active Directory) and Google Cloud IAM are the three providers' versions of this same control point",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-trident",
+    "props": {
+     "overs": [
+      null,
+      "i3d:shield",
+      "i3d:idcard"
+     ],
+     "gateAt": 4,
+     "items": [
+      {
+       "mark": "img:images/aws-iam.svg",
+       "name": "AWS IAM",
+       "text": "Policies attached to users, groups and roles",
+       "icon": "i3d:policy"
+      },
+      {
+       "mark": "img:images/azure-entra-id.svg",
+       "name": "Microsoft Entra ID",
+       "text": "Users, groups and sign-in; Azure role-based access control (RBAC) assigns what they may do",
+       "icon": "i3d:users"
+      },
+      {
+       "mark": "img:images/gcp-cloud-iam.svg",
+       "name": "Cloud IAM",
+       "text": "Roles bound to accounts on specific resources",
+       "icon": "i3d:cube"
+      }
+     ],
+     "gate": {
+      "label": "Access Decision",
+      "text": "All three deny access by default (no access unless granted)",
+      "icon": "i3d:lock"
+     },
+     "steps": 4,
+     "variant": "T04"
+    }
+   },
+   "figW": 1110,
+   "figH": 320,
+   "pointsLoop": 4,
+   "buildS": 0.5,
+   "notes": "\"Mention that Entra ID is simply the renamed Azure Active Directory, so the concept is not new, only the label is. Point to the central access-decision box to show all three ask the same question. Interviewers often ask to map an AWS IAM role to its Azure or GCP equivalent.\""
+  },
+  {
+   "id": "T04-AN",
+   "layout": "analogy",
+   "label": "Analogy: one gym card, every branch gate, only paid lockers",
+   "kicker": "Identity Equivalents",
+   "title": "Who Can Access What",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T04Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T04Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A multi-branch gym issues one membership card that opens every branch gate but only the lockers that member paid for: just as a cloud identity service grants one credential rights scoped to specific resources, not blanket access. \"Mention that Entra ID is simply the renamed Azure Active Directory, so the concept is not new, only the label is. Point to the central access-decision box to show all three ask the same question. Interviewers often ask to map an AWS IAM role to its Azure or GCP equivalent.\""
+  },
+  {
+   "id": "T05",
+   "layout": "table",
+   "kicker": "Full Service Map",
+   "title": "AWS Azure GCP Table",
+   "lead": "Without a single reference naming every equivalent, a team cannot tell whether a workload built on one provider's console can even be rebuilt on another",
+   "table": {
+    "type": "table",
+    "compact": true,
+    "highlight": [
+     1,
+     7
+    ],
+    "dense": true,
+    "columns": [
+     {
+      "label": "Category",
+      "icon": "i3d:list",
+      "weight": 0.95
+     },
+     {
+      "label": "AWS",
+      "icon": "img:images/aws.png",
+      "weight": 1
+     },
+     {
+      "label": "Azure",
+      "icon": "img:images/azure.svg",
+      "weight": 1.1
+     },
+     {
+      "label": "GCP",
+      "icon": "img:images/google-cloud.svg",
+      "weight": 1.1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:server",
+      "cells": [
+       "Virtual machine",
+       {
+        "text": "EC2",
+        "icons": [
+         "img:images/aws-ec2.svg"
+        ]
+       },
+       {
+        "text": "Virtual Machines",
+        "icons": [
+         "img:images/azure-virtual-machine.svg"
+        ]
+       },
+       {
+        "text": "Compute Engine",
+        "icons": [
+         "img:images/gcp-compute-engine.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:bolt",
+      "cells": [
+       "Serverless compute",
+       {
+        "text": "Lambda",
+        "icons": [
+         "img:images/aws-lambda.svg"
+        ]
+       },
+       {
+        "text": "Azure Functions",
+        "icons": [
+         "img:images/azure-function-apps.svg"
+        ]
+       },
+       {
+        "text": "Cloud Run functions",
+        "icons": [
+         "img:images/gcp-cloud-functions.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:bucket",
+      "cells": [
+       "Object storage",
+       {
+        "text": "S3",
+        "icons": [
+         "img:images/aws-s3.svg"
+        ]
+       },
+       {
+        "text": "Blob Storage",
+        "icons": [
+         "img:images/azure-blob-block.svg"
+        ]
+       },
+       {
+        "text": "Cloud Storage",
+        "icons": [
+         "img:images/gcp-cloud-storage.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:database",
+      "cells": [
+       "Relational database",
+       {
+        "text": "RDS",
+        "icons": [
+         "img:images/aws-rds.svg"
+        ]
+       },
+       {
+        "text": "Azure SQL Database",
+        "icons": [
+         "img:images/azure-sql-database.svg"
+        ]
+       },
+       {
+        "text": "Cloud SQL",
+        "icons": [
+         "img:images/gcp-cloud-sql.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:doc",
+      "cells": [
+       "NoSQL database",
+       {
+        "text": "DynamoDB",
+        "icons": [
+         "img:images/aws-dynamodb.svg"
+        ]
+       },
+       {
+        "text": "Cosmos DB",
+        "icons": [
+         "img:images/azure-cosmos-db.svg"
+        ]
+       },
+       {
+        "text": "Firestore",
+        "icons": [
+         "img:images/gcp-firestore.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:cloud",
+      "cells": [
+       "Virtual network",
+       {
+        "text": "VPC",
+        "icons": [
+         "img:images/aws-vpc.svg"
+        ]
+       },
+       {
+        "text": "Virtual Network (VNet)",
+        "icons": [
+         "img:images/azure-virtual-networks.svg"
+        ]
+       },
+       {
+        "text": "VPC",
+        "icons": [
+         "img:images/gcp-vpc-network.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:router",
+      "cells": [
+       "Load balancer",
+       {
+        "text": "Elastic Load Balancing",
+        "icons": [
+         "img:images/aws-elastic-load-balancing.svg"
+        ]
+       },
+       {
+        "text": "Azure Load Balancer",
+        "icons": [
+         "img:images/azure-load-balancers.svg"
+        ]
+       },
+       {
+        "text": "Cloud Load Balancing",
+        "icons": [
+         "img:images/gcp-cloud-load-balancing.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:idcard",
+      "cells": [
+       "Identity service",
+       {
+        "text": "IAM",
+        "icons": [
+         "img:images/aws-iam.svg"
+        ]
+       },
+       {
+        "text": "Microsoft Entra ID",
+        "icons": [
+         "img:images/azure-entra-id.svg"
+        ]
+       },
+       {
+        "text": "Cloud IAM",
+        "icons": [
+         "img:images/gcp-cloud-iam.svg"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "notes": "\"Treat this as the single reference row set worth screenshotting for revision; most rows confirm names already seen in Session 11; only the serverless and identity rows are new. Expect an interview question naming one cell and asking for the other two providers' equivalents.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "SECTION 3: 3. Deploying the Same Workload Elsewhere: Portable vs provider-specific components; containers & IaC as portability layers"
+  },
+  {
+   "id": "T06",
+   "layout": "lead",
+   "kicker": "Portability Landscape",
+   "title": "Portable Vs Locked Parts",
+   "lead": "A workload built entirely on one provider's proprietary services cannot simply be copied elsewhere; only the parts built on open standards travel with it",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-split-streams",
+    "props": {
+     "markTags": [
+      "AWS",
+      "Azure",
+      "Google Cloud"
+     ],
+     "lanes": [
+      {
+       "head": "Portable",
+       "text": "Container images, open-source databases, IaC workflow",
+       "icons": [
+        "i3d:container",
+        "i3d:database",
+        "i3d:code"
+       ],
+       "marks": [
+        "img:images/aws.png",
+        "img:images/azure.svg",
+        "img:images/google-cloud.svg"
+       ]
+      },
+      {
+       "head": "Provider-specific",
+       "text": "Managed triggers (auto-start events), proprietary APIs (provider-only interfaces), platform identity models",
+       "icons": [
+        "i3d:bolt",
+        "i3d:api",
+        "i3d:idcard"
+       ],
+       "marks": [
+        "img:images/aws.png"
+       ]
+      }
+     ],
+     "source": {
+      "label": "Workload",
+      "icon": "i3d:cubes"
+     },
+     "steps": 2,
+     "variant": "T06"
+    }
+   },
+   "figW": 1110,
+   "figH": 350,
+   "pointsLoop": 4,
+   "notes": "\"Frame this as the map before the detail: two kinds of pieces, one that moves and one that does not. Ask which category a Lambda trigger falls into. Point to the diagram's locked API icon.\""
+  },
+  {
+   "id": "T07",
+   "layout": "points",
+   "kicker": "Containers Portability",
+   "title": "Same Image Anywhere",
+   "lead": "A container image built to the Open Container Initiative (OCI) image spec (shared image rules) can run on any cloud's container service that supports a compatible runtime, OS, and CPU architecture",
+   "points": [
+    {
+     "text": "Same OCI image runs on Amazon ECS/EKS, Azure AKS and Google GKE",
+     "icon": "i3d:container",
+     "at": 1
+    },
+    {
+     "text": "Each provider keeps its own registry: ECR, Azure Container Registry, Artifact Registry",
+     "icon": "i3d:package",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-fanout",
+    "props": {
+     "form": "columns",
+     "source": {
+      "icon": "i3d:container",
+      "label": "Image"
+     },
+     "columns": [
+      {
+       "marks": [
+        "img:images/aws-ecs.svg",
+        "img:images/aws-eks.svg"
+       ],
+       "label": "ECS/EKS",
+       "store": {
+        "mark": "img:images/aws-ecr.svg",
+        "label": "Registry"
+       },
+       "tint": "#E4EDFF"
+      },
+      {
+       "marks": [
+        "img:images/azure-kubernetes-services.svg"
+       ],
+       "label": "AKS",
+       "store": {
+        "mark": "img:images/azure-container-registries.svg",
+        "label": "Registry"
+       },
+       "tint": "#C7D8FF"
+      },
+      {
+       "marks": [
+        "img:images/gcp-google-kubernetes-engine.svg"
+       ],
+       "label": "GKE",
+       "store": {
+        "mark": "img:images/gcp-artifact-registry.svg",
+        "label": "Registry"
+       },
+       "tint": "#A6C0FF"
+      }
+     ],
+     "adds": [
+      "fan",
+      "store"
+     ],
+     "steps": 2,
+     "variant": "T07"
+    }
+   },
+   "figH": 380,
+   "pointsW": 580,
+   "litSync": false,
+   "buildS": 0.65,
+   "notes": "\"Stress that the new point is cross-provider portability, not image building. Point to the fan-out arrows when naming each provider's registry. Interview hook: ask why the registry name changes but the image format does not.\""
+  },
+  {
+   "id": "T07-B",
+   "layout": "points",
+   "kicker": "Containers Portability",
+   "title": "Same Image Anywhere",
+   "points": [
+    {
+     "text": "Kubernetes manifests (files describing how the app runs) also stay provider-neutral",
+     "icon": "img:images/tech-kubernetes.svg",
+     "at": 1
+    },
+    {
+     "text": "Unlike AWS-only ECS task definitions",
+     "icon": "i3d:doc",
+     "at": 2
+    },
+    {
+     "text": "Cluster networking, load balancer, storage-class (disk type) and identity settings stay provider-specific",
+     "icon": "i3d:gear",
+     "at": 3
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-fanout",
+    "props": {
+     "form": "columns",
+     "source": {
+      "icon": "i3d:container",
+      "label": "Image"
+     },
+     "columns": [
+      {
+       "marks": [
+        "img:images/aws-ecs.svg",
+        "img:images/aws-eks.svg"
+       ],
+       "label": "ECS/EKS",
+       "store": {
+        "mark": "img:images/aws-ecr.svg",
+        "label": "Registry"
+       },
+       "tint": "#E4EDFF"
+      },
+      {
+       "marks": [
+        "img:images/azure-kubernetes-services.svg"
+       ],
+       "label": "AKS",
+       "store": {
+        "mark": "img:images/azure-container-registries.svg",
+        "label": "Registry"
+       },
+       "tint": "#C7D8FF"
+      },
+      {
+       "marks": [
+        "img:images/gcp-google-kubernetes-engine.svg"
+       ],
+       "label": "GKE",
+       "store": {
+        "mark": "img:images/gcp-artifact-registry.svg",
+        "label": "Registry"
+       },
+       "tint": "#A6C0FF"
+      }
+     ],
+     "rider": {
+      "mark": "img:images/tech-kubernetes.svg",
+      "label": "Manifest"
+     },
+     "local": {
+      "icon": "i3d:doc",
+      "label": "Task Definition",
+      "col": 0
+     },
+     "settings": {
+      "icons": [
+       "i3d:router",
+       "i3d:merge",
+       "i3d:disk",
+       "i3d:idcard"
+      ],
+      "label": "Settings"
+     },
+     "base": [
+      "fan",
+      "store"
+     ],
+     "adds": [
+      "rider",
+      "local",
+      "settings"
+     ],
+     "steps": 3,
+     "variant": "T07-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 580,
+   "pointsLoop": 4,
+   "notes": "\"Stress that the new point is cross-provider portability, not image building. Point to the fan-out arrows when naming each provider's registry. Interview hook: ask why the registry name changes but the image format does not.\""
+  },
+  {
+   "id": "T07-AN",
+   "layout": "analogy",
+   "label": "Analogy: one SIM card in any phone",
+   "kicker": "Containers Portability",
+   "title": "Same Image Anywhere",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T07Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T07Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: A SIM card built to a common network standard works in any phone that supports it, regardless of brand: just as an OCI-standard container image runs on any provider's container runtime. \"Stress that the new point is cross-provider portability, not image building. Point to the fan-out arrows when naming each provider's registry. Interview hook: ask why the registry name changes but the image format does not.\""
+  },
+  {
+   "id": "T08",
+   "layout": "lead",
+   "kicker": "IaC Portability",
+   "title": "Workflow Across Providers",
+   "lead": "Terraform is declarative (describes the end state, not the steps)\nIts language and workflow work on any cloud, but resource types differ per provider, so templates are rewritten, not just retargeted",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-code-compare",
+    "props": {
+     "cards": [
+      {
+       "mark": "img:images/aws.png",
+       "lines": [
+        {
+         "t": "provider \"[[aws]]\" {",
+         "g": "provider"
+        },
+        {
+         "t": "  [[region]] = var.region",
+         "g": "provider"
+        },
+        {
+         "t": "}",
+         "g": "provider"
+        },
+        {
+         "gap": true
+        },
+        {
+         "t": "resource \"[[aws_instance]]\" \"vm\" {",
+         "g": "resource"
+        },
+        {
+         "t": "  [[ami]]           = var.image",
+         "g": "resource"
+        },
+        {
+         "t": "  [[instance_type]] = var.size",
+         "g": "resource"
+        },
+        {
+         "t": "}",
+         "g": "resource"
+        }
+       ]
+      },
+      {
+       "mark": "img:images/azure.svg",
+       "lines": [
+        {
+         "t": "provider \"[[azurerm]]\" {",
+         "g": "provider"
+        },
+        {
+         "t": "  [[features {}]]",
+         "g": "provider"
+        },
+        {
+         "t": "}",
+         "g": "provider"
+        },
+        {
+         "gap": true
+        },
+        {
+         "t": "resource \"[[azurerm_linux_virtual_machine]]\" \"vm\" {",
+         "g": "resource"
+        },
+        {
+         "t": "  [[name]]                = var.name",
+         "g": "resource"
+        },
+        {
+         "t": "  [[resource_group_name]] = var.group",
+         "g": "resource"
+        },
+        {
+         "t": "  [[location]]            = var.location",
+         "g": "resource"
+        },
+        {
+         "t": "  [[size]]                = var.size",
+         "g": "resource"
+        },
+        {
+         "t": "  # also required: [[admin_username]], [[os_disk]],",
+         "g": "resource"
+        },
+        {
+         "t": "  # [[network_interface_ids]], [[source_image_reference]]",
+         "g": "resource"
+        },
+        {
+         "t": "}",
+         "g": "resource"
+        }
+       ]
+      }
+     ],
+     "codeSize": 13,
+     "lights": [
+      "provider",
+      "resource"
+     ],
+     "top": 44,
+     "calloutH": [
+      92,
+      140
+     ],
+     "items": [
+      {
+       "text": "Provider block changes: `aws` becomes `azurerm` or `google`",
+       "icon": "i3d:plugin"
+      },
+      {
+       "text": "Resource types change too: `aws_instance` becomes `azurerm_linux_virtual_machine` or `google_compute_instance`, with different arguments",
+       "icon": "i3d:cube"
+      }
+     ],
+     "mark": "img:images/tech-terraform.svg",
+     "steps": 2,
+     "variant": "T08"
+    }
+   },
+   "figW": 1110,
+   "figH": 334,
+   "pointsLoop": 4,
+   "notes": "\"Stress that the new angle is what carries over to another cloud: the language and workflow, not the resource blocks. Point to the highlighted differences. Exam hook: ask which parts of a Terraform configuration can be reused unchanged on another cloud.\""
+  },
+  {
+   "id": "T08-B",
+   "layout": "lead",
+   "kicker": "IaC Portability",
+   "title": "Workflow Across Providers",
+   "figure": {
+    "type": "kit",
+    "name": "ig-code-compare",
+    "props": {
+     "cards": [
+      {
+       "mark": "img:images/aws.png",
+       "lines": [
+        {
+         "t": "provider \"[[aws]]\" {",
+         "g": "provider"
+        },
+        {
+         "t": "  [[region]] = var.region",
+         "g": "provider"
+        },
+        {
+         "t": "}",
+         "g": "provider"
+        },
+        {
+         "gap": true
+        },
+        {
+         "t": "resource \"[[aws_instance]]\" \"vm\" {",
+         "g": "resource"
+        },
+        {
+         "t": "  [[ami]]           = var.image",
+         "g": "resource"
+        },
+        {
+         "t": "  [[instance_type]] = var.size",
+         "g": "resource"
+        },
+        {
+         "t": "}",
+         "g": "resource"
+        }
+       ]
+      },
+      {
+       "mark": "img:images/azure.svg",
+       "lines": [
+        {
+         "t": "provider \"[[azurerm]]\" {",
+         "g": "provider"
+        },
+        {
+         "t": "  [[features {}]]",
+         "g": "provider"
+        },
+        {
+         "t": "}",
+         "g": "provider"
+        },
+        {
+         "gap": true
+        },
+        {
+         "t": "resource \"[[azurerm_linux_virtual_machine]]\" \"vm\" {",
+         "g": "resource"
+        },
+        {
+         "t": "  [[name]]                = var.name",
+         "g": "resource"
+        },
+        {
+         "t": "  [[resource_group_name]] = var.group",
+         "g": "resource"
+        },
+        {
+         "t": "  [[location]]            = var.location",
+         "g": "resource"
+        },
+        {
+         "t": "  [[size]]                = var.size",
+         "g": "resource"
+        },
+        {
+         "t": "  # also required: [[admin_username]], [[os_disk]],",
+         "g": "resource"
+        },
+        {
+         "t": "  # [[network_interface_ids]], [[source_image_reference]]",
+         "g": "resource"
+        },
+        {
+         "t": "}",
+         "g": "resource"
+        }
+       ]
+      }
+     ],
+     "codeSize": 13,
+     "lights": [
+      "strip",
+      "module"
+     ],
+     "top": 66,
+     "calloutH": [
+      107,
+      130
+     ],
+     "calloutY": [
+      210,
+      66
+     ],
+     "stripY": 331,
+     "strip": {
+      "vars": [
+       "variable",
+       "output"
+      ],
+      "flow": [
+       "terraform init",
+       "plan",
+       "apply"
+      ]
+     },
+     "module": {
+      "label": "module \"vm\"",
+      "icon": "i3d:layers"
+     },
+     "items": [
+      {
+       "text": "What carries over: the HCL language, variables, outputs and the init, plan and apply workflow",
+       "icon": "i3d:refresh"
+      },
+      {
+       "text": "Wrapper modules can hide some differences, but each cloud still needs its own implementation underneath",
+       "icon": "i3d:layers"
+      }
+     ],
+     "mark": "img:images/tech-terraform.svg",
+     "base": 2,
+     "steps": 2,
+     "variant": "T08-B"
+    }
+   },
+   "figW": 1110,
+   "figH": 436,
+   "pointsLoop": 4,
+   "notes": "\"Stress that the new angle is what carries over to another cloud: the language and workflow, not the resource blocks. Point to the highlighted differences. Exam hook: ask which parts of a Terraform configuration can be reused unchanged on another cloud.\""
+  },
+  {
+   "id": "T08-AN",
+   "layout": "analogy",
+   "label": "Analogy: the same grammar, local vocabulary",
+   "kicker": "IaC Portability",
+   "title": "Workflow Across Providers",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T08Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T08Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: Writing in the same grammar in every country: sentence structure stays the same but the local vocabulary must be learned: just as Terraform keeps its syntax across clouds while each cloud has its own resource names. \"Stress that the new angle is what carries over to another cloud: the language and workflow, not the resource blocks. Point to the highlighted differences. Exam hook: ask which parts of a Terraform configuration can be reused unchanged on another cloud.\""
+  },
+  {
+   "id": "T09",
+   "layout": "lead",
+   "kicker": "Redeploy Traced",
+   "title": "AWS To Azure Case",
+   "lead": "A containerised order-processing service, image `orders-api:1.3.0`, is moved from an AWS EKS cluster to Azure AKS to show exactly where the portability layers hold and where they break",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-bridges",
+    "props": {
+     "tags": [
+      [
+       "ECR",
+       "Registry"
+      ],
+      [
+       "Terraform",
+       "Terraform"
+      ],
+      [
+       "EKS",
+       "AKS"
+      ],
+      [
+       "DynamoDB",
+       "Cosmos DB"
+      ]
+     ],
+     "items": [
+      {
+       "text": "Image `orders-api:1.3.0` pulled from ECR, pushed unchanged to Azure Container Registry",
+       "from": "img:images/aws-ecr.svg",
+       "to": "img:images/azure-container-registries.svg",
+       "icon": "i3d:container"
+      },
+      {
+       "text": "Terraform block `aws_eks_cluster` is replaced by `azurerm_kubernetes_cluster`",
+       "from": "img:images/tech-terraform.svg",
+       "to": "img:images/tech-terraform.svg",
+       "icon": "i3d:code"
+      },
+      {
+       "text": "Existing Kubernetes manifests apply to AKS with little or no rewrite",
+       "from": "img:images/aws-eks.svg",
+       "to": "img:images/azure-kubernetes-services.svg",
+       "icon": "i3d:doc"
+      },
+      {
+       "text": "DynamoDB SDK calls, queries and data model must be rewritten for Cosmos DB",
+       "from": "img:images/aws-dynamodb.svg",
+       "to": "img:images/azure-cosmos-db.svg",
+       "icon": "i3d:database",
+       "broken": true
+      }
+     ],
+     "sides": [
+      {
+       "label": "AWS",
+       "mark": "img:images/aws.png"
+      },
+      {
+       "label": "Azure",
+       "mark": "img:images/azure.svg"
+      }
+     ],
+     "steps": 4,
+     "variant": "T09"
+    }
+   },
+   "figW": 1110,
+   "figH": 352,
+   "pointsLoop": 4,
+   "buildS": 0.45,
+   "notes": "\"Walk the four steps in order and pause on the broken line: that is the provider-specific cost of the move. Point to the red break icon when discussing the database call. Interview hook: ask which of the four steps would still work if the app used RDS PostgreSQL instead.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "SECTION 4: 4. Degrees of Lock-In: Low: containers & open standards; high: proprietary managed services & provider APIs"
+  },
+  {
+   "id": "T10",
+   "layout": "lead",
+   "kicker": "Lock-In Spectrum",
+   "title": "Low To High Ends",
+   "lead": "Not every provider dependency costs the same to undo\nLock-in runs on a spectrum, judged by how hard a workload is to move to another provider",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-spectrum",
+    "props": {
+     "ends": [
+      {
+       "label": "Low Lock-In",
+       "icons": [
+        "i3d:container",
+        "i3d:book"
+       ]
+      },
+      {
+       "label": "High Lock-In",
+       "icons": [
+        "i3d:cubes",
+        "i3d:api"
+       ]
+      }
+     ],
+     "items": [
+      {
+       "head": "Application programming interface (API) surface",
+       "text": "How much code calls provider-only methods",
+       "icon": "i3d:api"
+      },
+      {
+       "head": "Data format",
+       "text": "Open, portable format versus a provider-specific structure",
+       "icon": "i3d:doc"
+      },
+      {
+       "head": "Substitutability",
+       "text": "An open-source or multi-provider equivalent exists elsewhere",
+       "icon": "i3d:refresh"
+      },
+      {
+       "head": "Switching cost",
+       "text": "Rework effort, downtime and exit fees combined",
+       "icon": "i3d:coin"
+      }
+     ],
+     "steps": 4,
+     "variant": "T10"
+    }
+   },
+   "figW": 1110,
+   "figH": 362,
+   "pointsLoop": 4,
+   "buildS": 0.55,
+   "notes": "\"Frame lock-in as a spectrum, not a yes/no label, before naming either end. Point to the bar and ask which criterion matters most for a given workload. Interview angle: ask how lock-in risk might be measured before adopting a service.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Low Lock-In End",
+   "title": "Containers Open Standards",
+   "lead": "At the low end, a workload is built on specifications no single provider owns, so the same artifact or configuration moves to another cloud with minimal changes",
+   "points": [
+    {
+     "text": "The core Kubernetes API is the same on EKS, AKS and GKE",
+     "icon": "img:images/tech-kubernetes.svg",
+     "at": 1
+    },
+    {
+     "text": "Open-source database engines (PostgreSQL, MySQL) run self-managed on any provider",
+     "icon": "img:images/tech-postgresql.svg",
+     "at": 2
+    },
+    {
+     "text": "Standard protocols (HTTP, gRPC) keep application code independent of the host cloud",
+     "icon": "i3d:globe",
+     "at": 3
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-fan-rows",
+    "props": {
+     "rows": [
+      {
+       "items": [
+        {
+         "icon": "i3d:container",
+         "label": "Container"
+        },
+        {
+         "mark": "img:images/tech-kubernetes.svg",
+         "label": "Kubernetes"
+        }
+       ]
+      },
+      {
+       "items": [
+        {
+         "mark": "img:images/tech-postgresql.svg",
+         "label": "PostgreSQL"
+        },
+        {
+         "mark": "img:images/tech-mysql.svg",
+         "label": "MySQL"
+        }
+       ]
+      },
+      {
+       "items": [
+        {
+         "icon": "i3d:globe",
+         "label": "HTTP"
+        },
+        {
+         "mark": "img:images/tech-grpc.svg",
+         "w": 66
+        }
+       ]
+      }
+     ],
+     "rowY": [
+      109,
+      189,
+      268
+     ],
+     "head": "Any Provider",
+     "steps": 3,
+     "variant": "T11"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 4,
+   "notes": "\"Explain that low lock-in comes from building on a specification rather than a vendor's engine. Point to the Kubernetes icon and note the same cluster definition deploys on any managed Kubernetes service. Exam hook: ask for two examples of open-standard building blocks.\""
+  },
+  {
+   "id": "T12",
+   "layout": "table",
+   "kicker": "High Lock-In End",
+   "title": "Proprietary Managed APIs",
+   "lead": "At the high end, a workload calls a provider's own API or data model with no direct equivalent elsewhere, so leaving means rewriting, not redeploying\nEgress fees (data-out charges) add to the migration bill, though some providers waive them for customers leaving entirely",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Dimension",
+      "icon": "i3d:list",
+      "weight": 0.8
+     },
+     {
+      "label": "Low Lock-In",
+      "icon": "i3d:unlock",
+      "weight": 1
+     },
+     {
+      "label": "High Lock-In",
+      "icon": "i3d:lock",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:cube",
+      "cells": [
+       "Example services",
+       "Containers, Kubernetes, open databases",
+       {
+        "text": "Lambda event triggers, DynamoDB's API",
+        "tone": "risk"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:wrench",
+      "cells": [
+       "Rework to migrate",
+       "Redeploy same artifact elsewhere",
+       {
+        "text": "Rewrite application logic and data model",
+        "tone": "risk"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:coin",
+      "cells": [
+       "Exit cost",
+       "Mainly re-testing effort",
+       {
+        "text": "Rewrite cost plus any data transfer fees",
+        "tone": "risk"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:scale",
+      "cells": [
+       "Why chosen anyway",
+       "Portability valued over convenience",
+       {
+        "text": "Faster delivery, less undifferentiated work",
+        "tone": "risk"
+       }
+      ]
+     }
+    ]
+   },
+   "note": {
+    "text": "This spectrum decides which workloads suit a multi-provider strategy",
+    "tone": "info",
+    "bg": "blue"
+   },
+   "notes": "\"Walk the table row by row, pointing at the Example row first to ground each end in a real AWS service. Stress that data transfer charges, where they apply, add an exit bill on top of the exit effort. Interview hook: ask why a team might still accept high lock-in for a managed service.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "SECTION 5: 5. Multi-Cloud Patterns & Provider Choice: Active-active & active-passive; workload placement; criteria: services, price, regions, compliance & skills"
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "Active-Active Pattern",
+   "title": "Simultaneous Live Traffic",
+   "lead": "Running identical copies of a workload on two providers at once, with both serving users continuously, is called active-active deployment: neither side sits idle waiting for a failure",
+   "points": [
+    {
+     "text": "Traffic split by DNS or a global load balancer across providers",
+     "icon": "i3d:globe",
+     "at": 1
+    },
+    {
+     "text": "Both environments handle real user requests at all times",
+     "icon": "i3d:users",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-twin-cloud",
+    "props": {
+     "users": {
+      "icon": "i3d:users",
+      "label": "Users"
+     },
+     "router": {
+      "icon": "i3d:globe",
+      "label": "DNS"
+     },
+     "providers": [
+      {
+       "label": "Provider A"
+      },
+      {
+       "label": "Provider B"
+      }
+     ],
+     "live": "Live",
+     "workload": {
+      "icon": "i3d:server",
+      "label": "Workload"
+     },
+     "capacity": "Capacity",
+     "data": {
+      "icon": "i3d:database",
+      "label": "Data"
+     },
+     "sync": "Live Sync",
+     "adds": [
+      "split",
+      "live"
+     ],
+     "steps": 2,
+     "variant": "T13"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "litSync": false,
+   "buildS": 0.65,
+   "notes": "\"Stress that both sides carry real traffic, unlike a backup sitting unused. Give AWS Route 53 weighted routing as the mechanism that splits traffic. Likely interview question: what breaks if sync lags between the two sides.\""
+  },
+  {
+   "id": "T13-B",
+   "layout": "points",
+   "kicker": "Active-Active Pattern",
+   "title": "Simultaneous Live Traffic",
+   "points": [
+    {
+     "text": "One provider's failure reduces capacity, but the service stays up if the other can carry the load",
+     "icon": "i3d:gauge",
+     "at": 1
+    },
+    {
+     "text": "Requires data kept synchronised live across both providers",
+     "icon": "i3d:refresh",
+     "at": 2
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "ig-twin-cloud",
+    "props": {
+     "users": {
+      "icon": "i3d:users",
+      "label": "Users"
+     },
+     "router": {
+      "icon": "i3d:globe",
+      "label": "DNS"
+     },
+     "providers": [
+      {
+       "label": "Provider A"
+      },
+      {
+       "label": "Provider B"
+      }
+     ],
+     "live": "Live",
+     "workload": {
+      "icon": "i3d:server",
+      "label": "Workload"
+     },
+     "capacity": "Capacity",
+     "data": {
+      "icon": "i3d:database",
+      "label": "Data"
+     },
+     "sync": "Live Sync",
+     "fail": {
+      "icon": "i3d:warn"
+     },
+     "base": [
+      "split",
+      "live"
+     ],
+     "adds": [
+      "fail",
+      "sync"
+     ],
+     "steps": 2,
+     "variant": "T13-B"
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "litSync": false,
+   "buildS": 0.65,
+   "notes": "\"Stress that both sides carry real traffic, unlike a backup sitting unused. Give AWS Route 53 weighted routing as the mechanism that splits traffic. Likely interview question: what breaks if sync lags between the two sides.\""
+  },
+  {
+   "id": "T13-AN",
+   "layout": "analogy",
+   "label": "Analogy: two ticket counters open together",
+   "kicker": "Active-Active Pattern",
+   "title": "Simultaneous Live Traffic",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T13Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T13Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "Analogy: Two railway ticket counters open together, both selling tickets at the same time: just as active-active keeps every provider live and sharing real traffic, not held in reserve. \"Stress that both sides carry real traffic, unlike a backup sitting unused. Give AWS Route 53 weighted routing as the mechanism that splits traffic. Likely interview question: what breaks if sync lags between the two sides.\""
+  },
+  {
+   "id": "T14",
+   "layout": "lead",
+   "kicker": "Active Vs Passive",
+   "title": "Standby Vs Live",
+   "lead": "Active-passive keeps a secondary provider on standby, only taking over traffic when the primary fails, trading failover speed for lower running cost",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-mirror",
+    "props": {
+     "providers": [
+      "Provider A",
+      "Provider B"
+     ],
+     "router": {
+      "icon": "i3d:globe",
+      "label": "DNS"
+     },
+     "modes": [
+      "both",
+      "standby"
+     ],
+     "sides": [
+      {
+       "label": "Active-Active"
+      },
+      {
+       "label": "Active-Passive",
+       "arrow": "Activates On Failure"
+      }
+     ],
+     "rows": [
+      {
+       "aspect": "Traffic",
+       "icon": "i3d:router",
+       "cells": [
+        "Both providers serve live",
+        "Standby gets no traffic until failover"
+       ]
+      },
+      {
+       "aspect": "Cost",
+       "icon": "i3d:coin",
+       "cells": [
+        "Higher, duplicate live capacity",
+        "Lower, standby scaled down"
+       ]
+      },
+      {
+       "aspect": "Failover Time",
+       "icon": "i3d:stopwatch",
+       "cells": [
+        "Near-instant, already serving",
+        "Minutes, standby must activate"
+       ]
+      },
+      {
+       "aspect": "Complexity",
+       "icon": "i3d:gear",
+       "cells": [
+        "High, needs live data sync",
+        "Lower, sync can lag slightly"
+       ]
+      }
+     ],
+     "steps": 4,
+     "variant": "T14"
+    }
+   },
+   "figW": 1110,
+   "figH": 340,
+   "pointsLoop": 4,
+   "buildS": 0.5,
+   "notes": "\"Point to the failover-time row first since that is the real trade-off being bought. Mention AWS Route 53 failover routing as the concrete mechanism behind the switch. Exam hook: ask which pattern suits a workload that tolerates a few minutes of downtime.\""
+  },
+  {
+   "id": "T15",
+   "layout": "lead",
+   "kicker": "Workload Placement",
+   "title": "Where Workloads Run",
+   "lead": "Choosing a pattern decides how failover happens; workload placement decides which provider or region actually runs each part of an application",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-region-map",
+    "props": {
+     "form": "routes",
+     "badges": [
+      "",
+      "lock",
+      ""
+     ],
+     "zone": 1,
+     "hubLabel": "Route 53",
+     "items": [
+      {
+       "text": "Latency-sensitive services placed nearest to user regions",
+       "icon": "i3d:stopwatch"
+      },
+      {
+       "text": "Compliance-bound data kept within a mandated country's region",
+       "icon": "i3d:database"
+      },
+      {
+       "text": "Specialised workloads placed where a provider's managed service excels",
+       "icon": "i3d:chip"
+      },
+      {
+       "text": "Traffic routed globally using DNS, for example AWS Route 53",
+       "icon": "img:images/aws-route-53.svg"
+      }
+     ],
+     "providers": [
+      {
+       "label": "AWS",
+       "mark": "img:images/aws.png"
+      },
+      {
+       "label": "Azure",
+       "mark": "img:images/azure.svg"
+      },
+      {
+       "label": "Google Cloud",
+       "mark": "img:images/google-cloud.svg"
+      }
+     ],
+     "steps": 4,
+     "variant": "T15"
+    }
+   },
+   "figW": 1110,
+   "figH": 350,
+   "pointsLoop": 4,
+   "buildS": 0.45,
+   "notes": "\"Make clear placement is per-component, not all-or-nothing across a provider. Point to Route 53 as the actual AWS screen doing the routing. Ask why a compliance rule might override a latency-optimal region choice.\""
+  },
+  {
+   "id": "T16",
+   "layout": "lead",
+   "kicker": "Choosing A Provider",
+   "title": "Five Decision Criteria",
+   "lead": "Placing a workload with a specific provider rests on a small set of factors that change its cost, risk and delivery speed",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-checklist",
+    "props": {
+     "columns": [
+      "Criterion",
+      "What It Decides"
+     ],
+     "rows": [
+      {
+       "head": "Services",
+       "text": "Whether the provider's managed services fit the workload",
+       "icon": "i3d:cubes"
+      },
+      {
+       "head": "Price",
+       "text": "On-demand rates, discount tiers and egress (data-out) fees",
+       "icon": "i3d:coin"
+      },
+      {
+       "head": "Regions",
+       "text": "Availability near users and disaster-recovery zones",
+       "icon": "i3d:globe"
+      },
+      {
+       "head": "Compliance",
+       "text": "Data residency and regulatory certification coverage",
+       "icon": "i3d:certificate"
+      },
+      {
+       "head": "Skills",
+       "text": "Team's existing expertise with that provider's tools",
+       "icon": "i3d:book"
+      }
+     ],
+     "providers": [
+      {
+       "label": "AWS",
+       "mark": "img:images/aws.png"
+      },
+      {
+       "label": "Azure",
+       "mark": "img:images/azure.svg"
+      },
+      {
+       "label": "Google Cloud",
+       "mark": "img:images/google-cloud.svg"
+      }
+     ],
+     "steps": 5,
+     "variant": "T16"
+    }
+   },
+   "figW": 1110,
+   "figH": 340,
+   "pointsLoop": 4,
+   "buildS": 0.38,
+   "notes": "\"Walk the table top to bottom, not all five at once. Cost line: reserved or committed-use discounts (lower prices for committing to steady usage) often tip the price criterion only past sustained utilisation. Interview angle: name one criterion a team underestimates most often: usually skills.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Multi-Cloud Deployment. Q1. What problem does portability counter? Answer: Vendor lock-in, being so tied to one provider that leaving is costly. Q2. What sets the exit price of a cloud contract? Answer: Migration cost: rebuild effort, data transfer and retraining. Q3. Name the identity service of each provider. Answer: AWS IAM, Microsoft Entra ID, Google Cloud IAM. Q4. What is the Azure equivalent of AWS Lambda? Answer: Azure Functions (Cloud Run functions on GCP). Q5. What changes when a Terraform template moves from AWS to Azure? Answer: The provider block and the resource types; the HCL language and the init, plan and apply workflow carry over. Q6. In the orders-api move, which piece had to be rewritten? Answer: The DynamoDB SDK calls, queries and data model, for Cosmos DB. Q7. Which pattern keeps both providers serving live traffic? Answer: Active-active. Q8. Name the five criteria for choosing a provider. Answer: Services, price, regions, compliance and skills."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Portability & Lock-In: Vendor lock-in; negotiating position; regulatory drivers\n2. Service Mapping Across Providers: Compute, storage, networking, database & identity equivalents in AWS, Azure & GCP\n3. Deploying the Same Workload Elsewhere: Portable vs provider-specific components; containers & IaC as portability layers\n4. Degrees of Lock-In: Low: containers & open standards; high: proprietary managed services & provider APIs\n5. Multi-Cloud Patterns & Provider Choice: Active-active & active-passive; workload placement; criteria: services, price, regions, compliance & skills"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Cost Optimization Strategies",
+   "notes": "Upcoming Session : Cost Optimization Strategies"
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
