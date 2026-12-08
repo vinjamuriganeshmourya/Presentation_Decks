@@ -367,23 +367,28 @@ const B_T11B: Fig = ({ step = 0 }) => {
 /* ================================================================== 24 · B_T12 · three common mistakes */
 
 /*
- * 566 x 330. Three cards, PAD on every side and between: each a small scene, top icon wired down into the main one:
- * Internet -> open bucket (Public Bucket), Internet -> wide-open gate (Open Rule), vendor -> padlock with the factory
- * key still in it (Default Key). Step N shows card N; the lit card then walks 1 -> 3; dots ride each card's wire.
+ * 972 x 330, drawn straight on the slide (the slide is a `lead` layout with `bare`: no stage panel behind it; review
+ * 2026-12-08: "remove the background and keep only three cards in the middle of the slide"). Three cards, each a small
+ * scene, top icon wired down into the main one: Internet -> open bucket, Internet -> wide-open gate, vendor -> padlock
+ * with the factory key still in it. The label under each is the slide's own point name, from `labels` in deck.json
+ * (the points list beside the figure was removed as a repeat of it). Step N shows card N; the lit card then walks
+ * 1 -> 3; dots ride each card's wire. PAD keeps the lit ring inside the frame.
  */
-const A12 = { W: 566, H: 330, PAD: 20, CW: 162, TY: 96, MY: 200, TS: 56, MS: 96 }
-const A12_X = [0, 1, 2].map((i) => A12.PAD + i * (A12.CW + A12.PAD))
+const A12 = { W: 972, H: 330, PAD: 4, GAP: 32, CW: 300, TY: 66, MY: 194, TS: 64, MS: 124 }
+const A12_X = [0, 1, 2].map((i) => A12.PAD + i * (A12.CW + A12.GAP))
 const A12_WIRE = (i: number): Pt[] => [[A12_X[i] + A12.CW / 2, A12.TY + A12.TS / 2 + 4], [A12_X[i] + A12.CW / 2, A12.MY - A12.MS / 2]]
 const A12_RIDE = [0, 1, 2].map((i) => K.ride(`12-${i}`, A12_WIRE(i), 0.1 + i * 0.5, 0.9 + i * 0.5, 2.4))
+const A12_LABELS = ['Public storage buckets', 'Permissive security groups', 'Default credentials']
 
-const B_T12: Fig = ({ step = 0 }) => {
+const B_T12: Fig = ({ step = 0, labels }) => {
   const s = step as number
   const held = useHeld()
   const hot = useHot(3, s, 1600)
+  const names = Array.isArray(labels) && labels.length === 3 ? (labels as string[]) : A12_LABELS
   const cards: [string, string, ReactNode][] = [
-    ['Public Bucket', 'globe', <Tile key="b" name="bucket" size={A12.MS} loop="float" />],
-    ['Open Rule', 'globe', <Tile key="g" name="gate" size={A12.MS} d={0.6} />],
-    ['Default Key', 'building', <PairTile key="k" main="lock" over="key" size={A12.MS} d={1.1} />],
+    [names[0], 'globe', <Tile key="b" name="bucket" size={A12.MS} loop="float" />],
+    [names[1], 'globe', <Tile key="g" name="gate" size={A12.MS} d={0.6} />],
+    [names[2], 'building', <PairTile key="k" main="lock" over="key" size={A12.MS} d={1.1} />],
   ]
   return (
     <Frame w={A12.W} h={A12.H}>
@@ -391,12 +396,12 @@ const B_T12: Fig = ({ step = 0 }) => {
         const on = held || s >= i + 1
         const cx = A12_X[i] + A12.CW / 2
         return (
-          <div key={label}>
-            <Panel x={A12_X[i]} y={A12.PAD} w={A12.CW} h={A12.H - A12.PAD * 2} on={on} lit={hot === i} />
+          <div key={i}>
+            <Panel x={A12_X[i]} y={A12.PAD} w={A12.CW} h={A12.H - A12.PAD * 2} on={on} lit={hot === i} radius={22} />
             <Show on={on} delay={150} style={{ position: 'absolute', inset: 0, zIndex: 3 }}>
               <At x={cx} y={A12.TY} s={A12.TS}>{top === 'globe' ? <GlowGlobe size={A12.TS} d={i * 0.7} /> : <Tile name={top} size={A12.TS} k={0.76} />}</At>
               <At x={cx} y={A12.MY} s={A12.MS}>{main}</At>
-              <TagAt x={cx} y={A12.MY + A12.MS / 2 + 12} text={label} w={A12.CW - 24} size={16} />
+              <TagAt x={cx} y={A12.MY + A12.MS / 2 + 16} text={label} w={A12.CW - 24} size={19} />
             </Show>
             <div style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none' }}><Wire pts={A12_WIRE(i)} on={on} head={9} delay={350} /></div>
             <Token cls={A12_RIDE[i]} on={held || s >= 3} size={9} />

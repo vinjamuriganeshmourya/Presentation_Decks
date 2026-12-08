@@ -267,7 +267,7 @@
    "layout": "points",
    "kicker": "State And Compute Drain",
    "title": "Protocol Vs App Layer",
-   "lead": "Protocol attacks exhaust the connection state that servers and firewalls track per session, familiar from the SYN flood abusing the TCP handshake; application-layer attacks instead exhaust compute by mimicking real traffic",
+   "lead": "Protocol attacks exhaust the connection state that servers and firewalls track per session, familiar from the SYN flood abusing the TCP handshake; application-layer attacks instead exhaust compute by mimicking real traffic (copying normal user requests)",
    "points": [
     {
      "text": "Protocol \u00b7 SYN flood: many connection requests are sent and never completed, so the server's connection table fills up",
@@ -324,7 +324,7 @@
    "layout": "table",
    "kicker": "Mitigation Mechanisms",
    "title": "Rate Limit To Scrub",
-   "lead": "Mitigation is matched to the attack layer: extra capacity absorbs volume, inspection filters protocol abuse, and request logic throttles application traffic",
+   "lead": "Mitigation is matched to the attack layer: extra capacity absorbs volume, inspection filters protocol abuse, and request logic throttles application traffic (limits incoming app requests)",
    "table": {
     "type": "table",
     "size": 19,
@@ -391,50 +391,6 @@
    "notes": "Walk through the table row by row rather than re-explaining the attacks. Note that scrubbing moves the fight away from the origin entirely, while rate limiting works right at the application door. A typical exam question pairs each attack layer with its best-matched defence."
   },
   {
-   "id": "T07",
-   "layout": "points",
-   "kicker": "Mitigation In AWS",
-   "title": "Shield WAF CloudFront",
-   "lead": "AWS Shield inspects edge traffic for volumetric and protocol floods, while AWS WAF enforces rate-based rules against application-layer abuse",
-   "points": [
-    {
-     "text": "AWS Shield Standard: automatic Layer 3/4 protection, always on",
-     "icon": "img:images/aws-shield.svg",
-     "at": 1
-    },
-    {
-     "text": "AWS Shield Advanced: paid tier adding application-layer protection",
-     "icon": "img:images/aws-shield.svg",
-     "at": 2
-    },
-    {
-     "text": "24/7 response team support and DDoS cost protection",
-     "icon": "i3d:users",
-     "at": 2
-    },
-    {
-     "text": "AWS WAF: rate-based rules throttle requests per source IP",
-     "icon": "img:images/aws-waf.svg",
-     "at": 3
-    },
-    {
-     "text": "Amazon CloudFront: edge locations absorb volumetric traffic before origin",
-     "icon": "img:images/aws-cloudfront.svg",
-     "at": 4
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "A_T07",
-    "props": {
-     "steps": 4
-    }
-   },
-   "figH": 330,
-   "pointsW": 540,
-   "notes": "Point to where each service sits: Shield at the network edge, WAF in front of the application, CloudFront distributing load globally. Interviewers like asking the difference between Shield Standard and Shield Advanced."
-  },
-  {
    "id": "D2",
    "layout": "breaker",
    "index": 2
@@ -444,18 +400,18 @@
    "layout": "points",
    "kicker": "Data Breach Landscape",
    "title": "Causes And Impact",
-   "lead": "A data breach exposes sensitive data to a party never meant to see it: in a shared cloud service, one breach can touch many customers at once",
+   "lead": "A data breach (data leak) exposes sensitive data to a party never meant to see it: in a shared cloud service, one breach can touch many customers at once",
    "points": [
     {
-     "text": "Exposed credentials: weak, reused or hardcoded login secrets",
+     "text": "Exposed credentials",
      "icon": "i3d:key"
     },
     {
-     "text": "Insecure APIs: weakly protected interfaces attackers query directly",
+     "text": "Insecure APIs",
      "icon": "i3d:code"
     },
     {
-     "text": "Breach cost & impact: financial, legal and reputational fallout",
+     "text": "Breach cost & impact",
      "icon": "i3d:receipt"
     }
    ],
@@ -468,6 +424,7 @@
    },
    "figH": 330,
    "pointsW": 540,
+   "pointsForm": "converge",
    "notes": "Set up the three angles before going deep on each. Mention that credential leaks and API flaws are consistently the top two breach causes in industry incident reports, which is a common interview question."
   },
   {
@@ -601,56 +558,32 @@
    "notes": "Walk through the table left to right as the breach timeline unfolds. Mention the GDPR fine figure as a concrete, commonly-asked compliance number in interviews."
   },
   {
-   "id": "T11-B",
-   "layout": "lead",
-   "kicker": "Breach Cost Impact",
-   "title": "Financial And Legal Fallout",
-   "figure": {
-    "type": "custom",
-    "name": "B_T11B",
-    "props": {
-     "steps": 4
-    }
-   },
-   "figW": 1080,
-   "figH": 340,
-   "notes": "Walk through the table left to right as the breach timeline unfolds. Mention the GDPR fine figure as a concrete, commonly-asked compliance number in interviews.",
-   "lead": "Breach cost rises the longer detection takes, so AWS Security Hub and CloudTrail support continuous security monitoring and investigation over periodic review"
-  },
-  {
    "id": "D3",
    "layout": "breaker",
    "index": 3
   },
   {
    "id": "T12",
-   "layout": "points",
+   "layout": "lead",
    "kicker": "Misconfiguration Landscape",
    "title": "Three Common Mistakes",
    "lead": "Most publicised cloud breaches trace back not to broken encryption but to a setting left wrong. Misconfiguration is an incorrectly set security control that unintentionally exposes a resource",
-   "points": [
-    {
-     "text": "Public storage buckets: data readable by anyone on the internet",
-     "icon": "i3d:bucket"
-    },
-    {
-     "text": "Permissive security groups: firewall rules opened wider than needed",
-     "icon": "i3d:gate"
-    },
-    {
-     "text": "Default credentials: factory passwords or keys never changed",
-     "icon": "i3d:key"
-    }
-   ],
    "figure": {
     "type": "custom",
     "name": "B_T12",
     "props": {
-     "steps": 3
+     "steps": 3,
+     "labels": [
+      "Public storage buckets",
+      "Permissive security groups",
+      "Default credentials"
+     ]
     }
    },
+   "leadW": 972,
+   "figW": 972,
    "figH": 330,
-   "pointsW": 520,
+   "bare": true,
    "notes": "Open by stating most publicised cloud breaches are misconfiguration, not a broken cipher. Ask: why does a correctly encrypted bucket still leak data if its access is public? Point to the three categories as this section's roadmap."
   },
   {
@@ -769,13 +702,6 @@
     "text": "All three mistakes are caught by continuous automated checks, such as AWS Config and Trusted Advisor, not a one-time manual review"
    },
    "notes": "Point out 0.0.0.0/0 means every IP address on the internet, so a database port opened to it is reachable by anyone. Reference the IAM credential report as where administrators audit unrotated or default keys. A common interview question: how to spot an open SSH rule: check inbound rules for 0.0.0.0/0 on port 22."
-  },
-  {
-   "id": "S-QUIZ-1",
-   "layout": "quiz",
-   "section": "Misconfiguration",
-   "label": "Quiz Time",
-   "notes": "Quiz on Denial of Service, Data Breaches and Misconfiguration. Q1. Why do amplification attacks spoof the source address? Answer: So the large replies go to the target, not to the attacker. Q2. What does a SYN flood fill up? Answer: The server's connection table. Q3. Which AWS service stores keys so they are not hardcoded in code? Answer: AWS Secrets Manager. Q4. What does \"Principal\": \"*\" in a bucket policy allow? Answer: Any principal, so anyone can read or list the bucket's objects."
   },
   {
    "id": "D4",
@@ -1024,19 +950,19 @@
    "lead": "AI-powered applications add a new attack surface beyond the network and storage threats, because the model and its data store can themselves be tricked, probed or overloaded",
    "points": [
     {
-     "text": "Prompt injection: malicious input hijacks the model's instructions",
+     "text": "Prompt injection",
      "icon": "i3d:chat"
     },
     {
-     "text": "Sensitive information disclosure: model leaks training or context data",
+     "text": "Sensitive information disclosure",
      "icon": "i3d:eye"
     },
     {
-     "text": "Vector and embedding weaknesses: the retrieval store itself is attacked",
+     "text": "Vector and embedding weaknesses",
      "icon": "i3d:vector"
     },
     {
-     "text": "Unbounded consumption: unmetered requests become a billing-based denial of service",
+     "text": "Unbounded consumption",
      "icon": "i3d:meter"
     }
    ],
@@ -1049,6 +975,7 @@
    },
    "figH": 330,
    "pointsW": 540,
+   "pointsForm": "tiles",
    "notes": "Set the map before going into each risk one at a time. Point out that these sit on top of the infrastructure already secured, not in place of it. Exam hook: expect a one-line definition question for each of the four."
   },
   {
@@ -1284,41 +1211,6 @@
     }
    },
    "notes": "TR analogy: Like a tap left running on a per-litre water bill: just as unmetered AI requests keep draining paid compute until the bill itself becomes the damage.\n\nPoint out that the resource exhausted here is a billing meter, not a network link, unlike a volumetric flood. Say a single unbounded prompt can cost as much as thousands of normal ones. Exam hook: ask how this differs from a volumetric attack."
-  },
-  {
-   "id": "T25",
-   "layout": "points",
-   "kicker": "Defending AI Workloads",
-   "title": "Controls And Tools",
-   "lead": "Each AI-specific threat is countered by a control placed around the model or its data store, applied through guardrail and access-management features on managed AI platforms such as Amazon Bedrock",
-   "points": [
-    {
-     "text": "Guardrails: filter and block injected or unsafe prompts before generation",
-     "icon": "img:images/aws-bedrock.svg"
-    },
-    {
-     "text": "Output filtering: scan responses for disclosed secrets before returning them",
-     "icon": "i3d:scan"
-    },
-    {
-     "text": "Vector store access control: apply the same identity policy as source data",
-     "icon": "i3d:database"
-    },
-    {
-     "text": "Rate limiting and quotas: cap tokens and requests per caller",
-     "icon": "i3d:gauge"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "D_T25",
-    "props": {
-     "steps": 4
-    }
-   },
-   "figH": 330,
-   "pointsW": 540,
-   "notes": "Point to the guardrail stage as the AWS location where prompt filtering actually runs. Say each bullet maps back to one of the four risks just taught, in the same order. Exam hook: ask which control stops a cost-based attack specifically."
   },
   {
    "id": "S-QUIZ",
