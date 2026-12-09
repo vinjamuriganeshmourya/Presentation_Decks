@@ -34,6 +34,14 @@
       "author": "Pallavi",
       "text": "Slide looks content-heavy. Please make these changes:\n1. Top text: shorten to one line – \"Terraform is declarative (describes the end state, not the steps). Language and workflow carry across clouds, but templates are rewritten, not just retargeted.\"\n2. Middle callouts: shorten to labels – \"Provider block changes (azurerm or google)\" and \"Resource type and arguments change\".\n3. Azure code card: remove the two comment lines and add one small chip – \"+4 more required arguments\".\n4. Highlights: keep orange only on the provider name and resource type. Remove the grey chips on the arguments.",
       "at": 1796802834160
+    },
+    "mxfu0te70yt9sa": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T08-B",
+      "author": "Pallavi",
+      "text": "Slide looks content-heavy. Please make these changes:\n1. \"What carries over\" callout: remove it and add a small label \"Carries over\" on the bottom strip instead.\n2. Bottom strip: add an \"HCL\" chip next to variable and output.\n3. Wrapper callout: shorten to \"Wrapper modules hide some differences; each cloud still needs its own implementation\".\n4. Code cards: dim them or show only the provider and resource lines, so the focus is on the module \"vm\" bar and the bottom strip.\n5. Order: show \"Carries over\" first, then the wrapper module, to match the content.",
+      "at": 1796802846575
     }
   }
 }
