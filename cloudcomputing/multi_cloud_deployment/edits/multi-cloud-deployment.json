@@ -50,6 +50,14 @@
       "author": "Pallavi",
       "text": "Slide looks content-heavy. Please make these changes:\n1. Top text: shorten to one line – \"Order service orders-api:1.3.0 moves from AWS EKS to Azure AKS, showing where portability holds and where it breaks.\"\n2. Row labels: shorten to\n   1. Image pushed unchanged\n   2. aws_eks_cluster → azurerm_kubernetes_cluster\n   3. Manifests apply with little or no rewrite\n   4. SDK calls, queries and data model rewritten\n3. Add a small status tag at the end of each row: \"Holds\" for rows 1 and 3, \"Rewrite\" for rows 2 and 4. This replaces the long sentences.\n4. Row 2: show it in a different shade from rows 1 and 3, since the Terraform block is replaced, not carried over unchanged.",
       "at": 1796802945456
+    },
+    "mxfu4ozdwwoe3g": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T10",
+      "author": "Pallavi",
+      "text": "One change, on the Substitutability row (third row):\n\nCurrent text: \"An open-source or multi-provider equivalent exists elsewhere\"\nReplace with: \"Whether an open-source or multi-provider equivalent exists elsewhere\"",
+      "at": 1796803027452
     }
   }
 }
