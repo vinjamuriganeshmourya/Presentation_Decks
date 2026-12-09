@@ -58,6 +58,14 @@
       "author": "Pallavi",
       "text": "One change, on the Substitutability row (third row):\n\nCurrent text: \"An open-source or multi-provider equivalent exists elsewhere\"\nReplace with: \"Whether an open-source or multi-provider equivalent exists elsewhere\"",
       "at": 1796803027452
+    },
+    "mxfu60h2dhrf55": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T12",
+      "author": "Pallavi",
+      "text": "add the table in another slide",
+      "at": 1796803089003
     }
   }
 }
