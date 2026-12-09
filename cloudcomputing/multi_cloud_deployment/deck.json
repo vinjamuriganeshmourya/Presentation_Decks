@@ -95,7 +95,11 @@
      },
      "lockin": {
       "label": "Lock-In",
-      "icon": "i3d:lock"
+      "icon": "i3d:lock-red"
+     },
+     "shut": true,
+     "counters": {
+      "label": "counters"
      },
      "steps": 3,
      "variant": "T01"
@@ -503,10 +507,7 @@
    "table": {
     "type": "table",
     "compact": true,
-    "highlight": [
-     1,
-     7
-    ],
+    "freshMs": 0,
     "dense": true,
     "columns": [
      {
@@ -998,7 +999,7 @@
    "layout": "lead",
    "kicker": "IaC Portability",
    "title": "Workflow Across Providers",
-   "lead": "Terraform is declarative (describes the end state, not the steps)\nIts language and workflow work on any cloud, but resource types differ per provider, so templates are rewritten, not just retargeted",
+   "lead": "Terraform is declarative (describes the end state, not the steps). Language and workflow carry across clouds, but templates are rewritten, not just retargeted.",
    "leadW": 1040,
    "figure": {
     "type": "kit",
@@ -1013,7 +1014,7 @@
          "g": "provider"
         },
         {
-         "t": "  [[region]] = var.region",
+         "t": "  region = var.region",
          "g": "provider"
         },
         {
@@ -1028,11 +1029,11 @@
          "g": "resource"
         },
         {
-         "t": "  [[ami]]           = var.image",
+         "t": "  ami           = var.image",
          "g": "resource"
         },
         {
-         "t": "  [[instance_type]] = var.size",
+         "t": "  instance_type = var.size",
          "g": "resource"
         },
         {
@@ -1049,7 +1050,7 @@
          "g": "provider"
         },
         {
-         "t": "  [[features {}]]",
+         "t": "  features {}",
          "g": "provider"
         },
         {
@@ -1064,27 +1065,23 @@
          "g": "resource"
         },
         {
-         "t": "  [[name]]                = var.name",
+         "t": "  name                = var.name",
          "g": "resource"
         },
         {
-         "t": "  [[resource_group_name]] = var.group",
+         "t": "  resource_group_name = var.group",
          "g": "resource"
         },
         {
-         "t": "  [[location]]            = var.location",
+         "t": "  location            = var.location",
          "g": "resource"
         },
         {
-         "t": "  [[size]]                = var.size",
+         "t": "  size                = var.size",
          "g": "resource"
         },
         {
-         "t": "  # also required: [[admin_username]], [[os_disk]],",
-         "g": "resource"
-        },
-        {
-         "t": "  # [[network_interface_ids]], [[source_image_reference]]",
+         "chip": "+4 more required arguments",
          "g": "resource"
         },
         {
@@ -1101,16 +1098,21 @@
      ],
      "top": 44,
      "calloutH": [
-      92,
-      140
+      76,
+      76
+     ],
+     "rowBand": false,
+     "calloutY": [
+      53,
+      145
      ],
      "items": [
       {
-       "text": "Provider block changes: `aws` becomes `azurerm` or `google`",
+       "text": "Provider block changes (`azurerm` or `google`)",
        "icon": "i3d:plugin"
       },
       {
-       "text": "Resource types change too: `aws_instance` becomes `azurerm_linux_virtual_machine` or `google_compute_instance`, with different arguments",
+       "text": "Resource type and arguments change",
        "icon": "i3d:cube"
       }
      ],
@@ -1142,12 +1144,14 @@
          "g": "provider"
         },
         {
-         "t": "  [[region]] = var.region",
-         "g": "provider"
+         "t": "  region = var.region",
+         "g": "provider",
+         "dim": true
         },
         {
          "t": "}",
-         "g": "provider"
+         "g": "provider",
+         "dim": true
         },
         {
          "gap": true
@@ -1157,16 +1161,19 @@
          "g": "resource"
         },
         {
-         "t": "  [[ami]]           = var.image",
-         "g": "resource"
+         "t": "  ami           = var.image",
+         "g": "resource",
+         "dim": true
         },
         {
-         "t": "  [[instance_type]] = var.size",
-         "g": "resource"
+         "t": "  instance_type = var.size",
+         "g": "resource",
+         "dim": true
         },
         {
          "t": "}",
-         "g": "resource"
+         "g": "resource",
+         "dim": true
         }
        ]
       },
@@ -1178,12 +1185,14 @@
          "g": "provider"
         },
         {
-         "t": "  [[features {}]]",
-         "g": "provider"
+         "t": "  features {}",
+         "g": "provider",
+         "dim": true
         },
         {
          "t": "}",
-         "g": "provider"
+         "g": "provider",
+         "dim": true
         },
         {
          "gap": true
@@ -1193,32 +1202,34 @@
          "g": "resource"
         },
         {
-         "t": "  [[name]]                = var.name",
-         "g": "resource"
+         "t": "  name                = var.name",
+         "g": "resource",
+         "dim": true
         },
         {
-         "t": "  [[resource_group_name]] = var.group",
-         "g": "resource"
+         "t": "  resource_group_name = var.group",
+         "g": "resource",
+         "dim": true
         },
         {
-         "t": "  [[location]]            = var.location",
-         "g": "resource"
+         "t": "  location            = var.location",
+         "g": "resource",
+         "dim": true
         },
         {
-         "t": "  [[size]]                = var.size",
-         "g": "resource"
+         "t": "  size                = var.size",
+         "g": "resource",
+         "dim": true
         },
         {
-         "t": "  # also required: [[admin_username]], [[os_disk]],",
-         "g": "resource"
-        },
-        {
-         "t": "  # [[network_interface_ids]], [[source_image_reference]]",
-         "g": "resource"
+         "chip": "+4 more required arguments",
+         "g": "resource",
+         "dim": true
         },
         {
          "t": "}",
-         "g": "resource"
+         "g": "resource",
+         "dim": true
         }
        ]
       }
@@ -1230,16 +1241,19 @@
      ],
      "top": 66,
      "calloutH": [
-      107,
-      130
+      0,
+      107
      ],
      "calloutY": [
-      210,
-      66
+      0,
+      137
      ],
      "stripY": 331,
      "strip": {
+      "label": "Carries over",
+      "icon": "i3d:refresh",
       "vars": [
+       "HCL",
        "variable",
        "output"
       ],
@@ -1255,11 +1269,10 @@
      },
      "items": [
       {
-       "text": "What carries over: the HCL language, variables, outputs and the init, plan and apply workflow",
-       "icon": "i3d:refresh"
+       "bare": true
       },
       {
-       "text": "Wrapper modules can hide some differences, but each cloud still needs its own implementation underneath",
+       "text": "Wrapper modules hide some differences; each cloud still needs its own implementation",
        "icon": "i3d:layers"
       }
      ],
@@ -1302,7 +1315,7 @@
    "layout": "lead",
    "kicker": "Redeploy Traced",
    "title": "AWS To Azure Case",
-   "lead": "A containerised order-processing service, image `orders-api:1.3.0`, is moved from an AWS EKS cluster to Azure AKS to show exactly where the portability layers hold and where they break",
+   "lead": "Order service `orders-api:1.3.0` moves from AWS EKS to Azure AKS, showing where portability holds and where it breaks.",
    "leadW": 1040,
    "figure": {
     "type": "kit",
@@ -1328,29 +1341,46 @@
      ],
      "items": [
       {
-       "text": "Image `orders-api:1.3.0` pulled from ECR, pushed unchanged to Azure Container Registry",
+       "text": "Image pushed unchanged",
        "from": "img:images/aws-ecr.svg",
        "to": "img:images/azure-container-registries.svg",
-       "icon": "i3d:container"
+       "icon": "i3d:container",
+       "status": {
+        "label": "Holds",
+        "tone": "hold"
+       }
       },
       {
-       "text": "Terraform block `aws_eks_cluster` is replaced by `azurerm_kubernetes_cluster`",
+       "text": "`aws_eks_cluster` → `azurerm_kubernetes_cluster`",
        "from": "img:images/tech-terraform.svg",
        "to": "img:images/tech-terraform.svg",
-       "icon": "i3d:code"
+       "icon": "i3d:code",
+       "status": {
+        "label": "Rewrite",
+        "tone": "rewrite"
+       },
+       "shade": true
       },
       {
-       "text": "Existing Kubernetes manifests apply to AKS with little or no rewrite",
+       "text": "Manifests apply with little or no rewrite",
        "from": "img:images/aws-eks.svg",
        "to": "img:images/azure-kubernetes-services.svg",
-       "icon": "i3d:doc"
+       "icon": "i3d:doc",
+       "status": {
+        "label": "Holds",
+        "tone": "hold"
+       }
       },
       {
-       "text": "DynamoDB SDK calls, queries and data model must be rewritten for Cosmos DB",
+       "text": "SDK calls, queries and data model rewritten",
        "from": "img:images/aws-dynamodb.svg",
        "to": "img:images/azure-cosmos-db.svg",
        "icon": "i3d:database",
-       "broken": true
+       "broken": true,
+       "status": {
+        "label": "Rewrite",
+        "tone": "rewrite"
+       }
       }
      ],
      "sides": [
@@ -1419,7 +1449,7 @@
       },
       {
        "head": "Substitutability",
-       "text": "An open-source or multi-provider equivalent exists elsewhere",
+       "text": "Whether an open-source or multi-provider equivalent exists elsewhere",
        "icon": "i3d:refresh"
       },
       {
@@ -1520,10 +1550,65 @@
   },
   {
    "id": "T12",
-   "layout": "table",
+   "layout": "lead",
    "kicker": "High Lock-In End",
    "title": "Proprietary Managed APIs",
    "lead": "At the high end, a workload calls a provider's own API or data model with no direct equivalent elsewhere, so leaving means rewriting, not redeploying\nEgress fees (data-out charges) add to the migration bill, though some providers waive them for customers leaving entirely",
+   "leadW": 1040,
+   "figure": {
+    "type": "kit",
+    "name": "ig-exit-cost",
+    "props": {
+     "from": {
+      "label": "Current Provider",
+      "icon": "i3d:cloud"
+     },
+     "to": {
+      "label": "Another Provider",
+      "icon": "i3d:cloud"
+     },
+     "workload": {
+      "label": "Workload",
+      "icon": "i3d:cubes"
+     },
+     "ties": [
+      {
+       "label": "Own API",
+       "icon": "i3d:api"
+      },
+      {
+       "label": "Data Model",
+       "icon": "i3d:database"
+      }
+     ],
+     "lanes": [
+      {
+       "label": "Redeploy",
+       "icon": "i3d:refresh"
+      },
+      {
+       "label": "Rewrite",
+       "icon": "i3d:wrench"
+      }
+     ],
+     "fee": {
+      "label": "Egress Fees",
+      "icon": "i3d:coin"
+     },
+     "steps": 2,
+     "variant": "T12"
+    }
+   },
+   "figW": 1110,
+   "figH": 300,
+   "pointsLoop": 4,
+   "notes": "\"Walk the table row by row, pointing at the Example row first to ground each end in a real AWS service. Stress that data transfer charges, where they apply, add an exit bill on top of the exit effort. Interview hook: ask why a team might still accept high lock-in for a managed service.\""
+  },
+  {
+   "id": "T12-B",
+   "layout": "table",
+   "kicker": "High Lock-In End",
+   "title": "Low Vs High Lock-In",
    "table": {
     "type": "table",
     "columns": [
@@ -1725,6 +1810,7 @@
       "fail",
       "sync"
      ],
+     "downWord": "Down",
      "steps": 2,
      "variant": "T13-B"
     }

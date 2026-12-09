@@ -685,8 +685,13 @@ function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera
     const sg = side === 'L' ? -1 : 1
     upper.value[i].set(200 + sg * (b.sh - 6) + twist, 205, e.x, e.y)
   }
-  return (armL: Arm | null, armR: Arm | null, twist = 0) => {
+  /* `fade` (0..1): the copy faded in, colour and alpha together (the frame is premultiplied) and its alpha cut-off with
+     them, so the hand is drawn over a held prop only once it is clear of everything nearer the camera (T07) */
+  return (armL: Arm | null, armR: Arm | null, twist = 0, fade = 1) => {
     if (frontM.map !== planeM.map) frontM.map = planeM.map
+    frontM.color.setScalar(fade)
+    frontM.opacity = fade
+    frontM.alphaTest = Math.max(0.002, CAST_SOFT.alphaTest * fade)
     set(0, 'L', armL, twist)
     set(1, 'R', armR, twist)
     plane.updateWorldMatrix(true, false)
@@ -696,7 +701,7 @@ function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera
     scaleAbout.makeTranslation(camW.x, camW.y, camW.z).multiply(new THREE.Matrix4().makeScale(k, k, k)).multiply(new THREE.Matrix4().makeTranslation(-camW.x, -camW.y, -camW.z))
     front.matrix.copy(scaleAbout).multiply(plane.matrixWorld)
     front.matrixWorldNeedsUpdate = true
-    front.visible = plane.visible
+    front.visible = plane.visible && fade > 0.003
   }
 }
 /** a hand closed round something held (a brick) */
@@ -1017,7 +1022,10 @@ function setupT01Everyday(kit: StageKit): Update {
   }
   /* her open hand shows the devices: up once the phone opens, held over the three, down at the close */
   const show = (c: number) => hold(c, 4.15, 4.6, 6.4, 6.9)
-  const SHOW: Arm = { s: 38, e: -78 }
+  /* review round 2 (user, 2026-12-09, "no awkward elbow bending"): the old show pose raised the hand over the tablet
+     with the upper arm swung 38 deg out and the forearm kinked back up from it; now the elbow stays at her side and
+     the forearm lifts an open palm toward the devices, the hand just above the tablet's corner (never behind it) */
+  const SHOW: Arm = { s: 10, e: -116 }
   const oPose = (p: Pose, c: number) => {
     const x = clamp01((ob.root.x - fx(c) + 0.35) / 1.2)
     to(p, 'headTurn', -0.5 * x, 1)
@@ -1377,9 +1385,20 @@ function setupT04Everyday(kit: StageKit): Update {
 
   /* the member: walks left to right, her card in her screen-right hand */
   const mb = body(who(CAST_PRESETS.riya, { name: 'Member', gender: 'female', skinTone: 'medium', hair: { style: 'ponytail', color: 'black' }, outfit: { top: 'tshirt', topColor: '#FF8A3D', bottom: 'trousers', bottomColor: '#1F2A4A', shoeColor: '#F2F2F5' }, accessories: { earrings: false, glasses: 'none', watch: true } }), [-2.3, 0, WALK_Z04], 1.6)
-  /* where she stands to tap each reader: a little left of it, so it is at her screen-right hand */
+  /* where she stands to tap each reader: left of it, far enough that her screen-right hand meets it with the elbow
+     down at her side and the forearm raised (review round 2, 2026-12-09: 0.3 m left put the reader at her shoulder,
+     so the upper arm crossed her chest and the forearm folded back up); solved per reader for REACH04 rig px */
   const readersAt = [gates[0].rd.at(), gates[1].rd.at(), next.rd.at(), own.rd.at()]
-  const stand = readersAt.map((r) => r.x - 0.3)
+  const REACH04 = 100
+  const stand = readersAt.map((r) => {
+    const p = r.clone().add(new THREE.Vector3(0, 0.02, 0.06))
+    let x = r.x - 0.45
+    for (let i = 0; i < 4; i++) {
+      const q = worldToRig(p, new THREE.Vector3(x, 0, WALK_Z04), mb.h, camera)
+      x += (q.x - (200 + (mb.sh - 6) + REACH04)) * (mb.h / 0.93 / 600)
+    }
+    return x
+  })
   const keys: [number, number, number][] = [
     [0, -2.3, WALK_Z04],
     [0.6, stand[0], WALK_Z04],
@@ -1396,7 +1415,9 @@ function setupT04Everyday(kit: StageKit): Update {
   ]
   const at = walkPath(keys)
   const root = new THREE.Vector3()
-  const CARRY: Arm = { s: 10, e: 72 }
+  /* the card carried low at her side (the old carry folded the forearm across her waist, so every tap swung the
+     forearm half a turn through her body) */
+  const CARRY: Arm = { s: 8, e: -12 }
   /** how far her arm is out to a reader at c (0 carrying .. 1 on the reader), and which reader */
   const tapW = (c: number) => {
     for (let i = 0; i < 4; i++) {
@@ -1757,9 +1778,15 @@ const signalTex = (w: number, h: number, tone: string) =>
     g.fill()
   })
 
-const PX07 = [-0.3, 0, 0.3]
+/* review round 2 (user, 2026-12-09, slide 19: "the hand movement never covers any mobile device"): the row moved
+   right and spread a little so he can stand to the LEFT of each phone with his arm in a natural reach (upper arm near
+   his side, a slight bend) instead of crossing in front of the phone; his hand passes behind the phone, works the tray
+   from beside it, and is drawn over the SIM only once it is clear of the phone (below, armR / the front copy's fade) */
+const PX07 = [-0.25, 0.08, 0.42]
 const PZ07 = 0.06
 const TOP07 = 0.6
+/* his grip point at the tray, from the slot (the SIM's outer end sits in his fingers, the fist clear of the phone) */
+const HAND07 = { x: 0.055, y: 0.06 }
 function setupT07Everyday(kit: StageKit): Update {
   const { scene, camera, redraw } = kit
   scene.background = new THREE.Color('#EEF3FB')
@@ -1815,11 +1842,23 @@ function setupT07Everyday(kit: StageKit): Update {
 
   /* the shop assistant behind the counter: steps along it, the SIM in his screen-right hand */
   const ab = body(who(CAST_PRESETS.dev, { name: 'Assistant', gender: 'male', skinTone: 'wheatish', hair: { style: 'sidePart', color: 'black' }, outfit: { top: 'polo', topColor: '#2D63FB', bottom: 'trousers', bottomColor: '#2C3545', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', watch: true, beard: 'none' } }), [0, 0, -0.42], 1.66)
+  /* where he stands for each phone: his grip point at the tray (HAND07 from the slot) lands REACH07 rig px out from his
+     shoulder pivot, which gives the low natural reach (upper arm 10-24 deg out, a slight bend), solved once here */
+  const REACH07 = 110
+  const reachPt = (k: number, out: THREE.Vector3) => out.copy(phones[k].slot).add(new THREE.Vector3(HAND07.x, HAND07.y, 0))
+  const standX = phones.map((_, k) => {
+    const p = reachPt(k, new THREE.Vector3())
+    let x = p.x - 0.55
+    for (let i = 0; i < 4; i++) {
+      const r = worldToRig(p, new THREE.Vector3(x, 0, -0.42), ab.h, camera)
+      x += (r.x - (200 + (ab.sh - 6) + REACH07)) * (ab.h / 0.93 / 600)
+    }
+    return x
+  })
   const rootAt = (c: number, out: THREE.Vector3) => {
     const k = slotX07(c)
     const a = Math.floor(Math.min(k, 1.999))
-    const x = lerp(PX07[a], PX07[a + 1], k - a)
-    return out.set(x - 0.16, 0, -0.42)
+    return out.set(lerp(standX[a], standX[a + 1], k - a), 0, -0.42)
   }
   /** is he stepping (walking weight) at c */
   const stepW = (c: number) => {
@@ -1828,7 +1867,9 @@ function setupT07Everyday(kit: StageKit): Update {
     if (c < O07[0] || i === 2) return 0
     return hold(u, P07.move[0], P07.move[0] + 0.08, P07.move[1] - 0.08, P07.move[1])
   }
-  const CARRY: Arm = { s: 8, e: 98 }
+  /* carried, the SIM is held low at his side (the old carry folded the forearm across his waist, so every reach swung
+     the forearm half a turn) */
+  const CARRY: Arm = { s: 10, e: -14 }
   const root = new THREE.Vector3()
   const slotAt = (c: number, out: THREE.Vector3) => {
     const k = slotX07(c)
@@ -1842,14 +1883,15 @@ function setupT07Everyday(kit: StageKit): Update {
     out.x += SW * 0.5 + 0.006 - (SW + 0.012) * seated07(c)
     return out
   }
-  /** his hand: the SIM's outer end between his fingers */
+  /** his hand at the tray: just clear of the phone's edge, the SIM's outer end in his fingers as it goes in; his hand
+   *  stays outside the phone (it eases in only 6 mm as the card seats), so it never covers the phone */
   const armR = (c: number): Arm => {
     const w = down07(c)
     if (w <= 0) return CARRY
     rootAt(c, root)
-    simAt(c, tgt)
-    tgt.x += SW * 0.5 - 0.012
-    tgt.y += 0.06
+    slotAt(c, tgt)
+    tgt.x += HAND07.x - 0.006 * seated07(c)
+    tgt.y += HAND07.y
     const b2: Body = { ...ab, root: root.clone() }
     return mixArm(CARRY, armAt(b2, 'R', tgt, camera, 'low'), sm(w))
   }
@@ -1870,7 +1912,8 @@ function setupT07Everyday(kit: StageKit): Update {
   O07.forEach((o) => faces.push([o, 'thinking'], [o + 1.15, 'happy'], [o + 1.7, o > 5 ? 'proud' : 'excited'], [o + 2.1, 'neutral']))
   const ap = person({ config: ab.cfg, dress: withTop(LANYARD('#1F2E63')), seed: 2771, faces, pose: aPose, loop: L07, height: ab.h, frames: F07, redraw, holdT: HB })
   scene.add(ap.object)
-  const front = frontArms(scene, ap, ab, camera, 't07a', 0.5)
+  /* only the hand is drawn again (no forearm: the forearm passes behind the phone), and only once the hand is at the tray */
+  const front = frontArms(scene, ap, ab, camera, 't07a', 0.5, { fore: 0, hand: 30 })
   const clk = slideClock('S27T07', scene, HB, [ap])
   const hw = new THREE.Vector3()
   return (t: number) => {
@@ -1897,7 +1940,7 @@ function setupT07Everyday(kit: StageKit): Update {
     else sim.position.lerp(tgt, sm(w))
     sim.rotation.set(-0.12, 0, 0)
     sim.visible = !(st > 0.99 && !holding)
-    front(null, w > 0.02 ? a : null)
+    front(null, w > 0.85 ? a : null, 0, seg(w, 0.88, 0.99))
   }
 }
 

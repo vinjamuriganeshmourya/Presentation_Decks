@@ -34,7 +34,7 @@ import { useHeld } from '@/engine/figkit'
  *   1.85-2.40  the new sentence stands                   the new block stands
  *   held at 1.15: two tiles swapped, two still to go (the frame the same throughout)
  *
- * SLIDE 31 · T13-AN (TR 13): "Two railway ticket counters open together, both selling tickets at the same time — just
+ * SLIDE 32 · T13-AN (TR 13): "Two railway ticket counters open together, both selling tickets at the same time — just
  * as active-active keeps every provider live and sharing real traffic, not held in reserve."
  *
  *   everyday: a station hall, two ticket counters        concept: two cloud server stations
@@ -526,7 +526,9 @@ function walking(p: Pose, c: number, w: number) {
  * same pixels, only nearer), keeping only an elbow-to-hand capsule and the skin round each hand. Call the returned
  * function every frame with the arms of the frame the sprite is showing; `null` hides that arm's copy.
  */
-function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera, key: string, d: number, handR = 34) {
+/** `fore0`: the forearm band's half width (0: the hand only); `clipY`: nothing below this rig row is drawn again (a hand
+ *  rising from behind a counter: only the part above its edge comes forward; review round 2, 2026-12-09) */
+function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera, key: string, d: number, handR = 34, fore0 = 12.5, clipY = 9999) {
   const plane = (sp as unknown as { plane: THREE.Mesh }).plane
   const planeM = plane.material as THREE.MeshBasicMaterial
   const fore = { value: [new THREE.Vector4(), new THREE.Vector4()] }
@@ -552,9 +554,10 @@ function frontArms(scene: THREE.Scene, sp: Sprite, b: Body, camera: THREE.Camera
             vec2 pa = r - uFore[i].xy;
             vec2 ba = uFore[i].zw - uFore[i].xy;
             float u = clamp(dot(pa, ba) / max(dot(ba, ba), 1.0), 0.0, 1.0);
-            if (length(pa - ba * u) < 12.5) keep = true;
+            if (length(pa - ba * u) < ${fore0.toFixed(1)}) keep = true;
             if (skin && distance(r, uHand[i].xy) < uHand[i].z) keep = true;
           }
+          if (r.y > ${clipY.toFixed(1)}) keep = false;
           if (!keep) discard;
         }`,
       )
@@ -750,7 +753,10 @@ function flipTile(w: number, h: number, d: number, n: (set: number) => number, b
 const WALL08 = -1.5
 const BD = { x: 0.22, y: 1.2, z: WALL08 + 0.035, w: 1.72, h: 0.84 }
 const GLOBE = { x: -1.8, y: 1.0, z: -1.22, r: 0.19 }
-const TEACH08 = [-1.22, -0.92] as const
+/* review round 2 (user, 2026-12-09, "no awkward elbow bending"): she stands 0.115 m further right, halfway between
+   the globe and the board's edge, so each hand meets its target with the elbow down at her side (at -1.22 the globe
+   was at her left shoulder and the upper arm folded across her body) */
+const TEACH08 = [-1.105, -0.92] as const
 const CAM08: V3 = [-0.45, 1.42, 4.7]
 const SLOT_W = [0.3, 0.2, 0.36, 0.26]
 const SLOT_H = 0.17
@@ -766,10 +772,6 @@ const SLOT_X = (() => {
     return c
   })
 })()
-const slotAt = (s: number) => {
-  const i = Math.min(2, Math.floor(s))
-  return lerp(SLOT_X[i], SLOT_X[i + 1], s - i)
-}
 const BPX = 200
 /** the board's face: the slot pattern (dashed outlines, the joints, the full stop, a mark under each slot); never changes */
 function boardTex() {
@@ -933,18 +935,11 @@ function setupT08Everyday(kit: StageKit): Update {
   /* ---- the teacher between the globe and the board ---- */
   const tb = body(who(CAST_PRESETS.meera, { name: 'Teacher', gender: 'female', skinTone: 'wheatish', hair: { style: 'bun', color: 'black' }, outfit: { top: 'blouse', topColor: '#B04A6B', bottom: 'trousers', bottomColor: '#2B3352', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', earrings: true, watch: true } }), [TEACH08[0], 0, TEACH08[1]], 1.66)
   const shR = { x: 200 + (tb.sh - 6), y: 205 }
-  /* her presenting hand stops short of the board's left edge (it never covers a tile) */
-  const edge = worldToRig(v3([BD.x - BD.w / 2 - 0.13, BD.y + ROW_Y, BD.z]), tb.root, tb.h, camera)
-  const tgt = new THREE.Vector3()
-  const presentArm = (c: number): Arm => {
-    tgt.set(BD.x + slotAt(pointer08(c)), BD.y + ROW_Y, tz + 0.04)
-    const r = worldToRig(tgt, tb.root, tb.h, camera)
-    const dx = r.x - shR.x
-    const dy = r.y - shR.y
-    const dl = Math.hypot(dx, dy)
-    const reach = Math.min(UA + FA - 30, ((edge.x - shR.x) * dl) / Math.max(1, dx))
-    return lowIk('R', tb.sh, { x: shR.x + (dx / dl) * reach, y: shR.y + (dy / dl) * reach })
-  }
+  /* her presenting hand: an open palm just outside the board's left edge (it never covers a tile), the elbow down at
+     her side and the forearm raised toward the board; it lifts a little as the change runs along the row (review
+     round 2: the old pose aimed the whole arm along the row and stopped it short, bending the elbow back) */
+  const edge = worldToRig(v3([BD.x - BD.w / 2 - 0.05, BD.y + ROW_Y, BD.z]), tb.root, tb.h, camera)
+  const presentArm = (c: number): Arm => lowIk('R', tb.sh, { x: edge.x, y: shR.y + 52 - 14 * (pointer08(c) / 3) })
   /* the left hand: on the globe's right side, then along its front as it turns (the hand travels with the surface) */
   const gp = (a: number) => v3([GLOBE.x + Math.sin(a) * (GLOBE.r + 0.01), GLOBE.y + 0.02, GLOBE.z + Math.cos(a) * (GLOBE.r + 0.01)])
   const touch0 = worldToRig(gp(bearing + 1.05), tb.root, tb.h, camera)
@@ -1124,6 +1119,7 @@ const BX = [-0.68, 0.68]
 const BOOTH = { w: 0.98, h: 2.05, zf: -0.74, zb: -1.5 }
 const LEDGE = { y: 1.0, z0: -0.92, z1: -0.6 }
 const TRAY_Z = -0.665
+const TRAY_X = 0.3
 const PRN_Z = -0.83
 const HEAD_Y = 1.905
 const BOOTH_COL = ['#2D63FB', '#14B8A6']
@@ -1152,17 +1148,17 @@ const F13M = 12
 /** which way the counter's inside is (toward the hall's middle): +1 for A, -1 for B */
 const inSide = (b: number) => (b === 0 ? 1 : -1)
 
-/** a hand path through rig points keyed by time: keys [t, point index] (eased between keys) */
-function keyPath(keys: [number, number][], pts: Pt[], c: number): Pt {
+/** an arm keyed in joint angles: keys [t, pose index] (eased between keys), so a move never jumps between the two
+ *  elbow solutions of a reach */
+function keyArm(keys: [number, number][], arms: Arm[], c: number): Arm {
   for (let i = 1; i < keys.length; i++) {
     if (c <= keys[i][0]) {
       const [t0, a] = keys[i - 1]
       const [t1, b] = keys[i]
-      const k = t1 > t0 ? sm((c - t0) / (t1 - t0)) : 1
-      return { x: lerp(pts[a].x, pts[b].x, k), y: lerp(pts[a].y, pts[b].y, k) }
+      return mixArm(arms[a], arms[b], t1 > t0 ? sm((c - t0) / (t1 - t0)) : 1)
     }
   }
-  return pts[keys[keys.length - 1][1]]
+  return arms[keys[keys.length - 1][1]]
 }
 /** the seat board on a counter: two rows of four seats; bit 1 = its own sale lit, bit 2 = the other counter's */
 const SEAT_A = 2
@@ -1257,7 +1253,9 @@ function booth13(scene: THREE.Scene, b: number) {
   scene.add(flat(box(w, 0.06, 0.004, trim, [x, 0.08, zf + 0.032])))
   /* the ledge (out front and in), a dark tray let into it */
   scene.add(box(w + 0.06, 0.04, LEDGE.z1 - LEDGE.z0, mat('#C9D2E3', { roughness: 0.35 }), [x, LEDGE.y + 0.02, (LEDGE.z0 + LEDGE.z1) / 2], 0.01))
-  scene.add(flat(box(0.26, 0.006, 0.1, mat('#5B6787', { roughness: 0.6 }), [x - s * 0.17, LEDGE.y + 0.041, TRAY_Z])))
+  /* the tray in front of the printer (review round 2, 2026-12-09: at 0.17 it sat at the clerk's shoulder, so his arm
+     crossed his chest to reach it; level with the printer both his reaches keep the elbow down behind the counter) */
+  scene.add(flat(box(0.26, 0.006, 0.1, mat('#5B6787', { roughness: 0.6 }), [x - s * TRAY_X, LEDGE.y + 0.041, TRAY_Z])))
   /* the window's posts and header */
   for (const k of [-1, 1]) scene.add(box(0.06, HEAD_Y - LEDGE.y, 0.06, trim, [x + k * (w / 2 - 0.03), (HEAD_Y + LEDGE.y) / 2, zf]))
   scene.add(box(w + 0.02, 0.3, 0.07, trim, [x, HEAD_Y, zf], 0.012))
@@ -1278,7 +1276,7 @@ function booth13(scene: THREE.Scene, b: number) {
   scene.add(flat(box(0.12, 0.012, 0.01, mat('#151A26'), [px, LEDGE.y + 0.12, PRN_Z + 0.056])))
   const prnLed = glowM('#22C55E', '#3A4458')
   scene.add(flat(sphere(0.011, prnLed, [px + 0.06, LEDGE.y + 0.14, PRN_Z + 0.057])))
-  return { seats, lampM, lampGlow, prnLed, printer: v3([px, LEDGE.y + 0.12, PRN_Z + 0.07]), tray: v3([x - s * 0.17, LEDGE.y + 0.05, TRAY_Z]) }
+  return { seats, lampM, lampGlow, prnLed, printer: v3([px, LEDGE.y + 0.12, PRN_Z + 0.07]), tray: v3([x - s * TRAY_X, LEDGE.y + 0.05, TRAY_Z]) }
 }
 
 /** the departure board on the wall between the windows: rows of coloured bars (no letters), one row blinking */
@@ -1372,7 +1370,9 @@ function setupT13Everyday(kit: StageKit): Update {
     who(CAST_PRESETS.meera, { name: 'Traveller B4', gender: 'female', skinTone: 'fair', hair: { style: 'wavy', color: 'darkBrown' }, outfit: { top: 'blouse', topColor: '#F2E6D0', bottom: 'trousers', bottomColor: '#3E3D45', shoeColor: '#5A3A2A' }, accessories: { glasses: 'round', earrings: true, watch: false } }),
   ]
   /* places 2 and 3 a little further out (review round 1: neighbours touched at the arms) */
-  const QUEUE: [number, number][] = [[0.5, -0.5], [0.98, 0.25], [1.36, 0.98]]
+  /* review round 2 (2026-12-09): the front place 0.18 further out (the tray moved out to the printer) so her reach
+     keeps the elbow at her side; the two behind moved with it, the same gaps on screen */
+  const QUEUE: [number, number][] = [[0.68, -0.5], [1.06, 0.25], [1.4, 0.98]]
   /* where a newcomer walks in from (past the card's edge, level with the last place) and where the served one walks
      out to (two steps toward the hall, fading: no other person is crossed on the way) */
   const ENTRY: [number, number] = [2.36, 0.98]
@@ -1389,11 +1389,10 @@ function setupT13Everyday(kit: StageKit): Update {
     const place = (q: [number, number]) => new THREE.Vector3(BX[b] + out * q[0], 0, q[1])
     /* ---- the clerk ---- */
     const cb = body(CLERK[b], [BX[b], 0, -1.02], 1.62)
-    const cPts: Pt[] = [handPt(cs, cb.sh, REST), worldToRig(bt.printer, cb.root, cb.h, camera), worldToRig(bt.tray.clone().setY(LEDGE.y + 0.07), cb.root, cb.h, camera)]
-    const clerkArm = (c: number): Arm => {
-      const r = keyPath(T13.clerk, cPts, c)
-      return c <= 0.25 || c >= 1.8 ? REST : mixArm(REST, lowIk(cs, cb.sh, r), Math.min(1, seg(c, 0.25, 0.36) + (c > 0.4 ? 1 : 0)) * (1 - seg(c, 1.7, 1.8)))
-    }
+    /* his arm keyed in joint angles (review round 2: a hand path solved frame by frame flipped the elbow across his
+       chest on the way to the tray); both reaches keep the elbow down behind the counter, the forearm up to the ledge */
+    const cArms: Arm[] = [REST, lowIk(cs, cb.sh, worldToRig(bt.printer, cb.root, cb.h, camera)), lowIk(cs, cb.sh, worldToRig(bt.tray.clone().setY(LEDGE.y + 0.07), cb.root, cb.h, camera))]
+    const clerkArm = (c: number): Arm => keyArm(T13.clerk, cArms, c)
     const atWork = (c: number) => hold(c, 0.22, 0.4, 0.8, 1.0)
     const poseC = (p: Pose, c: number) => {
       const a = clerkArm(c)
@@ -1409,9 +1408,10 @@ function setupT13Everyday(kit: StageKit): Update {
     cp.object.position.copy(cb.root)
     scene.add(cp.object)
     people.push(cp)
-    const cFront = frontArms(scene, cp, cb, camera, `t13c${b}`, 0.36)
-    /* the ledge's front edge in his frame: his hand is drawn again in front only above it */
+    /* the ledge's front edge in his frame: his hand is drawn again in front only above it (review round 2: his elbow
+       now stays down behind the counter, so only the hand comes forward, clipped at the ledge, over the printer) */
     const ledge = worldToRig(v3([BX[b] - inSide(b) * 0.2, LEDGE.y + 0.04, LEDGE.z1]), cb.root, cb.h, camera).y
+    const cFront = frontArms(scene, cp, cb, camera, `t13c${b}`, 0.36, 30, 0, ledge)
     /* ---- the four travellers: each has a serve clip (at the front: take, look, pocket, walk out) and a step clip
        (one place along the line, or in from the edge); standing in line shows the serve clip's stand frame ---- */
     const crowd = [
@@ -1424,14 +1424,13 @@ function setupT13Everyday(kit: StageKit): Update {
     const exitTo = place(EXIT)
     const tq = crowd.map((who, j) => {
       const fb = body(who.cfg, [q0.x, 0, q0.z], who.h)
-      const fPts: Pt[] = [
-        handPt(side, fb.sh, REST),
-        worldToRig(bt.tray.clone().setY(LEDGE.y + 0.06), fb.root, fb.h, camera),
-        { x: 200 + sg * 44, y: 292 },
-        { x: 200 + sg * (fb.sh + 6), y: 392 },
-      ]
+      /* her arm keyed in joint angles (review round 2, 2026-12-09: the hand path through a point at her breastbone
+         solved to an upper arm across her chest, and the solver flipped the elbow out and back in one frame at 2.3 and
+         2.8): rest, the reach to the tray (elbow at her side, forearm up to the ledge), the ticket held out a little
+         lower to read, the hand down at her pocket, rest */
+      const fArms: Arm[] = [REST, lowIk(side, fb.sh, worldToRig(bt.tray.clone().setY(LEDGE.y + 0.06), fb.root, fb.h, camera)), { s: 12, e: -105 }, { s: 8, e: 16 }]
       const fKeys: [number, number][] = [[0, 0], [1.35, 0], [1.8, 1], [1.95, 1], [2.45, 2], [2.7, 2], [2.95, 3], [3.05, 3], [3.3, 0], [SERVE13, 0]]
-      const frontArm = (c: number): Arm => (c <= 1.35 || c >= 3.3 ? REST : lowIk(side, fb.sh, keyPath(fKeys, fPts, c)))
+      const frontArm = (c: number): Arm => keyArm(fKeys, fArms, c)
       const poseS = (p: Pose, c: number) => {
         const a = frontArm(c)
         if (side === 'R') setArms(p, { s: 5, e: 10 }, a)
@@ -1440,7 +1439,7 @@ function setupT13Everyday(kit: StageKit): Update {
         /* she watches the clerk, the tray as she reaches, the ticket while she holds it */
         lookAt(p, 0.75 * -out, 1, -0.05)
         lookAt(p, 0.45 * -out, hold(c, 1.3, 1.6, 1.9, 2.2), -0.5)
-        lookAt(p, 0.25 * -out, hold(c, 2.3, 2.5, 2.7, 2.85), -0.55)
+        lookAt(p, 0.5 * -out, hold(c, 2.3, 2.5, 2.7, 2.85), -0.3)
         /* then she walks out toward the hall */
         walking(p, c, hold(c, T13.exit[0], T13.exit[0] + 0.15, T13.exit[1] - 0.15, T13.exit[1]))
       }
@@ -1569,7 +1568,7 @@ function setupT13Everyday(kit: StageKit): Update {
     sets.forEach((st) => {
       const ca = st.clerkArm(cq)
       const hp = handPt(st.cs, st.cb.sh, ca)
-      const reaching = cq > 0.3 && cq < 1.75 && hp.y < st.ledge - 4 && elbowPt(st.cs, st.cb.sh, ca).y < st.ledge + 6
+      const reaching = cq > 0.3 && cq < 1.75 && hp.y < st.ledge - 4
       if (st.cs === 'R') st.cFront(null, reaching ? ca : null)
       else st.cFront(reaching ? ca : null, null)
       st.crowdAt(n, c, held, spot)
