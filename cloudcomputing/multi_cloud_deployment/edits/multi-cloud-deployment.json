@@ -42,6 +42,14 @@
       "author": "Pallavi",
       "text": "Slide looks content-heavy. Please make these changes:\n1. \"What carries over\" callout: remove it and add a small label \"Carries over\" on the bottom strip instead.\n2. Bottom strip: add an \"HCL\" chip next to variable and output.\n3. Wrapper callout: shorten to \"Wrapper modules hide some differences; each cloud still needs its own implementation\".\n4. Code cards: dim them or show only the provider and resource lines, so the focus is on the module \"vm\" bar and the bottom strip.\n5. Order: show \"Carries over\" first, then the wrapper module, to match the content.",
       "at": 1796802846575
+    },
+    "mxfu2xpdpsgc46": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T09",
+      "author": "Pallavi",
+      "text": "Slide looks content-heavy. Please make these changes:\n1. Top text: shorten to one line – \"Order service orders-api:1.3.0 moves from AWS EKS to Azure AKS, showing where portability holds and where it breaks.\"\n2. Row labels: shorten to\n   1. Image pushed unchanged\n   2. aws_eks_cluster → azurerm_kubernetes_cluster\n   3. Manifests apply with little or no rewrite\n   4. SDK calls, queries and data model rewritten\n3. Add a small status tag at the end of each row: \"Holds\" for rows 1 and 3, \"Rewrite\" for rows 2 and 4. This replaces the long sentences.\n4. Row 2: show it in a different shade from rows 1 and 3, since the Terraform block is replaced, not carried over unchanged.",
+      "at": 1796802945456
     }
   }
 }
