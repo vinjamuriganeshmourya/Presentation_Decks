@@ -1,0 +1,14 @@
+{
+  "deck": "cloudcomputing/multi_cloud_deployment/multi-cloud-deployment",
+  "slides": {},
+  "threads": {
+    "mxftfj5ofhfvax": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T01",
+      "author": "Pallavi",
+      "text": "Icon: replace the open green padlock with a closed padlock (red or grey works better than green).\nConnector: add an arrow from the Portability circle to the Lock-In box, labelled \"counters\". Right now Lock-In has no line joining it to the diagram.",
+      "at": 1796801853776
+    }
+  }
+}
