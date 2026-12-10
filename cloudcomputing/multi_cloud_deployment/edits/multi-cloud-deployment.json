@@ -69,7 +69,7 @@
     },
     "mxfu7gok9rabr9": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T13-B",
       "author": "Pallavi",
       "text": "One change, in the Provider A box (left side):\n\nCurrent: the grey status tag under \"Provider A\" says \"Live\"\nReplace with: \"Down\" (a red dot instead of the grey one makes it clearer)",
