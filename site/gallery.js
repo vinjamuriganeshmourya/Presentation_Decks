@@ -8,6 +8,32 @@
   var q = $('q')
   var meta = {} /* deck id -> { slides, thumb } from deck-meta.json (thumbs.mjs); optional */
   var activity = {} /* "<course>/<session>" -> last commit, from activity.json (CI); optional */
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /* background motes: a few specks of light that drift up and twinkle. Each one is a transform/opacity animation
+     with its own position, size, speed and delay, so nothing repaints and no two move together. */
+  ;(function motes() {
+    var box = document.getElementById('motes')
+    if (!box || still) return
+    var n = window.innerWidth < 700 ? 14 : 26
+    var html = ''
+    var r = function (a, b) { return a + Math.random() * (b - a) }
+    for (var i = 0; i < n; i++) {
+      html += '<i style="left:' + r(2, 98).toFixed(1) + '%;top:' + r(25, 100).toFixed(1) + '%;--s:' + r(1, 2.6).toFixed(1) + 'px;' +
+        '--d:' + r(18, 38).toFixed(1) + 's;--t:' + r(2.5, 6).toFixed(1) + 's;--delay:-' + r(0, 38).toFixed(1) + 's;' +
+        '--dx:' + r(-30, 30).toFixed(0) + 'px;--o:' + r(0.35, 0.9).toFixed(2) + '"></i>'
+    }
+    box.innerHTML = html
+  })()
+
+  /* cursor spotlight on cards: one listener, two CSS variables on the card under the pointer */
+  document.addEventListener('pointermove', function (e) {
+    var c = e.target.closest && e.target.closest('.card')
+    if (!c) return
+    var r = c.getBoundingClientRect()
+    c.style.setProperty('--mx', e.clientX - r.left + 'px')
+    c.style.setProperty('--my', e.clientY - r.top + 'px')
+  }, { passive: true })
 
   var ICON = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
@@ -58,10 +84,15 @@
 
   if (M.sha) $('build').textContent = 'Build ' + ver + ' · updated ' + new Date(M.builtAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-  /* ------------------------------------------------------------------ sidebar (built once; search only dims) */
-  function renderSide() {
+  /* ------------------------------------------------------------------ sidebar: only inside an opened course, and only that course's sessions (search only dims) */
+  var lit = null /* the session title last clicked */
+  var sideFor = null
+  function renderSide(only) {
+    document.body.classList.toggle('in-course', !!only)
+    if (sideFor === only) return
+    sideFor = only
     var html = ''
-    M.courses.forEach(function (c) {
+    ;(only ? [only] : []).forEach(function (c) {
       html += '<div class="side-course"><div class="side-h">Course</div>' +
         '<a class="side-course-t" href="#' + esc(c.id) + '">' + esc(c.title) + '</a><ul class="side-list">'
       c.sessions.forEach(function (s) {
@@ -72,6 +103,7 @@
       html += '</ul></div>'
     })
     $('side-nav').innerHTML = html
+    light(lit)
   }
 
   /* ------------------------------------------------------------------ main */
@@ -131,17 +163,43 @@
     )
   }
   function renderFolders() {
+    renderSide(null)
     $('gallery').innerHTML =
-      '<section class="course" aria-labelledby="h-courses">' +
-      '<div class="course-head"><div><h1 id="h-courses">All courses</h1></div>' +
-      '<div class="stats"><span class="stat"><b>' + M.courses.length + '</b> ' + (M.courses.length === 1 ? 'course' : 'courses') + '</span></div></div>' +
+      '<section class="course home" aria-labelledby="h-courses">' +
+      '<div class="hero"><span class="pill"><i aria-hidden="true"></i>' + M.courses.length + ' ' + (M.courses.length === 1 ? 'course' : 'courses') + ' · ' + plural(all.length, 'deck') + '</span>' +
+      '<h1 id="h-courses">All courses</h1></div>' +
       '<div class="grid">' + M.courses.map(folderCard).join('') + '</div></section>'
     $('empty').hidden = true
     document.querySelectorAll('#side-nav [data-anchor]').forEach(function (a) { a.classList.remove('dim') })
   }
+  /* the course title is one element across the two views: the folder card's title becomes the course heading */
+  function nameTitles(courseId) {
+    document.querySelectorAll('[style*="view-transition-name"]').forEach(function (el) { el.style.viewTransitionName = '' })
+    if (!courseId) return
+    var a = document.querySelector('.card.folder[data-course="' + courseId + '"] h3')
+    var b = document.getElementById('h-' + courseId)
+    if (a) a.style.viewTransitionName = 'course-title'
+    else if (b && shownView === courseId) b.style.viewTransitionName = 'course-title'
+  }
 
   var shownView = null /* '' = the folder cards, else the course id (search across every course: '*') */
+  var enterNext = true /* the first paint and every view change stagger the cards in; search keystrokes do not */
+  function stagger() {
+    if (!enterNext) return
+    enterNext = false
+    var g = $('gallery')
+    g.querySelectorAll('.grid > .card').forEach(function (c, i) { c.style.setProperty('--i', Math.min(i, 11)) })
+    g.classList.remove('enter')
+    void g.offsetWidth
+    g.classList.add('enter')
+    clearTimeout(stagger.h)
+    stagger.h = setTimeout(function () { g.classList.remove('enter') }, 1600)
+  }
   function render() {
+    renderView()
+    stagger()
+  }
+  function renderView() {
     var raw = q.value.trim().toLowerCase()
     var terms = raw.split(/\s+/).filter(Boolean)
     var shown = 0
@@ -150,6 +208,7 @@
     var only = courseFromHash()
     shownView = only ? only.id : terms.length ? '*' : ''
     if (!only && !terms.length) return renderFolders()
+    renderSide(only)
     ;(only ? [only] : M.courses).forEach(function (c) {
       var items = all.filter(function (x) {
         if (x.c !== c) return false
@@ -237,6 +296,7 @@
 
   /* ------------------------------------------------------------------ sidebar highlight: ONLY the title last clicked (scrolling never changes it, nothing is lit on load) */
   function light(id) {
+    lit = id
     document.querySelectorAll('#side-nav [data-anchor]').forEach(function (a) {
       a.classList.toggle('on', a.getAttribute('data-anchor') === id)
     })
@@ -268,10 +328,24 @@
     var c = courseFromHash()
     var want = c ? c.id : q.value.trim() ? '*' : ''
     if (want !== shownView) {
-      closeShare()
-      closeGit()
-      render()
-      window.scrollTo(0, 0)
+      var from = shownView
+      var go = function () {
+        closeShare()
+        closeGit()
+        enterNext = true
+        render()
+        window.scrollTo(0, 0)
+        nameTitles(want === '' ? from : want)
+      }
+      if (document.startViewTransition && !still && (want === '' || from === '') && want !== '*' && from !== '*') {
+        nameTitles(want === '' ? from : want)
+        var t = document.startViewTransition(go)
+        t.finished.then(function () { nameTitles(null) }, function () { nameTitles(null) })
+        t.updateCallbackDone.then(function () { goHash(smooth) })
+        return
+      }
+      go()
+      nameTitles(null)
     }
     goHash(smooth)
   }
@@ -437,7 +511,6 @@
 
   var initial = new URLSearchParams(location.search).get('q')
   if (initial) q.value = initial
-  renderSide()
   render()
   if (location.hash) requestAnimationFrame(function () { goHash(false) })
 })()

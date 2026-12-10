@@ -969,7 +969,8 @@
    "figH": 380,
    "pointsW": 580,
    "pointsLoop": 4,
-   "notes": "\"Stress that the new point is cross-provider portability, not image building. Point to the fan-out arrows when naming each provider's registry. Interview hook: ask why the registry name changes but the image format does not.\""
+   "notes": "\"Stress that the new point is cross-provider portability, not image building. Point to the fan-out arrows when naming each provider's registry. Interview hook: ask why the registry name changes but the image format does not.\"",
+   "pointsEven": true
   },
   {
    "id": "T07-AN",
