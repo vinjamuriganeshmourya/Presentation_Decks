@@ -37,7 +37,7 @@
     },
     "mxfu0te70yt9sa": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T08-B",
       "author": "Pallavi",
       "text": "Slide looks content-heavy. Please make these changes:\n1. \"What carries over\" callout: remove it and add a small label \"Carries over\" on the bottom strip instead.\n2. Bottom strip: add an \"HCL\" chip next to variable and output.\n3. Wrapper callout: shorten to \"Wrapper modules hide some differences; each cloud still needs its own implementation\".\n4. Code cards: dim them or show only the provider and resource lines, so the focus is on the module \"vm\" bar and the bottom strip.\n5. Order: show \"Carries over\" first, then the wrapper module, to match the content.",
