@@ -29,7 +29,7 @@
     },
     "mxfu0jth8l9hnu": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T08",
       "author": "Pallavi",
       "text": "Slide looks content-heavy. Please make these changes:\n1. Top text: shorten to one line – \"Terraform is declarative (describes the end state, not the steps). Language and workflow carry across clouds, but templates are rewritten, not just retargeted.\"\n2. Middle callouts: shorten to labels – \"Provider block changes (azurerm or google)\" and \"Resource type and arguments change\".\n3. Azure code card: remove the two comment lines and add one small chip – \"+4 more required arguments\".\n4. Highlights: keep orange only on the provider name and resource type. Remove the grey chips on the arguments.",
