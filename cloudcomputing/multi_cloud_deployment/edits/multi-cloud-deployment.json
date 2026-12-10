@@ -53,7 +53,7 @@
     },
     "mxfu4ozdwwoe3g": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T10",
       "author": "Pallavi",
       "text": "One change, on the Substitutability row (third row):\n\nCurrent text: \"An open-source or multi-provider equivalent exists elsewhere\"\nReplace with: \"Whether an open-source or multi-provider equivalent exists elsewhere\"",
