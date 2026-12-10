@@ -2,7 +2,10 @@
   "deck": "cloudcomputing/iam_roles_and_least_privilege/iam-roles-and-least-privilege",
   "slides": {
     "S-QUIZ-1": {
-      "status": "visible"
+      "status": "deleted"
+    },
+    "T19-AN": {
+      "status": "deleted"
     }
   },
   "threads": {
