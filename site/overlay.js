@@ -934,9 +934,282 @@
       if (EDIT && !ui.open && text) toast(text)
     }
 
+    /* --- element tags in comments (user, 2026-12-11) ---
+       Opening the comments panel turns on a picker: hovering outlines an element of the slide, a click
+       writes its name into the comment as [t02-box49]. Decks built since 2026-12-11 carry the names
+       (Web-Slides deck-engine src/deck/NameLayer.tsx: class and data-k on every element); for older decks
+       the same names are worked out here by the same rule, so a tag means the same element after a rebuild.
+       Hovering a tag in a comment outlines that element on the slide; clicking one on another slide goes there.
+       The tag is part of the comment's text: nothing new is stored and the Worker is unchanged. */
+    var K_SKIP = { style: 1, script: 1, defs: 1, clippath: 1, mask: 1, lineargradient: 1, radialgradient: 1, stop: 1, filter: 1, pattern: 1, symbol: 1, title: 1, desc: 1, metadata: 1, marker: 1, template: 1, noscript: 1 }
+    var K_SHAPES = { rect: 1, circle: 1, ellipse: 1, polygon: 1, path: 1, use: 1, image: 1 }
+    var K_LINES = { line: 1, polyline: 1 }
+    function kSlug(id) {
+      return String(id || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'slide'
+    }
+    function kOwnText(el) {
+      for (var i = 0; i < el.childNodes.length; i++) {
+        var n = el.childNodes[i]
+        if (n.nodeType === 3 && (n.textContent || '').trim()) return true
+      }
+      return false
+    }
+    function kIsIcon(svg) {
+      var r = svg.getBoundingClientRect()
+      var st = svg.closest('[data-slide-stage]')
+      var k = (st ? st.getBoundingClientRect().width : 1280) / 1280 || 1
+      return r.width / k <= 72 && r.height / k <= 72
+    }
+    /* the same rule as NameLayer.tsx's kindOf: change both together */
+    function kKind(el, header) {
+      var tag = el.tagName.toLowerCase()
+      if (K_SKIP[tag]) return null
+      if (el.hasAttribute('data-kicker')) return 'kicker'
+      if (header && /^h[1-3]$/.test(tag) && header.contains(el)) return 'title'
+      if (tag === 'svg') return el.parentElement && el.parentElement.closest('svg') ? 'shape' : kIsIcon(el) ? 'icon' : 'drawing'
+      if (tag === 'img') return 'image'
+      if (tag === 'text' || tag === 'tspan') return 'label'
+      if (K_LINES[tag]) return 'line'
+      if (K_SHAPES[tag]) return el.closest('svg') ? 'shape' : 'image'
+      if (tag === 'g') return 'group'
+      if (tag === 'button') return 'button'
+      if (tag === 'canvas') return 'scene'
+      if (kOwnText(el)) return 'text'
+      return 'box'
+    }
+    /* an old deck (built before 2026-12-11): name the slide's elements as NameLayer.tsx's nameAll would */
+    function kNameAll(box, prefix) {
+      var header = box.querySelector('[data-zone="header"]')
+      var count = {}
+      var taken = {}
+      var plan = []
+      box.querySelectorAll('[data-k-own]').forEach(function (el) { taken[el.getAttribute('data-k')] = 1 })
+      function walk(el) {
+        var tag = el.tagName.toLowerCase()
+        if (K_SKIP[tag] || el.hasAttribute('data-name-layer') || el.hasAttribute('data-edit-layer')) return
+        var kind = null
+        if (el.hasAttribute('data-k-own')) plan.push([el, el.getAttribute('data-k')])
+        else {
+          kind = kKind(el, header)
+          if (kind) {
+            var name
+            if ((kind === 'kicker' || kind === 'title') && !taken[prefix + '-' + kind]) name = prefix + '-' + kind
+            else {
+              var base = kind === 'kicker' || kind === 'title' ? 'text' : kind
+              do name = prefix + '-' + base + (count[base] = (count[base] || 0) + 1)
+              while (taken[name])
+            }
+            taken[name] = 1
+            plan.push([el, name])
+          }
+        }
+        if (kind === 'icon') return
+        for (var i = 0; i < el.children.length; i++) walk(el.children[i])
+      }
+      for (var i = 0; i < box.children.length; i++) walk(box.children[i])
+      plan.forEach(function (p) { if (p[0].getAttribute('data-k') !== p[1]) p[0].setAttribute('data-k', p[1]) })
+    }
+    /* the box of the slide on screen: the parent of the deck's own hidden marker (never the overlay's host) */
+    function kSlideBox() {
+      var id = currentId()
+      if (!id) return null
+      var prefix = kSlug(id) + '-'
+      var boxes = []
+      document.querySelectorAll('span[data-name-layer], span[data-edit-layer]').forEach(function (m) {
+        var b = m.parentElement
+        if (b && boxes.indexOf(b) < 0 && !host.contains(b)) boxes.push(b)
+      })
+      var pick = null
+      boxes.forEach(function (b) {
+        if (b.querySelector('[data-k^="' + prefix + '"]')) pick = b
+      })
+      return pick || boxes[boxes.length - 1] || null
+    }
+    /* a deck with NameLayer names itself; an older one is named here, each time it is asked (its DOM moves on) */
+    function kReady(box) {
+      if (box && !box.querySelector('span[data-name-layer]')) kNameAll(box, kSlug(currentId()))
+      return box
+    }
+    function kNameOf(el) {
+      var box = kReady(kSlideBox())
+      if (!box || !box.contains(el)) return null
+      var k = el.closest('[data-k]')
+      return k && box.contains(k) ? k.getAttribute('data-k') : null
+    }
+    function kFind(name) {
+      var box = kReady(kSlideBox())
+      if (!box) return null
+      var esc = window.CSS && CSS.escape ? CSS.escape(name) : name
+      return box.querySelector('[data-k="' + esc + '"]')
+    }
+
+    /* the outline: in the deck's document, under the panel */
+    var kBox = document.createElement('div')
+    kBox.setAttribute('aria-hidden', 'true')
+    kBox.style.cssText = 'position:fixed;z-index:2147482999;pointer-events:none;display:none;border:2px solid #f97316;background:rgba(249,115,22,.12);border-radius:4px;box-shadow:0 0 0 3px rgba(249,115,22,.25);transition:all .08s'
+    var kLbl = document.createElement('span')
+    kLbl.style.cssText = 'position:absolute;left:-2px;top:-24px;background:#f97316;color:#fff;font:600 12px/20px Inter,system-ui,sans-serif;padding:0 7px;border-radius:4px;white-space:nowrap'
+    kBox.appendChild(kLbl)
+    document.body.appendChild(kBox)
+    var kCss = document.createElement('style')
+    kCss.textContent = 'html.deck-picking [data-slide-stage], html.deck-picking [data-slide-stage] *{cursor:crosshair!important}'
+    document.head.appendChild(kCss)
+    function kOutline(el, label) {
+      if (!el) {
+        kBox.style.display = 'none'
+        return
+      }
+      var r = el.getBoundingClientRect()
+      kBox.style.left = r.left - 3 + 'px'
+      kBox.style.top = r.top - 3 + 'px'
+      kBox.style.width = r.width + 6 + 'px'
+      kBox.style.height = r.height + 6 + 'px'
+      kBox.style.display = 'block'
+      kLbl.textContent = label || ''
+      kLbl.style.display = label ? 'block' : 'none'
+      kLbl.style.top = r.top < 30 ? 'auto' : '-24px'
+      kLbl.style.bottom = r.top < 30 ? '-24px' : 'auto'
+    }
+
+    /* an outline belongs to the slide it was drawn on: moving on clears it (the pointer can leave a tag with no mouseout) */
+    window.addEventListener('hashchange', function () { kOutline(null) })
+    window.addEventListener('resize', function () { kOutline(null) })
+    host.addEventListener('mouseleave', function () { if (!kPick.on) kOutline(null) })
+
+    /* the picker: on when the comments panel is opened, off after a pick, Esc, or closing the panel */
+    var kPick = { on: false }
+    var kField = null // the comment box a tag goes into (the last one used)
+    function kTarget(e) {
+      if (inPanel(e)) return null
+      var t = e.target
+      if (!t || t.nodeType !== 1) return null
+      var box = kSlideBox()
+      return box && box.contains(t) ? t : null
+    }
+    function setPick(on) {
+      kPick.on = !!on
+      document.documentElement.classList.toggle('deck-picking', kPick.on)
+      if (!kPick.on) kOutline(null)
+      var b = composer.querySelector('[data-act=pick]')
+      if (b) {
+        b.classList.toggle('on', kPick.on)
+        b.textContent = kPick.on ? 'Picking… (Esc)' : 'Tag an element'
+      }
+      var hint = $('.pick-hint')
+      if (hint) hint.hidden = !kPick.on
+    }
+    function insertTag(name) {
+      var tag = '[' + name + '] '
+      if (!password()) {
+        ui.pendingTags = (ui.pendingTags || '') + tag
+        showGate('Sign in with the editor password to comment. Your tag is kept.')
+        return
+      }
+      var ta = kField && kField.isConnected ? kField : composer.querySelector('.new-text')
+      if (!ta) {
+        ui.pendingTags = (ui.pendingTags || '') + tag
+        return
+      }
+      var at = ta.selectionStart != null ? ta.selectionStart : ta.value.length
+      var before = ta.value.slice(0, at)
+      var after = ta.value.slice(ta.selectionEnd != null ? ta.selectionEnd : at)
+      var ins = (before && !/\s$/.test(before) ? ' ' : '') + tag
+      ta.value = before + ins + after
+      if (ta.classList.contains('reply-text')) ui.replyDraft = ta.value
+      if (ta.classList.contains('edit-text')) ui.editDraft = ta.value
+      ta.focus()
+      ta.setSelectionRange(at + ins.length, at + ins.length)
+    }
+    root.addEventListener('focusin', function (e) {
+      var t = e.composedPath()[0]
+      if (t && t.tagName === 'TEXTAREA') kField = t
+    })
+    window.addEventListener(
+      'mousemove',
+      function (e) {
+        if (!kPick.on) return
+        var el = kTarget(e)
+        kOutline(el, el && kNameOf(el))
+      },
+      true,
+    )
+    ;['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick', 'touchstart'].forEach(function (t) {
+      window.addEventListener(
+        t,
+        function (e) {
+          if (kPick.on && kTarget(e)) {
+            e.preventDefault()
+            e.stopImmediatePropagation()
+          }
+        },
+        { capture: true, passive: false },
+      )
+    })
+    window.addEventListener(
+      'click',
+      function (e) {
+        if (!kPick.on) return
+        var el = kTarget(e)
+        if (!el) return
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        var name = kNameOf(el)
+        setPick(false)
+        if (name) insertTag(name)
+      },
+      true,
+    )
+    window.addEventListener(
+      'keydown',
+      function (e) {
+        if (kPick.on && e.key === 'Escape') {
+          e.stopImmediatePropagation()
+          setPick(false)
+        }
+      },
+      true,
+    )
+
+    /* tags in a comment's text: [t02-box49] becomes a chip, when the name is one of its slide's */
+    function tagify(html, slide) {
+      var pre = kSlug(slide) + '-'
+      return html.replace(/\[([a-z0-9][a-z0-9-]*)\]/g, function (all, name) {
+        if (!slide || name.indexOf(pre) !== 0) return all
+        return '<button type="button" class="ktag" data-k="' + name + '" data-s="' + esc(slide) + '" title="Hover: show it on the slide">' + name + '</button>'
+      })
+    }
+    root.addEventListener('mouseover', function (e) {
+      var b = e.composedPath()[0].closest && e.composedPath()[0].closest('.ktag')
+      if (!b) return
+      var here = b.getAttribute('data-s') === currentId()
+      var el = here ? kFind(b.getAttribute('data-k')) : null
+      kOutline(el, el ? b.getAttribute('data-k') : null)
+      b.title = !here ? 'On another slide: click to go there' : el ? 'Shown on the slide' : 'Not on screen yet: press next until this part of the slide is built'
+    })
+    root.addEventListener('mouseout', function (e) {
+      var b = e.composedPath()[0].closest && e.composedPath()[0].closest('.ktag')
+      if (b && !kPick.on) kOutline(null)
+    })
+    root.addEventListener('click', function (e) {
+      var b = e.composedPath()[0].closest && e.composedPath()[0].closest('.ktag')
+      if (!b) return
+      var name = b.getAttribute('data-k')
+      var show = function () {
+        var el = kFind(name)
+        kOutline(el, el ? name : null)
+        clearTimeout(kOutline.t)
+        kOutline.t = setTimeout(function () { if (!kPick.on) kOutline(null) }, 2500)
+      }
+      if (b.getAttribute('data-s') !== currentId()) {
+        gotoId(b.getAttribute('data-s'))
+        setTimeout(show, 700)
+      } else show()
+    })
+
     /* --- panel open / close --- */
     function setOpen(open) {
       ui.open = open
+      if (!open) setPick(false)
       panel.classList.toggle('hide', !open)
       if (EDIT) $('.tab-open').hidden = open || deckUi.mounted
       else sset(LS.panel, open ? '1' : null, 'local')
@@ -946,7 +1219,10 @@
     }
     $('.close').addEventListener('click', function () { setOpen(false) })
     $('.tab-open').addEventListener('click', function () { setOpen(true) })
-    fab.addEventListener('click', function () { setOpen(!ui.open) })
+    fab.addEventListener('click', function () {
+      setOpen(!ui.open)
+      if (ui.open) setPick(true)
+    })
 
     /* --- edit model (status and text; comments publish immediately) --- */
     if (EDIT) {
@@ -1151,8 +1427,14 @@
       if (signed) {
         if (!composer.querySelector('.new-text'))
           composer.innerHTML =
+            '<p class="pick-hint"' + (kPick.on ? '' : ' hidden') + '>Click any element on the slide to tag it in your comment.</p>' +
             '<textarea class="new-text" rows="3" placeholder="Add a comment on this slide…"></textarea>' +
-            '<div class="row"><span class="as"></span><button class="primary act" data-act="post">Comment</button></div>'
+            '<div class="row"><button class="ghost act pick' + (kPick.on ? ' on' : '') + '" data-act="pick" title="Pick an element on the slide: its name goes into the comment">' + (kPick.on ? 'Picking… (Esc)' : 'Tag an element') + '</button><span class="as"></span><button class="primary act" data-act="post">Comment</button></div>'
+        if (ui.pendingTags) {
+          var pt = composer.querySelector('.new-text')
+          pt.value = (pt.value ? pt.value.replace(/\s*$/, ' ') : '') + ui.pendingTags
+          ui.pendingTags = ''
+        }
         composer.querySelector('.as').textContent = 'as ' + (myName() || 'Editor')
         composer.querySelector('[data-act=post]').disabled = ui.busy
         composer.querySelector('[data-act=post]').textContent = ui.busy ? 'Posting…' : 'Comment'
@@ -1170,7 +1452,7 @@
       var body = editing
         ? '<textarea class="edit-text" rows="3">' + esc(m.text) + '</textarea><div class="row"><button class="ghost act" data-act="cancel-edit">Cancel</button>' +
           '<button class="primary act" data-act="save-edit" data-t="' + tid + '" data-r="' + (rid || '') + '"' + (ui.busy ? ' disabled' : '') + '>Save</button></div>'
-        : '<div class="text">' + esc(m.text) + '</div>'
+        : '<div class="text">' + tagify(esc(m.text), ui.threads[tid] && ui.threads[tid].slide) + '</div>'
       return (
         '<div class="m-h"><span class="avatar">' + esc((m.author || '?').trim().charAt(0).toUpperCase() || '?') + '</span>' +
         '<span class="who">' + esc(m.author || 'Editor') + '</span><span class="when" title="' + esc(new Date(m.at).toLocaleString()) + '">' + when(m.at) + (m.edited ? ' · edited' : '') + '</span>' +
@@ -1195,6 +1477,7 @@
       var rid = b.getAttribute('data-r') || null
       var cid = currentId()
       if (act === 'signin') return showGate('Sign in with the editor password to comment.')
+      if (act === 'pick') return setPick(!kPick.on)
       if (act === 'post') {
         var ta = composer.querySelector('.new-text')
         var text = ta.value.trim()
@@ -1528,6 +1811,7 @@
       if (ui.open && ui.tab === 'comments') return setOpen(false)
       if (ui.tab !== 'comments') $('.tabs button[data-tab="comments"]').click()
       if (!ui.open) setOpen(true)
+      setPick(true)
     }
 
     /* the deck's slide grid ("Jump to a slide"): Skip / Delete and the slide's state on every card */
@@ -2138,6 +2422,11 @@
     '.gp-row svg{width:16px;height:16px;flex:none;fill:none;stroke:#6b7280;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
     '.gp-note{margin:4px 0 0;padding:8px 10px 4px;border-top:1px solid #f3f4f6;color:#6b7280;font-size:12px}',
     '.gp-danger{margin-top:4px;border-top:1px solid #f3f4f6;border-radius:0 0 8px 8px;color:#b91c1c}.gp-danger svg{stroke:#b91c1c}.gp-danger:hover{background:#fef2f2}',
+    /* element tags (user, 2026-12-11): the chip in a comment, the pick button, the hint */
+    '.ktag{display:inline-block;margin:0 1px;padding:0 6px;border:1px solid #fdba74;border-radius:6px;background:#fff7ed;color:#c2410c;font:600 12px/18px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;vertical-align:baseline}',
+    '.ktag:hover{background:#f97316;border-color:#f97316;color:#fff}',
+    '.act.pick{margin-right:auto}.act.pick.on{background:#fff7ed;border-color:#f97316;color:#c2410c}',
+    '.pick-hint{margin:0 0 6px;font-size:12px;color:#c2410c}',
     '[hidden]{display:none!important}',
     /* phone: the panel docks along the bottom and the deck takes the top half */
     '@media (max-width:760px){.panel{top:auto;left:0;width:auto;height:48dvh;border-left:none;border-top:1px solid #e5e7eb;box-shadow:0 -8px 24px rgba(15,23,42,.12)}',
