@@ -69,6 +69,14 @@
       "author": "Pallavi",
       "text": "only the Miss arrow in the top cache diagram changes: remove Cache → Database and draw it from Application → Database, keeping the “Miss” label",
       "at": 1795173416897
+    },
+    "mximylj9r7q12r": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T19",
+      "author": "Pallavi",
+      "text": "instead of adding in this way add as the diagram way",
+      "at": 1796972384490
     }
   }
 }
