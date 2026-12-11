@@ -4,6 +4,7 @@ import { useInstant } from '@/motion/instant'
 import { Ico3D, type Ico3DName, type Badge, type Loop } from '@/engine/icons3d'
 import { EASE, ORANGE, Frame, Show, Plinth, MarkTile, Wire, Junction, Token, keyframes, tag, useHeld, useHot, type Pt } from '@/engine/figkit'
 import ecrMark from '../images/aws-ecr.svg'
+import { NameTag } from './names'
 import ubuntuMark from '../images/tech-ubuntu.png'
 import debianMark from '../images/tech-debian.svg'
 import alpineMark from '../images/tech-alpinelinux.svg'
@@ -193,6 +194,65 @@ const C_T08: Fig = (p) => {
           {i === 2 && <Disc x={L8.LS - 2} y={10} icon="bug" size={24} on={s(3)} drop={1.5} />}
         </Node>
       ))}
+    </Frame>
+  )
+}
+
+
+/* ================================================================== slide 21 · C_T08W · the three levers, named in the drawing (review 2026-12-11) */
+
+/*
+ * 1080 x 380, a lead slide: as C_T08, spread to the full width, each lever's name in a pill under its tile. Image card
+ * centred at x 540, y 20..180, trimmed a notch per press; levers at x 220 / 540 / 860, y 262 (tiles 60), the bus at
+ * y 214 into the image's bottom edge; names at y 330.
+ */
+const L8W = { CX: 540, LY: 262, BUS: 214, NY: 332 }
+const L8W_X = [220, 540, 860]
+const L8W_NAMES = ['Minimal Base Images', 'Multi-Stage Builds', 'Trimmed Attack Surface']
+const L8W_WIRES: Pt[][] = [
+  [[L8W_X[0], L8W.LY - L8.LS / 2], [L8W_X[0], L8W.BUS], [L8W.CX, L8W.BUS]],
+  [[L8W.CX, L8W.LY - L8.LS / 2], [L8W.CX, L8W.BUS]],
+  [[L8W_X[2], L8W.LY - L8.LS / 2], [L8W_X[2], L8W.BUS], [L8W.CX, L8W.BUS]],
+]
+const L8W_TRUNK: Pt[] = [[L8W.CX, L8W.BUS], [L8W.CX, L8_BOT]]
+const L8W_RIDE = [
+  K.ride('t08wa', [...L8W_WIRES[0], [L8W.CX, L8_BOT + 4]], 0.1, 1.5, L8.PER),
+  K.ride('t08wb', [...L8W_WIRES[1], [L8W.CX, L8_BOT + 4]], 1.2, 2.0, L8.PER),
+  K.ride('t08wc', [...L8W_WIRES[2], [L8W.CX, L8_BOT + 4]], 1.7, 3.1, L8.PER),
+]
+
+const C_T08W: Fig = (p) => {
+  const { step, hot, s } = useBuild({ ...p, steps: p.steps ?? 3 }, 2200)
+  const instant = useInstant()
+  const w = L8_W[Math.min(step, 3)]
+  const half = w / 2
+  return (
+    <Frame w={1080} h={380}>
+      <Card x={L8W.CX - half} y={L8.TOP} w={w} h={L8.CH} />
+      <div style={{ ...box(L8W.CX - 60, L8.TOP + 20, 120, 28), zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        <Ico3D name="image" size={26} loop="bob" t={3.2} />
+        <span style={tag(15)}>Image</span>
+      </div>
+      {L8_SLOTS.map((sl, i) => {
+        const vis = Math.abs(sl.dx) + L8.SL / 2 <= half - 20
+        return (
+          <div key={i} style={{ ...box(L8W.CX + sl.dx - L8.SL / 2, sl.y - L8.SL / 2, L8.SL, L8.SL), zIndex: 3, opacity: vis ? 1 : 0, transform: vis ? 'scale(1)' : 'scale(0.55)', transition: instant ? 'none' : `opacity 420ms ${EASE}, transform 520ms ${EASE}` }}>
+            <Plinth size={L8.SL}><Ico3D name={sl.icon} size={24} loop="bob" d={i * 0.23} t={3} /></Plinth>
+          </div>
+        )
+      })}
+      {L8W_WIRES.map((pts, i) => <W key={i} pts={pts} head={0} on={s(i + 1)} lit={hot === i} />)}
+      <W pts={L8W_TRUNK} head={9} on={s(1)} lit={hot >= 0} />
+      <Junction x={L8W.CX} y={L8W.BUS} on={s(1)} lit={hot >= 0} />
+      {L8W_RIDE.map((c, i) => <Token key={i} cls={c} size={9} on={s(i + 1)} />)}
+      {L8_LEVER.map((lv, i) => (
+        <Node key={lv.label} x={L8W_X[i]} y={L8W.LY} icon={lv.icon} size={L8.LS} on={s(i + 1)} lit={hot === i} loop={lv.loop} d={i * 0.4} t={3}>
+          {i === 1 && <Disc x={L8.LS - 6} y={4} icon="gear" size={26} on={s(2)} drop={0} />}
+          {i === 2 && <Disc x={2} y={6} icon="bug" size={24} on={s(3)} drop={0.4} />}
+          {i === 2 && <Disc x={L8.LS - 2} y={10} icon="bug" size={24} on={s(3)} drop={1.5} />}
+        </Node>
+      ))}
+      {L8W_NAMES.map((n, i) => <NameTag key={n} x={L8W_X[i]} y={L8W.NY} text={n} on={s(i + 1)} lit={hot === i} />)}
     </Frame>
   )
 }
@@ -414,5 +474,5 @@ const LOCAL_CSS = `
 @media (prefers-reduced-motion: reduce) { .s19c-drop, .s19c-bar, .s19c-scan { animation: none !important; } }
 `
 
-export const figures: Record<string, Fig> = { C_T08, C_T09, C_T09B, C_T11, C_T12 }
+export const figures: Record<string, Fig> = { C_T08, C_T08W, C_T09, C_T09B, C_T11, C_T12 }
 export const css = K.css() + LOCAL_CSS

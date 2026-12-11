@@ -205,6 +205,67 @@ const F_T18: Fig = (p) => {
   )
 }
 
+
+/* ================================================================== slide 41 · F_T18W · the three-box map, the names as card titles (review 2026-12-11) */
+
+/*
+ * 1080 x 330 (the slide's lead runs to three lines), a lead slide: as F_T18, three cards 300 wide at x 60 / 390 / 720 (gaps 30), each titled with its point's
+ * name (Docker Compose, Push and pull, Tagging strategy); inside, the same drawings, centred on the card.
+ */
+const MW = { H: 330, CW: 300, CY: 15, CH: 300, HY: 32, TY: 114, BY: 232, TS: 56, SS: 48, JY: 177, PER: 3.4 }
+const MW_X = [60, 390, 720]
+const MW_CX = MW_X.map((x) => x + MW.CW / 2) // 210, 540, 870
+const MW_NAMES = ['Docker Compose', 'Push And Pull', 'Tagging Strategy']
+const MW_C1 = { web: MW_CX[0] - 56, db: MW_CX[0] + 56 }
+const MW_BR: Pt[][] = [
+  [[MW_CX[0], MW.TY + MW.TS / 2], [MW_CX[0], MW.JY], [MW_C1.web, MW.JY], [MW_C1.web, MW.BY - MW.SS / 2]],
+  [[MW_CX[0], MW.TY + MW.TS / 2], [MW_CX[0], MW.JY], [MW_C1.db, MW.JY], [MW_C1.db, MW.BY - MW.SS / 2]],
+]
+const MW_LINK: Pt[] = [[MW_C1.web + MW.SS / 2, MW.BY], [MW_C1.db - MW.SS / 2, MW.BY]]
+const MW_PUSH: Pt[] = [[MW_CX[1] - LANE, MW.BY - MW.TS / 2], [MW_CX[1] - LANE, MW.TY + MW.TS / 2]]
+const MW_PULL: Pt[] = [[MW_CX[1] + LANE, MW.TY + MW.TS / 2], [MW_CX[1] + LANE, MW.BY - MW.TS / 2]]
+const MW_STR: Pt[] = [[MW_CX[2], MW.TY + MW.TS / 2 + 30], [MW_CX[2], MW.BY - TAG_S / 2]]
+const MW_R = {
+  br: MW_BR.map((pts, i) => K.ride(`mw-br${i}`, pts, 0.1 + i * 0.25, 1.4 + i * 0.25, MW.PER)),
+  link: K.ride('mw-link', MW_LINK, 1.8, 2.6, MW.PER),
+  push: K.ride('mw-push', MW_PUSH, 0.1, 1.5, MW.PER),
+  pull: K.ride('mw-pull', MW_PULL, 1.8, 3.2, MW.PER),
+}
+
+const F_T18W: Fig = (p) => {
+  const { hot, s } = useBuild({ ...p, steps: p.steps ?? 3 })
+  return (
+    <Frame w={1080} h={MW.H}>
+      {MW_X.map((x, i) => <Card key={i} x={x} y={MW.CY} w={MW.CW} h={MW.CH} on={s(i + 1)} lit={hot === i} />)}
+      {MW_NAMES.map((n, i) => (
+        <Show key={n} on={s(i + 1)} style={{ ...box(MW_X[i], MW.HY, MW.CW, 26), zIndex: 3, display: 'grid', placeItems: 'center' }}>
+          <span style={heading(18)}>{n}</span>
+        </Show>
+      ))}
+      {/* 1 · Docker Compose: one file defining several linked services */}
+      <Node x={MW_CX[0]} y={MW.TY} icon="doc" size={MW.TS} on={s(1)} lit={hot === 0} loop="bob" />
+      {MW_BR.map((pts, i) => <W key={i} pts={pts} head={9} on={s(1)} lit={hot === 0} delay={200 + i * 140} />)}
+      <Junction x={MW_CX[0]} y={MW.JY} on={s(1)} lit={hot === 0} />
+      <Node x={MW_C1.web} y={MW.BY} icon="webpage" size={MW.SS} label="web" labelMono w={70} on={s(1)} delay={300} loop="float" d={0.4} />
+      <Node x={MW_C1.db} y={MW.BY} mark={pgMark} size={MW.SS} label="db" labelMono w={70} on={s(1)} delay={420} />
+      <W pts={MW_LINK} head={8} on={s(1)} lit={hot === 0} delay={700} />
+      {MW_R.br.map((c, i) => <Token key={i} cls={c} size={9} on={s(1)} />)}
+      <Token cls={MW_R.link} size={8} on={s(1)} />
+      {/* 2 · Push and pull: moving an image to and from a registry */}
+      <Node x={MW_CX[1]} y={MW.TY} mark={ecrMark} size={MW.TS} on={s(2)} lit={hot === 1} />
+      <Node x={MW_CX[1]} y={MW.BY} icon="laptop" size={MW.TS} label="Laptop" on={s(2)} lit={hot === 1} loop="bob" d={0.6} />
+      <W pts={MW_PUSH} head={9} on={s(2)} lit={hot === 1} delay={200} />
+      <W pts={MW_PULL} head={9} on={s(2)} lit={hot === 1} delay={360} />
+      <Rider cls={MW_R.push} icon="upload" size={24} on={s(2)} />
+      <Rider cls={MW_R.pull} icon="download" size={24} on={s(2)} />
+      {/* 3 · Tagging strategy: naming versions so the right build is found */}
+      <Node x={MW_CX[2]} y={MW.TY} icon="image" size={MW.TS} label="Image" on={s(3)} lit={hot === 2} loop="float" d={0.2} />
+      <W pts={MW_STR} head={0} width={2} on={s(3)} lit={hot === 2} delay={200} />
+      <Node x={MW_CX[2]} y={MW.BY} icon="tag" size={TAG_S} k={0.72} badge="lock" label="v1" labelMono w={80} on={s(3)} lit={hot === 2} loop="swing" t={3} delay={260} />
+    </Frame>
+  )
+}
+
 /* ================================================================== slides 43-44 · F_T19 / F_T19B · compose.yaml -> web, db */
 
 /*
@@ -426,5 +487,5 @@ const LOCAL_CSS = `
 @media (prefers-reduced-motion: reduce) { .s19f-glow0, .s19f-glow1, .s19f-seq0, .s19f-seq1 { animation: none !important; } }
 `
 
-export const figures: Record<string, Fig> = { F_T18, F_T19, F_T19B, F_T20, F_T20B }
+export const figures: Record<string, Fig> = { F_T18, F_T18W, F_T19, F_T19B, F_T20, F_T20B }
 export const css = K.css() + LOCAL_CSS

@@ -8,6 +8,7 @@ import { EASE, ORANGE, Frame, Show, Plinth, MarkTile, Panel, Wire, Token, keyfra
 import dockerMark from '../images/tech-docker.svg'
 import nodeMark from '../images/tech-nodejs.svg'
 import nginxMark from '../images/tech-nginx.svg'
+import { NameTag } from './names'
 
 /*
  * SESSION 19 · Building with Containers · builder D: the two code walks and the configuration figures.
@@ -373,6 +374,50 @@ const D_T13: Fig = (p) => {
   )
 }
 
+
+/* ================================================================== slide 31 · D_T13W · the four levers, named in the drawing (review 2026-12-11) */
+
+/*
+ * 1080 x 380, a lead slide: as D_T13, spread out, each lever's name in a pill on its outer side. Container card
+ * x 465..615, y 115..265; levers at x 330 (left) / 750 (right), y 70 (top) / 310 (bottom); wires level from the tile's
+ * inner edge, then into the card's top or bottom edge at x 502 / 578. Presses in the points' order: environment
+ * variables, volumes, port mapping, secrets handling.
+ */
+const CW13 = { CX: 465, CY: 115, CW: 150, CH: 150, TS: 52, LX: 330, RX: 750, TY: 70, BY: 310, IN_L: 502, IN_R: 578, PER: 4.8 }
+const CW13_LEV: { x: number; y: number; icon: Ico3DName; name: string; loop: Loop; wire: Pt[]; side: 'left' | 'right' }[] = [
+  { x: CW13.LX, y: CW13.TY, icon: 'toggle', name: 'Environment Variables', loop: 'pulse', side: 'left', wire: [[CW13.LX + 26, CW13.TY], [CW13.IN_L, CW13.TY], [CW13.IN_L, CW13.CY]] },
+  { x: CW13.LX, y: CW13.BY, icon: 'database', name: 'Volumes', loop: 'bob', side: 'left', wire: [[CW13.LX + 26, CW13.BY], [CW13.IN_L, CW13.BY], [CW13.IN_L, CW13.CY + CW13.CH]] },
+  { x: CW13.RX, y: CW13.TY, icon: 'router', name: 'Port Mapping', loop: 'float', side: 'right', wire: [[CW13.RX - 26, CW13.TY], [CW13.IN_R, CW13.TY], [CW13.IN_R, CW13.CY]] },
+  { x: CW13.RX, y: CW13.BY, icon: 'key', name: 'Secrets Handling', loop: 'swing', side: 'right', wire: [[CW13.RX - 26, CW13.BY], [CW13.IN_R, CW13.BY], [CW13.IN_R, CW13.CY + CW13.CH]] },
+]
+const CW13_RIDE = CW13_LEV.map((l, i) => {
+  const pts = l.wire
+  const [a, b] = pts.slice(-2)
+  const back: Pt = [b[0], b[1] + (b[1] > a[1] ? -8 : 8)]
+  return K.ride(`t13w-${i}`, [...pts.slice(0, -1), back], i * 1.2 + 0.05, i * 1.2 + 1.05, CW13.PER)
+})
+
+const D_T13W: Fig = (p) => {
+  const { hot, s, done } = useBuild({ ...p, steps: p.steps ?? 4 }, 1800)
+  return (
+    <Frame w={1080} h={380}>
+      <Panel x={CW13.CX} y={CW13.CY} w={CW13.CW} h={CW13.CH} radius={20} />
+      <Show on style={{ ...box(CW13.CX, CW13.CY, CW13.CW, CW13.CH), zIndex: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <Plinth size={72}><Ico3D name="container" size={54} loop="bob" /></Plinth>
+        <span style={tag(15)}>Container</span>
+      </Show>
+      {CW13_LEV.map((l, i) => (
+        <div key={l.name}>
+          <Wire pts={l.wire} on={s(i + 1)} lit={hot === i} head={10} />
+          <Node x={l.x} y={l.y} icon={l.icon} loop={l.loop} d={i * 0.4} lit={hot === i} on={s(i + 1)} size={CW13.TS} />
+          <NameTag x={l.side === 'left' ? l.x - CW13.TS / 2 - 16 : l.x + CW13.TS / 2 + 16} y={l.y} align={l.side === 'left' ? 'right' : 'left'} text={l.name} on={s(i + 1)} lit={hot === i} />
+          <Token cls={CW13_RIDE[i]} on={done} />
+        </div>
+      ))}
+    </Frame>
+  )
+}
+
 /* ================================================================== slide 33 · D_T14 · the -e flag over the ENV default */
 
 /*
@@ -507,5 +552,5 @@ const D_T21: Fig = (p) => {
     </Frame>
   )
 }
-export const figures: Record<string, Fig> = { D_T10, D_T10B, D_T13, D_T14, D_T21 }
+export const figures: Record<string, Fig> = { D_T10, D_T10B, D_T13, D_T13W, D_T14, D_T21 }
 export const css = [K.css(), B_CSS].join('\n')

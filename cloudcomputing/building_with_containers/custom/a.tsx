@@ -9,6 +9,7 @@ import debianMark from '../images/tech-debian.svg'
 import alpineMark from '../images/tech-alpinelinux.svg'
 import pythonMark from '../images/tech-python.svg'
 import nodeMark from '../images/tech-nodejs.svg'
+import { NameTag } from './names'
 
 /*
  * SESSION 19 · SECTION 1 (Writing a Dockerfile) technical figures, builder A.
@@ -182,6 +183,80 @@ const A_T01: Fig = (p) => {
       <Node x={T1.BX} y={T1.FY} size={T1.FS} icon="folder" label="Build Context" side="right" on={s(3)} lit={hot === 2} loop="bob" d={0.4} />
       <Rider cls={T1_RIDE} icon="doc" on={s(2)} />
       <Rider cls={T1_RIDE2} icon="code" size={24} on={s(3)} />
+    </Frame>
+  )
+}
+
+
+/* ================================================================== 6 · A_T01W · the three names in the drawing (review 2026-12-11) */
+
+/*
+ * 1080 x 380, a lead slide: the points column removed, its names drawn here. Name pills left of the Dockerfile (Base
+ * image on the FROM line, Core instructions on a bracket over the other five lines), Dockerfile x 288..498 and Image
+ * x 812..1022 (y 30..300), docker build at (655, 150), the build-context folder under it at (655, 334) with its pill.
+ * Presses: 1 FROM + base layer, 2 the other instructions + their layers, 3 the build context.
+ */
+const T1W = { W: 1080, H: 380, PY: 30, PH: 270, PW: 210, DX: 288, IX: 812, BX: 655, BY: 150, BS: 64, FY: 334, FS: 48 }
+const T1W_LY = (i: number) => T1W.PY + 73 + i * 32
+const T1W_SLABS = [212, 172, 132, 92]
+const T1W_BR: Pt[] = [[T1W.DX - 6, T1W_LY(1) - 13], [T1W.DX - 16, T1W_LY(1) - 13], [T1W.DX - 16, T1W_LY(5) + 13], [T1W.DX - 6, T1W_LY(5) + 13]]
+const T1W_CORE_Y = (T1W_LY(1) + T1W_LY(5)) / 2
+const T1W_RIDE = K.ride('t1wdoc', [[T1W.DX + T1W.PW - 4, T1W.BY], [T1W.IX + 4, T1W.BY]], 0.3, 2.4, 3.6)
+const T1W_RIDE2 = K.ride('t1wctx', [[T1W.BX, T1W.FY - T1W.FS / 2 - 2], [T1W.BX, T1W.BY + T1W.BS / 2 + 4]], 1.8, 3.0, 3.6)
+
+const A_T01W: Fig = (p) => {
+  const { hot, s } = useBuild({ ...p, steps: p.steps ?? 3 })
+  const instant = useInstant()
+  return (
+    <Frame w={T1W.W} h={T1W.H}>
+      {/* the names of the first two presses, on the Dockerfile's lines */}
+      <NameTag x={T1W.DX - 30} y={T1W_LY(0)} align="right" text="Base Image" on={s(1)} lit={hot === 0} />
+      <W pts={[[T1W.DX - 30, T1W_LY(0)], [T1W.DX, T1W_LY(0)]]} head={8} on={s(1)} lit={hot === 0} />
+      <NameTag x={T1W.DX - 30} y={T1W_CORE_Y} align="right" text="Core Instructions" on={s(2)} lit={hot === 1} />
+      <W pts={T1W_BR} head={0} on={s(2)} lit={hot === 1} />
+      <W pts={[[T1W.DX - 30, T1W_CORE_Y], [T1W.DX - 16, T1W_CORE_Y]]} head={0} on={s(2)} lit={hot === 1} />
+      {/* the Dockerfile */}
+      <Panel x={T1W.DX} y={T1W.PY} w={T1W.PW} h={T1W.PH}>
+        <Header icon="doc" label="Dockerfile" />
+        {T1_LINES.map((ln, i) => {
+          const on = i === 0 ? s(1) : s(2)
+          const lit = i === 0 ? hot === 0 : hot === 1
+          return (
+            <div key={ln} style={{ ...box(14, 60 + i * 32, T1W.PW - 28, 26), borderRadius: 6, display: 'flex', alignItems: 'center', paddingLeft: 10, boxSizing: 'border-box', background: lit ? '#DCE7FF' : 'transparent', opacity: on ? 1 : 0, transform: on ? 'none' : 'translateX(-6px)', transition: instant ? 'none' : `opacity 420ms ${EASE} ${on && i > 0 ? (i - 1) * 120 : 0}ms, transform 520ms ${EASE} ${on && i > 0 ? (i - 1) * 120 : 0}ms, background 420ms ${EASE}` }}>
+              <span style={{ fontFamily: MONO, fontVariantLigatures: 'none', fontSize: 14, fontWeight: 600, color: colors.brandDeep }}>{ln}</span>
+            </div>
+          )
+        })}
+      </Panel>
+      {/* docker build */}
+      <div style={{ ...box(T1W.BX - 70, T1W.BY - T1W.BS / 2 - 30, 140, 20), zIndex: 3, display: 'grid', placeItems: 'center' }}>
+        <span style={{ ...tag(14), fontFamily: MONO, fontVariantLigatures: 'none' }}>docker build</span>
+      </div>
+      <div style={{ ...box(T1W.BX - T1W.BS / 2, T1W.BY - T1W.BS / 2, T1W.BS, T1W.BS), zIndex: 3 }}>
+        <MarkTile src={dockerMark} size={T1W.BS} lit={false} />
+      </div>
+      <Disc x={T1W.BX + T1W.BS / 2 - 2} y={T1W.BY + T1W.BS / 2 - 2} icon="gear" loop="spin" t={4} size={30} />
+      <W pts={[[T1W.DX + T1W.PW, T1W.BY], [T1W.BX - T1W.BS / 2, T1W.BY]]} head={9} on={s(1)} />
+      <W pts={[[T1W.BX + T1W.BS / 2, T1W.BY], [T1W.IX, T1W.BY]]} head={9} on={s(1)} delay={200} />
+      {/* the image: layers stack up, the base first */}
+      <Panel x={T1W.IX} y={T1W.PY} w={T1W.PW} h={T1W.PH}>
+        <Header icon="image" label="Image" d={0.6} />
+        {T1W_SLABS.map((top, i) => {
+          const on = i === 0 ? s(1) : s(2)
+          const lit = (i === 0 && hot === 0) || (i > 0 && hot === 1)
+          return (
+            <div key={i} style={{ ...box(20, top, T1W.PW - 40, 32), borderRadius: 9, background: i === 0 ? 'linear-gradient(180deg, #4C7DFF 0%, #2147C8 100%)' : 'linear-gradient(180deg, #F4F8FF 0%, #D8E4FF 100%)', boxShadow: lit ? LIT : i === 0 ? '0 8px 16px -10px rgba(33,71,200,0.8)' : 'inset 0 0 0 1.5px #BFD0F6, 0 6px 12px -10px rgba(31,64,140,0.6)', display: 'grid', placeItems: 'center', opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(-14px)', transition: instant ? 'none' : `opacity 420ms ${EASE} ${on && i > 0 ? (i - 1) * 160 + 200 : 0}ms, transform 520ms ${EASE} ${on && i > 0 ? (i - 1) * 160 + 200 : 0}ms, box-shadow 420ms ${EASE}` }}>
+              {i === 0 && <Ico3D name="layers" size={22} loop="none" />}
+            </div>
+          )
+        })}
+      </Panel>
+      {/* the build context, feeding the build from below, its name beside it */}
+      <W pts={[[T1W.BX, T1W.FY - T1W.FS / 2], [T1W.BX, T1W.BY + T1W.BS / 2]]} head={9} on={s(3)} lit={hot === 2} />
+      <Node x={T1W.BX} y={T1W.FY} size={T1W.FS} icon="folder" on={s(3)} lit={hot === 2} loop="bob" d={0.4} />
+      <NameTag x={T1W.BX + T1W.FS / 2 + 16} y={T1W.FY} align="left" text="Build Context" on={s(3)} lit={hot === 2} />
+      <Rider cls={T1W_RIDE} icon="doc" on={s(2)} />
+      <Rider cls={T1W_RIDE2} icon="code" size={24} on={s(3)} />
     </Frame>
   )
 }
@@ -381,5 +456,5 @@ ${[0, 1, 2].map((i) => `@keyframes s19a-bar${i} { 0%, 100% { transform: scaleY(1
 @media (prefers-reduced-motion: reduce) { .s19a-bar { animation: none !important; } }
 `
 
-export const figures: Record<string, Fig> = { A_T01, A_T02, A_T02B, A_T04, A_T04B }
+export const figures: Record<string, Fig> = { A_T01, A_T01W, A_T02, A_T02B, A_T04, A_T04B }
 export const css = K.css() + LOCAL_CSS
