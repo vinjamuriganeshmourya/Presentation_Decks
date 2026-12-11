@@ -843,47 +843,19 @@
   },
   {
    "id": "T19",
-   "layout": "points",
+   "layout": "lead",
    "kicker": "Resilience Patterns Map",
    "title": "Handling Failure At Scale",
    "lead": "Distributed cloud systems fail in parts routinely; resilience patterns keep the rest of the system working when one piece does not",
-   "points": [
-    {
-     "text": "Horizontal scaling",
-     "icon": "i3d:server",
-     "at": 1
-    },
-    {
-     "text": "Caching and queues",
-     "icon": "i3d:queue",
-     "at": 2
-    },
-    {
-     "text": "Retries and timeouts",
-     "icon": "i3d:stopwatch",
-     "at": 3
-    },
-    {
-     "text": "Circuit breakers",
-     "icon": "i3d:breaker",
-     "at": 4
-    },
-    {
-     "text": "Graceful degradation",
-     "icon": "i3d:webpage",
-     "at": 5
-    }
-   ],
    "figure": {
     "type": "custom",
-    "name": "E_T19",
+    "name": "F_T19W",
     "props": {
-     "steps": 5,
-     "h": 400
+     "steps": 5
     }
    },
-   "figH": 400,
-   "pointsW": 460,
+   "figW": 1080,
+   "figH": 380,
    "notes": "\"Frame this as the toolbox for staying available when parts fail; name all five, detail comes on later slides. Exam hook: list all five patterns in one line.\""
   },
   {

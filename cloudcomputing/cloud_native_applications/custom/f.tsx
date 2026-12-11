@@ -397,7 +397,75 @@ const F_T25: Fig = (p) => {
   )
 }
 
-export const figures: Record<string, Fig> = { F_T22, F_T23, F_T24, F_T25 }
+/* ================================================================== slide 35 · F_T19W · the five resilience patterns, named in the figure */
+
+/*
+ * 1080 x 380 (a lead slide, the figure carries the five names; the points column was removed, review 2026-12-11).
+ * Five cards in one row along a request's path, each titled with its pattern: Horizontal scaling (load balancer over
+ * three instances), Caching and queues (cache, queue), Retries and timeouts (timeout, retry), Circuit breakers (the
+ * breaker, its switch open), Graceful degradation (fallback page from cached data). Cards x 20 + i * 214, 184 wide,
+ * y 20..360; connectors at y 190 across the 30 px gaps. Presses: 1..5 one card each; the lit card walks after the build.
+ */
+const R = { W: 1080, H: 380, X0: 20, CW: 184, GAP: 30, Y: 20, CH: 340, MY: 190, TOP: 138, BOT: 262, PER: 5 }
+const R_X = [0, 1, 2, 3, 4].map((i) => R.X0 + i * (R.CW + R.GAP))
+const R_C = R_X.map((x) => x + R.CW / 2)
+const R_NAMES = ['Horizontal scaling', 'Caching and queues', 'Retries and timeouts', 'Circuit breakers', 'Graceful degradation']
+const R_LINKS: Pt[][] = [0, 1, 2, 3].map((i) => [[R_X[i] + R.CW, R.MY], [R_X[i + 1], R.MY]])
+const R_RIDES = R_LINKS.map((pts, i) => K.ride(`t19w${i}`, pts, 0.1 + i * 1.1, 0.6 + i * 1.1, R.PER))
+
+const F_T19W: Fig = (p) => {
+  const { hot, s, live } = useBuild({ ...p, steps: p.steps ?? 5 }, 1800)
+  const instant = useInstant()
+  const L = (i: number) => hot === i
+  const fan = (k: number): Pt[] => {
+    const cx = R_C[0]
+    const x = cx + (k - 1) * 54
+    return k === 1 ? [[cx, R.TOP + 26], [cx, R.BOT - 22]] : [[cx, R.TOP + 26], [cx, 196], [x, 196], [x, R.BOT - 22]]
+  }
+  return (
+    <Frame w={R.W} h={R.H}>
+      {R_X.map((x, i) => (
+        <span key={`slot${i}`} aria-hidden style={{ ...box(x, R.Y, R.CW, R.CH), zIndex: 1, borderRadius: 18, border: '2px dashed #C5D3EE', opacity: s(i + 1) ? 0 : 1, transition: instant ? 'none' : `opacity 420ms ${EASE}` }} />
+      ))}
+      {R_X.map((x, i) => (
+        <Panel key={`card${i}`} x={x} y={R.Y} w={R.CW} h={R.CH} on={s(i + 1)} lit={L(i)}>
+          <div style={{ ...box(12, 14, R.CW - 24, 46), display: 'grid', placeItems: 'center', textAlign: 'center', ...heading(17) }}>{R_NAMES[i]}</div>
+        </Panel>
+      ))}
+      {R_LINKS.map((pts, i) => <W key={`ln${i}`} pts={pts} head={9} on={s(i + 2)} lit={L(i + 1)} />)}
+
+      {/* 1 · horizontal scaling: a load balancer over three instances */}
+      {[0, 1, 2].map((k) => <W key={`fan${k}`} pts={fan(k)} head={8} on={s(1)} lit={L(0)} />)}
+      <Node x={R_C[0]} y={R.TOP} mark={elbMark} size={50} label="Load Balancer" on={s(1)} lit={L(0)} up />
+      {[0, 1, 2].map((k) => (
+        <Node key={`in${k}`} x={R_C[0] + (k - 1) * 54} y={R.BOT} icon="server" size={42} label={k === 1 ? 'Instances' : undefined} on={s(1)} lit={L(0)} d={k * 0.35} />
+      ))}
+
+      {/* 2 · caching and queues */}
+      <Node x={R_C[1]} y={R.TOP} icon="bolt" label="Cache" on={s(2)} lit={L(1)} loop="pulse" />
+      <Node x={R_C[1]} y={R.BOT} icon={I('queue')} label="Queue" on={s(2)} lit={L(1)} loop="float" d={0.4} />
+
+      {/* 3 · retries and timeouts */}
+      <Node x={R_C[2]} y={R.TOP} icon={I('stopwatch')} label="Timeout" on={s(3)} lit={L(2)} loop="tilt" />
+      <Node x={R_C[2]} y={R.BOT} icon="refresh" label="Retry" on={s(3)} lit={L(2)} d={0.4} />
+
+      {/* 4 · circuit breakers: the breaker, its switch open */}
+      <Node x={R_C[3]} y={R.TOP} icon={I('breaker')} label="Breaker" on={s(4)} lit={L(3)} loop="beat" />
+      <Show on={s(4)} style={{ ...box(R_C[3] - 38, R.BOT - 30, 76, 40), zIndex: 3 }}>
+        <Switch mode="open" live={live} />
+      </Show>
+      <Show on={s(4)} style={{ ...box(R_C[3] - 70, R.BOT + 16, 140, 18), zIndex: 3, ...tag(14) }}>Calls stopped</Show>
+
+      {/* 5 · graceful degradation: a fallback page from cached data */}
+      <Node x={R_C[4]} y={R.TOP} icon="webpage" label="Fallback Page" on={s(5)} lit={L(4)} loop="float" />
+      <Node x={R_C[4]} y={R.BOT} icon="doc" label="Cached Data" on={s(5)} lit={L(4)} d={0.4} />
+
+      {R_RIDES.map((c, i) => <Token key={c} cls={c} on={s(i + 2)} />)}
+    </Frame>
+  )
+}
+
+export const figures: Record<string, Fig> = { F_T19W, F_T22, F_T23, F_T24, F_T25 }
 
 const pc = (v: number) => `${v.toFixed(2)}%`
 /* the failure count: the five crosses arrive one by one, hold, and start again */
