@@ -2,28 +2,31 @@
   "deck": "cloudcomputing/encryption_and_key_management/encryption-and-key-management",
   "slides": {
     "T04-AN": {
-      "status": "skipped"
+      "status": "deleted"
     },
     "T05-AN": {
-      "status": "skipped"
+      "status": "deleted"
     },
     "T07": {
       "status": "deleted"
     },
     "T10-AN": {
-      "status": "skipped"
+      "status": "deleted"
     },
     "T11": {
-      "status": "skipped"
+      "status": "deleted"
     },
     "T18": {
-      "status": "skipped"
+      "status": "deleted"
     },
     "T21-AN": {
-      "status": "skipped"
+      "status": "visible"
+    },
+    "T22": {
+      "status": "deleted"
     },
     "T25-AN": {
-      "status": "skipped"
+      "status": "deleted"
     }
   },
   "threads": {
