@@ -117,6 +117,14 @@
       "author": "Roshni",
       "text": "keep both the images a bit near to each one there is a lot of gap",
       "at": 1796101261358
+    },
+    "mxoi2ygqaa86iw": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T06",
+      "author": "Pallavi",
+      "text": "Declarative IaC states the desired end setup and lets the tool work out the steps; imperative IaC is an ordered script of commands the engineer must get right.\n\n\nudpate the text with this",
+      "at": 1797326987010
     }
   }
 }
