@@ -32,6 +32,14 @@
       "author": "Pallavi",
       "text": "kubectl rollout undo --to-revision=N → kubectl rollout undo deployment/web-deployment --to-revision=N",
       "at": 1795426029366
+    },
+    "mxodgou0jat4k2": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T16",
+      "author": "Pallavi",
+      "text": "the defination text is diffeent from the text given here",
+      "at": 1797319230353
     }
   }
 }
