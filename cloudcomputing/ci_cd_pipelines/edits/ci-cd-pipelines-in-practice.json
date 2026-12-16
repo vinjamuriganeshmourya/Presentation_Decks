@@ -17,6 +17,14 @@
       "author": "Pallavi",
       "text": "stages:\n  - build\n  - test\n  - deploy\n\nchagne in visual",
       "at": 1797423984158
+    },
+    "mxq3vnb4i2bocj": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T06",
+      "author": "Pallavi",
+      "text": "remove the point add the visual in middle",
+      "at": 1797424063727
     }
   }
 }
