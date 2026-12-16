@@ -9,6 +9,14 @@
       "author": "Pallavi",
       "text": "stages:\n  - build\n  - test\n  - deploy\n\nchagne in visual",
       "at": 1797423976384
+    },
+    "mxq3ty04xxra25": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T04",
+      "author": "Pallavi",
+      "text": "stages:\n  - build\n  - test\n  - deploy\n\nchagne in visual",
+      "at": 1797423984158
     }
   }
 }
