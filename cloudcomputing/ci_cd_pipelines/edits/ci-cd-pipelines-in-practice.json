@@ -49,6 +49,14 @@
       "author": "Pallavi",
       "text": "In the left GitHub Copilot box, change this:\n\nbuild:\ntest:\nscan:\ndeploy:\n\nTo this:\n\nCreate a pipeline that builds,\ntests, scans and deploys my app",
       "at": 1797424861045
+    },
+    "mxq4f7xh68br4q": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T20-AN",
+      "author": "Pallavi",
+      "text": "if possible change the body position",
+      "at": 1797424976850
     }
   }
 }
