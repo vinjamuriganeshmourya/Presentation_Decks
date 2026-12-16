@@ -1,0 +1,14 @@
+{
+  "deck": "cloudcomputing/practical_hands_on_building_a_codepipeline_ci_cd_flow_to_ec2/building-a-codepipeline-ci-cd-flow-to-ec2",
+  "slides": {},
+  "threads": {
+    "mxq4ioafcpmybl": {
+      "replies": {},
+      "resolved": false,
+      "slide": "D-LAB",
+      "author": "Pallavi",
+      "text": "change the name of the session as given in sheet\n\n\"Building a CI/CD Pipeline with GitHub Actions\"",
+      "at": 1797425138007
+    }
+  }
+}
