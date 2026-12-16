@@ -1,0 +1,1148 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "CI/CD Pipelines in Practice",
+  "course": "Cloud Computing",
+  "htmlName": "ci-cd-pipelines-in-practice",
+  "previous": {
+   "title": "DevOps & CI/CD Fundamentals",
+   "items": [
+    "DevOps Principles",
+    "The Cloud SDLC",
+    "Version Control & Git Workflows",
+    "Continuous Integration",
+    "Delivery & Artifacts"
+   ]
+  },
+  "agenda": [
+   "Pipeline Anatomy",
+   "Build & Test Stages",
+   "Container Build & Publish",
+   "Security in the Pipeline",
+   "Deployment & AI Assistance"
+  ],
+  "next": "Infrastructure as Code Basics"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 23 : CI/CD Pipelines in Practice"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 22 : DevOps & CI/CD Fundamentals\n1. DevOps Principles: Culture, collaboration & shared ownership; the development-operations divide\n2. The Cloud SDLC: Plan, code, build, test, release, deploy, operate & monitor\n3. Version Control & Git Workflows: Repositories, branches, commits & merges; pull requests & code review; trunk-based vs feature-branch\n4. Continuous Integration: Build & test on every change; fast feedback; cost of a broken main branch\n5. Delivery & Artifacts: Continuous delivery vs continuous deployment; build once & promote; dev, staging & production"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Pipeline Anatomy: Triggers, jobs, steps & runners; workflow definition as code\n2. Build & Test Stages: Linting, unit tests & quality gates; fail-fast behaviour\n3. Container Build & Publish: Building images in the pipeline; publishing to a registry\n4. Security in the Pipeline: Dependency, image & secret scanning; shift-left security\n5. Deployment & AI Assistance: Automated deployment; approval gates & environment protection; AI-drafted workflows & verification practices"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Pipeline Anatomy: Triggers, jobs, steps & runners; workflow definition as code"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Pipeline Anatomy",
+   "title": "Stages At A Glance",
+   "lead": "A pipeline automates the path from a code commit to a running deployment, chaining several stages that each hand off to the next",
+   "points": [
+    {
+     "text": "Trigger: event that starts a pipeline run",
+     "icon": "i3d:bolt"
+    },
+    {
+     "text": "Build and test: compile code and run checks",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "Scan: inspect code and images for issues",
+     "icon": "i3d:scan"
+    },
+    {
+     "text": "Approval: human sign-off before release",
+     "icon": "i3d:stamp"
+    },
+    {
+     "text": "Deploy: push the artifact to an environment",
+     "icon": "i3d:rocket"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T01",
+    "props": {
+     "steps": 5
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.48,
+   "notes": "\"Point to each box in the diagram left to right, naming the stage as the flow passes it. Mention that a failure at any stage stops the pipeline before it reaches deployment.\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "Pipeline Triggers",
+   "title": "What Starts A Run",
+   "lead": "A trigger is the event that starts a pipeline run\nOnce triggered, the pipeline automatically executes the applicable jobs and stages according to its defined conditions",
+   "points": [
+    {
+     "text": "Code push: a commit lands on a watched branch",
+     "icon": "img:images/tech-git.png"
+    },
+    {
+     "text": "Pull request: a proposed change opens or updates",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "Scheduled trigger: pipeline runs on a fixed interval",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Manual trigger: a person starts the run on demand",
+     "icon": "i3d:user"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T02",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Explain that most teams trigger on every push to the main branch for fast feedback. Ask: why would a schedule-based trigger suit a nightly security scan better than a push trigger?\""
+  },
+  {
+   "id": "T02-AN",
+   "layout": "analogy",
+   "label": "Analogy: A motion-sensor light",
+   "kicker": "Pipeline Triggers",
+   "title": "What Starts A Run",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T02Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T02Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A motion-sensor light switches on only when movement is detected, never on its own — just as a pipeline stays idle until its defined trigger event occurs. \"Explain that most teams trigger on every push to the main branch for fast feedback. Ask: why would a schedule-based trigger suit a nightly security scan better than a push trigger?\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Jobs Steps Runners",
+   "title": "Execution Building Blocks",
+   "lead": "Inside each pipeline stage, work is organised into jobs, and every job executes on a runner: the machine that actually runs the commands",
+   "points": [
+    {
+     "text": "Step: one command or action, such as running a linter",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "Job: an ordered group of steps sharing one environment",
+     "icon": "i3d:list"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T03",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Clarify that a step fails independently but stops its job, while a job failing can stop the whole stage. This step-job-runner distinction is a common interview question on CI/CD internals.\""
+  },
+  {
+   "id": "T03-B",
+   "layout": "points",
+   "kicker": "Jobs Steps Runners",
+   "title": "Execution Building Blocks",
+   "points": [
+    {
+     "text": "By default, a failed step stops its job, and dependent jobs are skipped",
+     "icon": "i3d:stop"
+    },
+    {
+     "text": "Runner can be provider-hosted or a self-hosted machine",
+     "icon": "i3d:server"
+    },
+    {
+     "text": "Self-hosted runners suit custom hardware or private networks",
+     "icon": "i3d:chip"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T03B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Clarify that a step fails independently but stops its job, while a job failing can stop the whole stage. This step-job-runner distinction is a common interview question on CI/CD internals.\""
+  },
+  {
+   "id": "T04",
+   "layout": "points",
+   "kicker": "Workflow As Code",
+   "title": "Pipeline In A File",
+   "lead": "Rather than configuring stages by clicking through a console, the pipeline's stages, jobs and steps are written as a YAML file stored in the repository itself",
+   "points": [
+    {
+     "text": "Checked into version control alongside application code",
+     "icon": "img:images/tech-git.png"
+    },
+    {
+     "text": "Changes reviewed through the same pull-request process",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "Same file runs the same defined steps on every trigger",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Mistakes are visible as a diff, not a lost click path",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "A_T04",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "litSync": false,
+   "buildS": 0.6,
+   "notes": "\"Say that a console-configured pipeline cannot be reviewed or rolled back, while a YAML pipeline can. Point out this is why pipeline-as-code is considered a DevOps best practice.\""
+  },
+  {
+   "id": "T04-AN",
+   "layout": "analogy",
+   "label": "Analogy: A written recipe",
+   "kicker": "Workflow As Code",
+   "title": "Pipeline In A File",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T04Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T04Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A written recipe gives any cook the same dish regardless of who is cooking — just as a workflow file runs the same steps regardless of who triggered the pipeline. \"Say that a console-configured pipeline cannot be reviewed or rolled back, while a YAML pipeline can. Point out this is why pipeline-as-code is considered a DevOps best practice.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "Build & Test Stages: Linting, unit tests & quality gates; fail-fast behaviour"
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Build And Test Stages",
+   "title": "What Each Step Checks",
+   "lead": "After the pipeline triggers, the build job runs a sequence of steps that catch problems before code ever reaches a server\nEach step adds a stricter check than the one before it",
+   "points": [
+    {
+     "text": "Dependency install",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Linting",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Unit tests",
+     "icon": "i3d:checklist"
+    },
+    {
+     "text": "Quality gate",
+     "icon": "i3d:gate"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T06",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Walk through the four steps in order, noting each is stricter than the last. Mention any failing step stops the pipeline immediately.\""
+  },
+  {
+   "id": "T07",
+   "layout": "points",
+   "kicker": "Linting Catches Style",
+   "title": "Static Code Analysis",
+   "lead": "Linting runs a static analysis tool over source files without executing them, flagging syntax errors, unused variables and style violations before a build spends time running tests",
+   "points": [
+    {
+     "text": "HTML and CSS linting checks markup structure and selectors",
+     "icon": "img:images/tech-html5.svg"
+    },
+    {
+     "text": "JavaScript linting flags undeclared variables and unreachable code",
+     "icon": "img:images/tech-javascript.png"
+    },
+    {
+     "text": "Runs in seconds, with no server or container needed yet",
+     "icon": "i3d:stopwatch"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T07",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Explain linting as the cheapest, fastest check in the stage. Point out it runs before any test execution begins. Note the interview point: linting is static, unit testing is dynamic.\""
+  },
+  {
+   "id": "T07-AN",
+   "layout": "analogy",
+   "label": "Analogy: A building inspector",
+   "kicker": "Linting Catches Style",
+   "title": "Static Code Analysis",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "H_T07Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "H_T07Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A building inspector checks a building's structure and safety before people start using it — just as linting checks code for potential issues before it is executed. \"Explain linting as the cheapest, fastest check in the stage. Point out it runs before any test execution begins. Note the interview point: linting is static, unit testing is dynamic.\""
+  },
+  {
+   "id": "T08",
+   "layout": "points",
+   "kicker": "Verifying Correctness",
+   "title": "Tests And Thresholds",
+   "lead": "A unit test checks one small piece of logic in isolation, confirming it returns the expected output before the application is packaged\nA quality gate then reads those results against a pass threshold",
+   "points": [
+    {
+     "text": "Test script exit code: zero means pass, nonzero fails the build",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "Quality gate: requires all tests green plus a coverage minimum",
+     "icon": "i3d:gate"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T08",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Explain the quality gate as an automated judge reading a script's exit code, not a person reviewing manually. Exam hook: a quality gate is the policy, the unit test is the data it reads.\""
+  },
+  {
+   "id": "T08-B",
+   "layout": "points",
+   "kicker": "Verifying Correctness",
+   "title": "Tests And Thresholds",
+   "points": [
+    {
+     "text": "Threshold example: coverage below 80 percent blocks the gate",
+     "icon": "i3d:meter"
+    },
+    {
+     "text": "Gate failure halts the job before the build stage continues",
+     "icon": "i3d:stop"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T08B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Explain the quality gate as an automated judge reading a script's exit code, not a person reviewing manually. Exam hook: a quality gate is the policy, the unit test is the data it reads.\""
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Fail-Fast Behaviour",
+   "title": "Stopping Early Saves Cost",
+   "lead": "Fail-fast means the pipeline stops at the first failing step instead of continuing toward build and deployment with broken code\nCatching an error at the lint or test step is far cheaper than catching it after deployment",
+   "points": [
+    {
+     "text": "Cheapest checks run first: lint, then unit tests, then image build",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "A failed stage blocks every later stage automatically",
+     "icon": "i3d:stop"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T09",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Tie this back to the cost of a broken main branch raised earlier. Emphasise ordering checks cheapest-to-expensive as the design reason for fail-fast. Ask why linting sits before unit tests in most pipelines.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "points",
+   "kicker": "Fail-Fast Behaviour",
+   "title": "Stopping Early Saves Cost",
+   "points": [
+    {
+     "text": "A post-deployment fix may need a rollback or a new fix, plus another pipeline run",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Protects the shared main branch from broken artifacts",
+     "icon": "i3d:branch"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "B_T09B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Tie this back to the cost of a broken main branch raised earlier. Emphasise ordering checks cheapest-to-expensive as the design reason for fail-fast. Ask why linting sits before unit tests in most pipelines.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "Container Build & Publish: Building images in the pipeline; publishing to a registry"
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Build And Publish",
+   "title": "Two Pipeline Phases",
+   "lead": "Once tests pass, the pipeline packages the application into a container image and makes that image available for deployment",
+   "points": [
+    {
+     "text": "Build phase: pipeline runs the Docker build from the committed Dockerfile",
+     "icon": "img:images/tech-docker.svg"
+    },
+    {
+     "text": "Publish phase: the finished image is pushed to a container registry",
+     "icon": "i3d:upload"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T10",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Point out this stage only runs once quality gates pass. Say plainly: the pipeline now turns source code into a runnable artifact. Interview hook: ask why building happens after testing, not before.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Building The Image",
+   "title": "Pipeline Build Step",
+   "lead": "The build step runs the same Dockerfile a developer would use locally, inside an isolated, container-capable build environment",
+   "points": [
+    {
+     "text": "Build environment must itself be able to run Docker commands",
+     "icon": "img:images/tech-docker.svg"
+    },
+    {
+     "text": "A new image is built on each run; unchanged layers may come from cache",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "Build output is a local image, not yet reachable outside the job",
+     "icon": "i3d:image"
+    },
+    {
+     "text": "Consistent build environment avoids a works-on-my-machine mismatch",
+     "icon": "i3d:laptop"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T11",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "litSync": false,
+   "buildS": 0.6,
+   "notes": "\"Explain the build job needs the same Docker engine capability the earlier container session used, just running headlessly. Point at the Dockerfile-to-image arrow. Interview hook: why must the build machine itself support running containers.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "Security in the Pipeline: Dependency, image & secret scanning; shift-left security"
+  },
+  {
+   "id": "T14",
+   "layout": "points",
+   "kicker": "Pipeline Security Scans",
+   "title": "Three Scan Types",
+   "lead": "Shift-left security means catching a vulnerability while code is still being built, not after it reaches production, because a fix during review costs far less than one in a live deployment",
+   "points": [
+    {
+     "text": "Dependency scanning: checks third-party libraries for known flaws",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Image scanning: checks the built container for vulnerable packages",
+     "icon": "i3d:container"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T14",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Open by naming the three scan types together before detailing any one. Say shift-left plainly: push security checks earlier, not after release. Exam hook: shift-left is why security findings block a build, not a running system.\""
+  },
+  {
+   "id": "T14-B",
+   "layout": "points",
+   "kicker": "Pipeline Security Scans",
+   "title": "Three Scan Types",
+   "points": [
+    {
+     "text": "Secret scanning: catches hardcoded keys and passwords before merge",
+     "icon": "i3d:key"
+    },
+    {
+     "text": "All three can run before deployment; secret scanning can also run pre-commit",
+     "icon": "i3d:shield"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "C_T14B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Open by naming the three scan types together before detailing any one. Say shift-left plainly: push security checks earlier, not after release. Exam hook: shift-left is why security findings block a build, not a running system.\""
+  },
+  {
+   "id": "T15",
+   "layout": "lead",
+   "kicker": "Dependency & Image Scans",
+   "title": "Scanning Code And Images",
+   "lead": "Dependency scanning checks every library the build pulls in against known-vulnerability databases, called CVE (Common Vulnerabilities and Exposures) records\nImage scanning applies the same check to the built container, including its base OS packages",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "D_T15",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1100,
+   "figH": 300,
+   "buildS": 0.65,
+   "notes": "\"Expand CVE on first use and keep the two scans parallel. Point out that image scanning also catches flaws baked into the base image itself, not just the application code. Exam hook: interviewers often ask what differs between scanning source and scanning a built image.\""
+  },
+  {
+   "id": "T15-B",
+   "layout": "points",
+   "kicker": "Dependency & Image Scans",
+   "title": "Scanning Code And Images",
+   "points": [
+    {
+     "text": "CVE record: a public, numbered entry describing one known flaw",
+     "icon": "i3d:bug"
+    },
+    {
+     "text": "Dependency scan runs against package manifests before the build step",
+     "icon": "i3d:doc"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "D_T15B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Expand CVE on first use and keep the two scans parallel. Point out that image scanning also catches flaws baked into the base image itself, not just the application code. Exam hook: interviewers often ask what differs between scanning source and scanning a built image.\""
+  },
+  {
+   "id": "T15-C",
+   "layout": "points",
+   "kicker": "Dependency & Image Scans",
+   "title": "Scanning Code And Images",
+   "points": [
+    {
+     "text": "Image scan runs after the Docker build, before registry push",
+     "icon": "img:images/tech-docker.svg"
+    },
+    {
+     "text": "A gate can be set to stop the pipeline on a critical finding",
+     "icon": "i3d:gate"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "D_T15C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Expand CVE on first use and keep the two scans parallel. Point out that image scanning also catches flaws baked into the base image itself, not just the application code. Exam hook: interviewers often ask what differs between scanning source and scanning a built image.\""
+  },
+  {
+   "id": "T15-AN",
+   "layout": "analogy",
+   "label": "Analogy: A security guard",
+   "kicker": "Dependency & Image Scans",
+   "title": "Scanning Code And Images",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T15Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T15Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A security guard checks every item entering a building against a list of prohibited items before allowing it inside — just as dependency and image scanning check software components for known vulnerabilities before deployment. \"Expand CVE on first use and keep the two scans parallel. Point out that image scanning also catches flaws baked into the base image itself, not just the application code. Exam hook: interviewers often ask what differs between scanning source and scanning a built image.\""
+  },
+  {
+   "id": "T16",
+   "layout": "points",
+   "kicker": "Secret Scanning",
+   "title": "Catching Leaked Credentials",
+   "lead": "Secret scanning searches code, commit history and configuration files for patterns such as API keys and access tokens, because a leaked key in a public repository can be exploited within minutes",
+   "points": [
+    {
+     "text": "Pre-commit hook: blocks a commit containing a matched secret pattern",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "CI-stage scan: checks new commits or the full repository during a pipeline run",
+     "icon": "i3d:scan"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T16",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Stress that deleting the line is not enough once a secret has been pushed; the credential itself must be revoked. Point at the highlighted line as the kind of pattern a scanner matches. Exam hook: why git history must be scanned, not only the latest commit.\""
+  },
+  {
+   "id": "T16-B",
+   "layout": "points",
+   "kicker": "Secret Scanning",
+   "title": "Catching Leaked Credentials",
+   "points": [
+    {
+     "text": "Detects access keys, database passwords, certificates left in plaintext",
+     "icon": "i3d:password"
+    },
+    {
+     "text": "Remediation requires revoking the exposed credential, not just deleting the line",
+     "icon": "i3d:key"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T16B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Stress that deleting the line is not enough once a secret has been pushed; the credential itself must be revoked. Point at the highlighted line as the kind of pattern a scanner matches. Exam hook: why git history must be scanned, not only the latest commit.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "Deployment & AI Assistance: Automated deployment; approval gates & environment protection; AI-drafted workflows & verification practices"
+  },
+  {
+   "id": "T17",
+   "layout": "points",
+   "kicker": "Automated Deployment",
+   "title": "Pushing The Artifact",
+   "lead": "Pushing a build onto a server by hand is slow and inconsistent\nAutomated deployment is the pipeline stage that installs the tested artifact onto the target environment automatically, every time",
+   "points": [
+    {
+     "text": "Pulls the verified artifact from the build stage output",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Deploys the new version using the configured deployment strategy",
+     "icon": "i3d:rocket"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T17",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Explain deployment as the action stage, distinct from build and test. Point out that the health check and rollback are what make it safe to automate. Interview hook: ask why deployment needs its own health check if tests already passed.\""
+  },
+  {
+   "id": "T17-B",
+   "layout": "points",
+   "kicker": "Automated Deployment",
+   "title": "Pushing The Artifact",
+   "points": [
+    {
+     "text": "Routes traffic to the new version after it is ready",
+     "icon": "i3d:router"
+    },
+    {
+     "text": "Runs a health check before marking deployment successful",
+     "icon": "i3d:heartbeat"
+    },
+    {
+     "text": "Rolls back if the health check fails, where the deploy tool supports it (for example CodeDeploy)",
+     "icon": "img:images/aws-codedeploy.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T17B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Explain deployment as the action stage, distinct from build and test. Point out that the health check and rollback are what make it safe to automate. Interview hook: ask why deployment needs its own health check if tests already passed.\""
+  },
+  {
+   "id": "T17-AN",
+   "layout": "analogy",
+   "label": "Analogy: An automatic train system",
+   "kicker": "Automated Deployment",
+   "title": "Pushing The Artifact",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T17Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T17Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: An automatic train system follows a predefined schedule and checks track signals before allowing a train to proceed — just as automated deployment follows predefined steps and checks application health before marking the deployment successful. \"Explain deployment as the action stage, distinct from build and test. Point out that the health check and rollback are what make it safe to automate. Interview hook: ask why deployment needs its own health check if tests already passed.\""
+  },
+  {
+   "id": "T18",
+   "layout": "lead",
+   "kicker": "Approval Gates",
+   "title": "Human Checkpoint Added",
+   "lead": "Letting every passing build reach production unattended removes any human judgement from high-impact releases\nAn approval gate is a pipeline stage that pauses execution until an authorised person approves the pending change",
+   "leadW": 1110,
+   "figure": {
+    "type": "custom",
+    "name": "E_T18",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1100,
+   "figH": 290,
+   "buildS": 0.65,
+   "notes": "\"Show where this sits: a manual approval action placed between the build and deploy stages. Stress that this is a deliberate pause, not a failure state. Interview hook: ask why production deployment is not fully automated end to end.\""
+  },
+  {
+   "id": "T18-B",
+   "layout": "points",
+   "kicker": "Approval Gates",
+   "title": "Human Checkpoint Added",
+   "points": [
+    {
+     "text": "Pipeline halts and can notify approvers if a notification, such as Amazon SNS, is set up",
+     "icon": "img:images/aws-sns.svg"
+    },
+    {
+     "text": "Approver reviews the build, commit and target environment",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T18B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Show where this sits: a manual approval action placed between the build and deploy stages. Stress that this is a deliberate pause, not a failure state. Interview hook: ask why production deployment is not fully automated end to end.\""
+  },
+  {
+   "id": "T18-C",
+   "layout": "points",
+   "kicker": "Approval Gates",
+   "title": "Human Checkpoint Added",
+   "points": [
+    {
+     "text": "Approving the request resumes the pipeline toward deployment",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "An unanswered request times out and fails the stage",
+     "icon": "i3d:hourglass"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "E_T18C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Show where this sits: a manual approval action placed between the build and deploy stages. Stress that this is a deliberate pause, not a failure state. Interview hook: ask why production deployment is not fully automated end to end.\""
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "Environment Protection",
+   "title": "Guarding Deploy Targets",
+   "lead": "An approval gate protects one stage; environment protection rules extend the same idea to the target itself, restricting which code and which people can reach a sensitive environment such as production",
+   "points": [
+    {
+     "text": "Required reviewers: a listed reviewer must approve before the deployment job runs",
+     "icon": "i3d:users"
+    },
+    {
+     "text": "Wait timer: forces a fixed delay before deployment starts",
+     "icon": "i3d:stopwatch"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "F_T19",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 560,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Point to where these rules are configured — the environment settings of the pipeline tool, separate from the pipeline definition itself. Give the example of production requiring two reviewers while staging needs none. Interview hook: ask why secrets are scoped per environment rather than shared. In GitHub Actions these rules live under Environments; in AWS CodePipeline the closest controls are the manual approval action and IAM permissions on the deploy role.\""
+  },
+  {
+   "id": "T19-B",
+   "layout": "points",
+   "kicker": "Environment Protection",
+   "title": "Guarding Deploy Targets",
+   "points": [
+    {
+     "text": "Branch restriction: only an allowed branch may deploy to that environment",
+     "icon": "i3d:branch"
+    },
+    {
+     "text": "Secret scoping: production credentials are made available only to authorised deployment environments",
+     "icon": "i3d:key"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "F_T19B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 560,
+   "note": {
+    "text": "In GitHub Actions, these rules are set under Environments",
+    "tone": "info",
+    "bg": "blue"
+   },
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Point to where these rules are configured — the environment settings of the pipeline tool, separate from the pipeline definition itself. Give the example of production requiring two reviewers while staging needs none. Interview hook: ask why secrets are scoped per environment rather than shared. In GitHub Actions these rules live under Environments; in AWS CodePipeline the closest controls are the manual approval action and IAM permissions on the deploy role.\""
+  },
+  {
+   "id": "T20",
+   "layout": "lead",
+   "kicker": "AI-Drafted Workflows",
+   "title": "Assistants Write Pipelines",
+   "lead": "Writing every pipeline stage's syntax by hand is repetitive and error-prone across build tools\nAn AI-drafted workflow is a pipeline file an AI assistant, such as GitHub Copilot, generates from a plain description of the needed stages",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "F_T20",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1100,
+   "figH": 290,
+   "buildS": 0.65,
+   "notes": "\"Mention that this AI assistance speeds up writing a buildspec or workflow file but does not replace understanding what each stage does. Point out that the engineer's name goes on the merged file, not the assistant's. Interview hook: ask what must still be verified after an AI drafts a workflow.\""
+  },
+  {
+   "id": "T20-B",
+   "layout": "points",
+   "kicker": "AI-Drafted Workflows",
+   "title": "Assistants Write Pipelines",
+   "points": [
+    {
+     "text": "Assistant proposes stage order: build, test, scan, deploy",
+     "icon": "i3d:list"
+    },
+    {
+     "text": "Draft includes a starting buildspec or workflow YAML skeleton",
+     "icon": "i3d:doc"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "F_T20B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Mention that this AI assistance speeds up writing a buildspec or workflow file but does not replace understanding what each stage does. Point out that the engineer's name goes on the merged file, not the assistant's. Interview hook: ask what must still be verified after an AI drafts a workflow.\""
+  },
+  {
+   "id": "T20-C",
+   "layout": "points",
+   "kicker": "AI-Drafted Workflows",
+   "title": "Assistants Write Pipelines",
+   "points": [
+    {
+     "text": "Human still fills in project-specific commands and resource names",
+     "icon": "i3d:user"
+    },
+    {
+     "text": "Draft speed trades off against accuracy and logic risk",
+     "icon": "i3d:scale"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "F_T20C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 520,
+   "pointsLoop": 2.5,
+   "figSync": false,
+   "buildS": 0.5,
+   "notes": "\"Mention that this AI assistance speeds up writing a buildspec or workflow file but does not replace understanding what each stage does. Point out that the engineer's name goes on the merged file, not the assistant's. Interview hook: ask what must still be verified after an AI drafts a workflow.\""
+  },
+  {
+   "id": "T20-AN",
+   "layout": "analogy",
+   "label": "Analogy: A GPS suggests a route",
+   "kicker": "AI-Drafted Workflows",
+   "title": "Assistants Write Pipelines",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "I_T20Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "I_T20Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A GPS suggests a route based on the destination, but the driver checks road conditions and decides whether the route is safe to follow — just as an AI assistant drafts a pipeline workflow, but a developer must verify it before using it. \"Mention that this AI assistance speeds up writing a buildspec or workflow file but does not replace understanding what each stage does. Point out that the engineer's name goes on the merged file, not the assistant's. Interview hook: ask what must still be verified after an AI drafts a workflow.\""
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Pipeline Anatomy: Triggers, jobs, steps & runners; workflow definition as code\n2. Build & Test Stages: Linting, unit tests & quality gates; fail-fast behaviour\n3. Container Build & Publish: Building images in the pipeline; publishing to a registry\n4. Security in the Pipeline: Dependency, image & secret scanning; shift-left security\n5. Deployment & AI Assistance: Automated deployment; approval gates & environment protection; AI-drafted workflows & verification practices"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Infrastructure as Code Basics"
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}

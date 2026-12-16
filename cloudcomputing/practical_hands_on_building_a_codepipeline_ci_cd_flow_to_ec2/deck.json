@@ -1,0 +1,440 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Building a CodePipeline CI/CD Flow to EC2",
+  "course": "Cloud Computing",
+  "htmlName": "building-a-codepipeline-ci-cd-flow-to-ec2",
+  "labDeck": true
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "D-LAB",
+   "layout": "breaker",
+   "index": 6,
+   "lab": true,
+   "kicker": "Practical Hands-On",
+   "title": "Building a CodePipeline CI/CD Flow to EC2"
+  },
+  {
+   "id": "P22",
+   "layout": "lead",
+   "kicker": "The Practical Goal",
+   "title": "Pipeline To EC2",
+   "lead": "This practical builds a pipeline that takes a static website from a local folder to a running container on EC2, triggered by a GitHub push",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "K_P22",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1000,
+   "figH": 320,
+   "buildS": 0.65,
+   "notes": "Practical overview (TR Slide 22, paragraph 1)."
+  },
+  {
+   "id": "P22-B",
+   "layout": "lead",
+   "kicker": "The Practical Goal",
+   "title": "Pipeline To EC2",
+   "lead": "The pipeline runs four stages: Source (GitHub), Build (CodeBuild validates the files, runs the test script, builds the image and pushes it to ECR), Manual Approval, and Deploy (an EC2 Deploy action uses AWS Systems Manager to run a script on the EC2 instance, which pulls the image and starts the container)",
+   "leadW": 1060,
+   "figure": {
+    "type": "custom",
+    "name": "K_P22B",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figW": 1100,
+   "figH": 280,
+   "buildS": 0.65,
+   "notes": "Practical overview (TR Slide 22, paragraph 2)."
+  },
+  {
+   "id": "P22-C",
+   "layout": "lead",
+   "kicker": "The Practical Goal",
+   "title": "Pipeline To EC2",
+   "lead": "A GitHub repository, an ECR image registry, an EC2 server with IAM roles, a CodeBuild project and a CodePipeline with a manual approval stage are needed first",
+   "leadW": 1000,
+   "figure": {
+    "type": "custom",
+    "name": "K_P22C",
+    "props": {
+     "steps": 5
+    }
+   },
+   "figW": 1100,
+   "figH": 300,
+   "buildS": 0.65,
+   "notes": "Practical overview (TR Slide 22, paragraph 3)."
+  },
+  {
+   "id": "P23",
+   "layout": "lead",
+   "kicker": "Major Steps",
+   "title": "End To End Flow",
+   "figure": {
+    "type": "custom",
+    "name": "K_P23",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "text": "Create the static site, Dockerfile, test script, deployment scripts and buildspec locally, make the scripts executable, run the test script locally, then push everything to GitHub",
+       "icon": "img:images/tech-github.png"
+      },
+      {
+       "text": "Create a private ECR repository to hold the built image",
+       "icon": "img:images/aws-ecr.svg"
+      },
+      {
+       "text": "Launch an EC2 instance (SSH from My IP only, HTTP open), install Docker, and ensure the SSM Agent is installed and running",
+       "icon": "img:images/aws-ec2.svg"
+      }
+     ],
+     "start": 1
+    }
+   },
+   "figW": 1100,
+   "figH": 420,
+   "notes": "Practical steps 1-3 (TR Slide 23)."
+  },
+  {
+   "id": "P23-B",
+   "layout": "lead",
+   "kicker": "Major Steps",
+   "title": "End To End Flow",
+   "figure": {
+    "type": "custom",
+    "name": "K_P23",
+    "props": {
+     "steps": 2,
+     "items": [
+      {
+       "text": "Attach IAM roles: EC2 pulls images from ECR and accesses SSM and S3; CodeBuild pushes images to ECR; CodePipeline gets permission to send SSM commands",
+       "icon": "img:images/aws-iam.svg"
+      },
+      {
+       "text": "Create a CodeBuild project (privileged mode, so Docker works) using `buildspec.yml`: it installs tools, validates the files, runs the test script, builds and tags the image, pushes it to ECR and outputs the deployment files as the build artifact",
+       "icon": "img:images/aws-codebuild.svg"
+      }
+     ],
+     "start": 4
+    }
+   },
+   "figW": 1100,
+   "figH": 420,
+   "notes": "Practical steps 4-5 (TR Slide 23)."
+  },
+  {
+   "id": "P23-C",
+   "layout": "lead",
+   "kicker": "Major Steps",
+   "title": "End To End Flow",
+   "figure": {
+    "type": "custom",
+    "name": "K_P23",
+    "props": {
+     "steps": 2,
+     "items": [
+      {
+       "text": "Create a CodePipeline with a Source stage (GitHub, main branch), a Build stage (CodeBuild), a Manual Approval stage and a Deploy stage",
+       "icon": "img:images/aws-codepipeline.svg"
+      },
+      {
+       "text": "Configure the EC2 Deploy action (not CodeDeploy): input BuildArtifact, the server chosen by its Name tag, a target directory, and `scripts/deploy.sh` as the post-script that pulls the image from ECR and starts the container",
+       "icon": "img:images/aws-systems-manager.svg"
+      }
+     ],
+     "start": 6
+    }
+   },
+   "figW": 1100,
+   "figH": 420,
+   "notes": "Practical steps 6-7 (TR Slide 23)."
+  },
+  {
+   "id": "P23-D",
+   "layout": "lead",
+   "kicker": "Major Steps",
+   "title": "End To End Flow",
+   "figure": {
+    "type": "custom",
+    "name": "K_P23",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "text": "Run the pipeline once, approve the deployment and verify the site at the EC2 public IP",
+       "icon": "i3d:stamp"
+      },
+      {
+       "text": "Edit the page and push to GitHub, confirm the pipeline starts automatically, approve it and verify the updated site",
+       "icon": "i3d:refresh"
+      },
+      {
+       "text": "Clean up the EC2 instance, pipeline, build project, ECR repository and the pipeline's S3 artifact bucket to avoid charges",
+       "icon": "i3d:trash"
+      }
+     ],
+     "start": 8
+    }
+   },
+   "figW": 1100,
+   "figH": 420,
+   "notes": "Practical steps 8-10 (TR Slide 23)."
+  },
+  {
+   "id": "P24",
+   "layout": "screenshot",
+   "kicker": "Local Site Setup",
+   "title": "Site And ECR Created",
+   "step": {
+    "text": "Learning page running locally with three course cards and a button",
+    "icon": "i3d:webpage"
+   },
+   "image": "images/tr24-local-site.png",
+   "rings": [
+    [
+     208,
+     360,
+     1352,
+     148
+    ],
+    [
+     760,
+     580,
+     248,
+     100
+    ]
+   ],
+   "notes": "TR Slide 24, capture 1."
+  },
+  {
+   "id": "P24-B",
+   "layout": "screenshot",
+   "kicker": "Local Site Setup",
+   "title": "Site And ECR Created",
+   "step": {
+    "text": "ECR console creating a private repository named session23-cicd-demo",
+    "icon": "img:images/aws-ecr.svg"
+   },
+   "image": "images/tr24-ecr-create-repo.png",
+   "rings": [
+    [
+     446,
+     182,
+     184,
+     30
+    ]
+   ],
+   "notes": "TR Slide 24, capture 2 (account id blurred).",
+   "note": {
+    "text": "The private registry is where the pipeline pushes the image and where the EC2 server later pulls it from",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "P25",
+   "layout": "screenshot",
+   "kicker": "Server And Roles",
+   "title": "EC2 Access Ready",
+   "step": {
+    "text": "Modify IAM role dialog attaching Session23-EC2-Role to the instance",
+    "icon": "img:images/aws-iam.svg"
+   },
+   "image": "images/tr25-modify-iam-role.png",
+   "rings": [
+    [
+     52,
+     266,
+     140,
+     22,
+     "band"
+    ]
+   ],
+   "notes": "TR Slide 25, capture 1 (instance id blurred).",
+   "note": {
+    "text": "This role lets the EC2 instance pull the image from the registry, which the deploy script depends on",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "P25-B",
+   "layout": "screenshot",
+   "kicker": "Server And Roles",
+   "title": "EC2 Access Ready",
+   "step": {
+    "text": "Fleet Manager showing one managed node online and running",
+    "icon": "img:images/aws-systems-manager.svg"
+   },
+   "image": "images/tr25-fleet-manager.png",
+   "rings": [
+    [
+     22,
+     448,
+     172,
+     28
+    ],
+    [
+     214,
+     628,
+     80,
+     22
+    ],
+    [
+     986,
+     628,
+     66,
+     22
+    ]
+   ],
+   "notes": "TR Slide 25, capture 2 (account, name, node and image ids blurred)."
+  },
+  {
+   "id": "P26",
+   "layout": "screenshot",
+   "kicker": "Pipeline Stages",
+   "title": "Build And Approval",
+   "step": {
+    "text": "CodePipeline showing Source and Build stages both succeeded",
+    "icon": "img:images/aws-codepipeline.svg"
+   },
+   "image": "images/tr26-source-build-succeeded.png",
+   "rings": [
+    [
+     148,
+     363,
+     84,
+     26
+    ],
+    [
+     599,
+     363,
+     96,
+     26
+    ]
+   ],
+   "notes": "TR Slide 26, capture 1 (execution and commit ids blurred).",
+   "note": {
+    "text": "If linting or the test script had failed, the Build stage would stop here instead of reaching approval",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "P26-B",
+   "layout": "screenshot",
+   "kicker": "Pipeline Stages",
+   "title": "Build And Approval",
+   "step": {
+    "text": "Edit Approval stage with a manual approval action named Approve-Deployment",
+    "icon": "img:images/aws-codepipeline.svg"
+   },
+   "image": "images/tr26-edit-approval.png",
+   "rings": [
+    [
+     130,
+     356,
+     176,
+     54
+    ]
+   ],
+   "notes": "TR Slide 26, capture 2.",
+   "note": {
+    "text": "This approval gate holds the pipeline until someone reviews and approves the release",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "P27",
+   "layout": "screenshot",
+   "kicker": "Deployment Verified",
+   "title": "Live On EC2",
+   "step": {
+    "text": "Pipeline execution with Source, Build, Approval and Deploy all succeeded",
+    "icon": "img:images/aws-codepipeline.svg"
+   },
+   "image": "images/tr27-pipeline-all-succeeded.png",
+   "rings": [
+    [
+     140,
+     255,
+     72,
+     22
+    ],
+    [
+     528,
+     255,
+     60,
+     22
+    ],
+    [
+     916,
+     255,
+     88,
+     22
+    ],
+    [
+     1306,
+     255,
+     72,
+     22
+    ]
+   ],
+   "notes": "TR Slide 27, capture 1 (execution id blurred)."
+  },
+  {
+   "id": "P27-B",
+   "layout": "screenshot",
+   "kicker": "Deployment Verified",
+   "title": "Live On EC2",
+   "step": {
+    "text": "Browser showing the updated learning page live on the EC2 public IP",
+    "icon": "i3d:globe"
+   },
+   "image": "images/tr27-updated-site.png",
+   "rings": [
+    [
+     222,
+     13,
+     88,
+     20
+    ],
+    [
+     460,
+     140,
+     768,
+     48
+    ]
+   ],
+   "notes": "TR Slide 27, capture 2 (public IP blurred).",
+   "note": {
+    "text": "Expected result: a change pushed to GitHub, approved, and automatically running on the server",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
