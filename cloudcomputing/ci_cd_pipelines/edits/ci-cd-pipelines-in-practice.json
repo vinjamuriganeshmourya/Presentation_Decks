@@ -41,6 +41,14 @@
       "author": "Pallavi",
       "text": "slide 25 and 26 jsut add the names don't add the discitpiotn in points",
       "at": 1797424424592
+    },
+    "mxq4cqmet69tcb": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T20",
+      "author": "Pallavi",
+      "text": "In the left GitHub Copilot box, change this:\n\nbuild:\ntest:\nscan:\ndeploy:\n\nTo this:\n\nCreate a pipeline that builds,\ntests, scans and deploys my app",
+      "at": 1797424861045
     }
   }
 }
