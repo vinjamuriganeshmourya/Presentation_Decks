@@ -44,7 +44,7 @@
     },
     "mxq4cqmet69tcb": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T20",
       "author": "Pallavi",
       "text": "In the left GitHub Copilot box, change this:\n\nbuild:\ntest:\nscan:\ndeploy:\n\nTo this:\n\nCreate a pipeline that builds,\ntests, scans and deploys my app",
