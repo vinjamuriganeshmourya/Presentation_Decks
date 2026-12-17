@@ -1,9 +1,9 @@
 {
  "engine": 1,
  "meta": {
-  "title": "Building a CodePipeline CI/CD Flow to EC2",
+  "title": "Building a CI/CD Pipeline with GitHub Actions",
   "course": "Cloud Computing",
-  "htmlName": "building-a-codepipeline-ci-cd-flow-to-ec2",
+  "htmlName": "building-a-ci-cd-pipeline-with-github-actions",
   "labDeck": true
  },
  "slides": [
@@ -17,7 +17,7 @@
    "index": 6,
    "lab": true,
    "kicker": "Practical Hands-On",
-   "title": "Building a CodePipeline CI/CD Flow to EC2"
+   "title": "Building a CI/CD Pipeline with GitHub Actions"
   },
   {
    "id": "P22",

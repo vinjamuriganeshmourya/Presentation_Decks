@@ -631,12 +631,8 @@
      "icon": "i3d:refresh"
     },
     {
-     "text": "Deployment automatically creates and owns its ReplicaSet (keeps a fixed number of pod copies running)",
+     "text": "Deployment automatically creates and owns its ReplicaSet",
      "icon": "img:images/k8s-rs.svg"
-    },
-    {
-     "text": "Reconciliation loop (check-and-fix cycle) repeatedly compares actual pod count against desired count",
-     "icon": "i3d:refresh"
     }
    ],
    "figure": {
@@ -647,7 +643,7 @@
     }
    },
    "figH": 360,
-   "pointsW": 620,
+   "pointsW": 520,
    "notes": "\"Explain the shift from issuing commands to declaring an outcome, using the thermostat picture. Interview angle: why does Kubernetes favour declarative over imperative management?\""
   },
   {
@@ -655,14 +651,14 @@
    "layout": "points",
    "kicker": "ReplicaSet Mechanism",
    "title": "Reconciliation Loop",
-   "lead": "A declared target needs an enforcer: the ReplicaSet controller is the continuously running loop that keeps the live pod count equal to what the Deployment declared",
+   "lead": "A declared target needs an enforcer: the ReplicaSet (keeps a fixed number of pod copies running) controller is the continuously running loop that keeps the live pod count equal to what the Deployment declared",
    "points": [
     {
      "text": "Label selector decides which running pods belong to this set",
      "icon": "i3d:tag"
     },
     {
-     "text": "Reconciliation loop repeatedly compares actual pod count against desired count",
+     "text": "Reconciliation loop (check-and-fix cycle) repeatedly compares actual pod count against desired count",
      "icon": "i3d:refresh"
     },
     {
@@ -678,7 +674,7 @@
     }
    },
    "figH": 360,
-   "pointsW": 520,
+   "pointsW": 620,
    "notes": "\"Stress that the comparison runs continuously in the background, not once at creation. Mention the label selector is how the controller recognises its own pods. Exam hook: ask what happens if a pod's labels are edited manually.\""
   },
   {

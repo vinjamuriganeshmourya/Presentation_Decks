@@ -35,7 +35,7 @@
     { "title": "Kubernetes in Practice", "folder": "kubernetes_in_practice" },
     { "title": "DevOps & CI/CD", "folder": "devops_and_ci_cd_fundamentals" },
     { "title": "CI/CD Pipelines", "folder": "ci_cd_pipelines" },
-    { "title": "Building a CodePipeline CI/CD Flow to EC2", "folder": "practical_hands_on_building_a_codepipeline_ci_cd_flow_to_ec2" },
+    { "title": "Building a CI/CD Pipeline with GitHub Actions", "folder": "practical_hands_on_building_a_ci_cd_pipeline_with_github_actions" },
     { "title": "Infrastructure as Code", "folder": "infrastructure_as_code" },
     { "title": "Advanced IaC & Governance", "folder": null },
     { "title": "Deployment Strategies & Rollback", "folder": "deployment_strategies_and_rollback" },

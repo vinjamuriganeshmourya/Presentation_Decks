@@ -15,8 +15,7 @@ import dockerMark from '../images/tech-docker.svg'
  *   slide 22 C_T10   566 x 380  Build panel (Dockerfile -> Docker build) -> Image -> push -> Registry -> Deploy (2, litAt)
  *   slide 23 C_T11   566 x 380  a dashed Build Job: Dockerfile -> Docker -> Local Image (+ cached layers), the image
  *                               kept inside the job, the developer's machine using the same Dockerfile (4, no lit point)
- *   slide 25 C_T14   566 x 380  Build -> Test -> three scan checkpoints (Dependency / Image / Secret) -> Deploy (2, litAt)
- *   slide 26 C_T14B  566 x 380  the same strip; the Secret checkpoint, then a Pre-Commit secret gate before Build (2, litAt)
+ *   slide 25 C_T14   1060 x 280 Build -> Test -> three scan checkpoints (Dependency / Image / Secret) -> Deploy (3, one per press)
  */
 
 type Fig = (p: Record<string, unknown>) => ReactNode
@@ -173,71 +172,53 @@ const C_T11: Fig = (p) => {
   )
 }
 
-/* ------------------------------------------------------------------ C_T14 / C_T14B: three scan types */
+/* ------------------------------------------------------------------ C_T14: three scan types (wide, centred on its own) */
 
-const C = { W: 526, H: 340, CY: 170, S: 52, PCX: 40, BX: 132, TX: 222, CX: 284, CW: 134, CH: 82, DX: 488 }
-const C_CARD_Y = [16, C.CY - C.CH / 2, C.H - 16 - C.CH]
-const C_JIN = C.TX + C.S / 2 + 16
-const C_JOUT = C.CX + C.CW + 18
-const C_LANES: Pt[][] = C_CARD_Y.map((y) => [[C.TX + C.S / 2, C.CY], [C_JIN, C.CY], [C_JIN, y + C.CH / 2], [C.CX - 2, y + C.CH / 2]])
-const C_OUTS: Pt[][] = C_CARD_Y.map((y) => [[C.CX + C.CW, y + C.CH / 2], [C_JOUT, y + C.CH / 2], [C_JOUT, C.CY], [C.DX - C.S / 2 - 2, C.CY]])
+const C = { W: 1060, H: 280, CY: 140, S: 72, BX: 110, TX: 290, CX: 440, CW: 320, CH: 74, DX: 940 }
+const C_CARD_Y = [8, C.CY - C.CH / 2, C.H - 8 - C.CH]
+const C_JIN = C.TX + C.S / 2 + 54
+const C_JOUT = C.CX + C.CW + 60
+/* the straight middle lane has no corner: a repeated point there is a zero-length segment and its line was not drawn */
+const dedupe = (pts: Pt[]): Pt[] => pts.filter((q, i) => i === 0 || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1])
+const C_LANES: Pt[][] = C_CARD_Y.map((y) => dedupe([[C.TX + C.S / 2, C.CY], [C_JIN, C.CY], [C_JIN, y + C.CH / 2], [C.CX - 2, y + C.CH / 2]]))
+const C_OUTS: Pt[][] = C_CARD_Y.map((y) => dedupe([[C.CX + C.CW, y + C.CH / 2], [C_JOUT, y + C.CH / 2], [C_JOUT, C.CY], [C.DX - C.S / 2 - 2, C.CY]]))
 const C_WBT: Pt[] = [[C.BX + C.S / 2, C.CY], [C.TX - C.S / 2 - 2, C.CY]]
-const C_WPC: Pt[] = [[C.PCX + 22, C.CY], [C.BX - C.S / 2 - 2, C.CY]]
-const C_RIDES = C_CARD_Y.map((y, i) => K.ride(`t14-${i}`, [[C.BX, C.CY], [C_JIN, C.CY], [C_JIN, y + C.CH / 2], [C.CX + 30, y + C.CH / 2], [C.CX + C.CW - 30, y + C.CH / 2], [C_JOUT, y + C.CH / 2], [C_JOUT, C.CY], [C.DX, C.CY]], 0.3 + i * 1.6, 3.6 + i * 1.6, 6.6))
+const C_RIDES = C_CARD_Y.map((y, i) => K.ride(`t14-${i}`, [[C.BX, C.CY], [C_JIN, C.CY], [C_JIN, y + C.CH / 2], [C.CX + 40, y + C.CH / 2], [C.CX + C.CW - 40, y + C.CH / 2], [C_JOUT, y + C.CH / 2], [C_JOUT, C.CY], [C.DX, C.CY]], 0.3 + i * 1.6, 3.6 + i * 1.6, 6.6))
 const SCANS: { icon: Ico3DName; label: string }[] = [{ icon: 'package', label: 'Dependency' }, { icon: 'container', label: 'Image' }, { icon: 'key', label: 'Secret' }]
 
+/* one checkpoint card: the scanned thing and its name on the left, the gate on the right, all in one row */
 function Checkpoint({ i, y, on, lit, k, flag }: { i: number; y: number; on: boolean; lit: boolean; k: string; flag: boolean }) {
   const sc = SCANS[i]
   return (
     <Panel x={C.CX} y={y} w={C.CW} h={C.CH} on={on} lit={lit} radius={16}>
-      <div data-k={k} style={{ position: 'absolute', left: 16, top: 12, right: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Plinth size={42}><Ico3D name={sc.icon} size={30} loop="bob" d={i * 0.5} badge={flag ? 'alert' : undefined} /></Plinth>
-        <Plinth size={42}><Ico3D name="gate" size={30} loop="pulse" d={i * 0.5 + 0.3} badge={flag ? undefined : 'check'} /></Plinth>
+      <div data-k={k} style={{ position: 'absolute', inset: '0 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
+        <Plinth size={50}><Ico3D name={sc.icon} size={36} loop="bob" d={i * 0.5} badge={flag ? 'alert' : undefined} /></Plinth>
+        <span data-k={`${k}-tag`} style={{ ...tag(17), flex: 1, textAlign: 'left' }}>{sc.label}</span>
+        <Plinth size={50}><Ico3D name="gate" size={36} loop="pulse" d={i * 0.5 + 0.3} badge={flag ? undefined : 'check'} /></Plinth>
       </div>
-      <span data-k={`${k}-tag`} style={{ ...tag(14), position: 'absolute', left: 0, right: 0, top: 60 }}>{sc.label}</span>
     </Panel>
   )
 }
 
-function ScanStrip({ p, extra }: { p: Record<string, unknown>; extra: boolean }) {
+const C_T14: Fig = (p) => {
   const { hot, s, done } = useBuild(p)
   const instant = useInstant()
-  const id = extra ? 't14b' : 't14'
-  /* T14: point 1 dependency, point 2 image (secret arrives with it). T14-B: the strip is all there; point 1 secret,
-     point 2 every gate before deployment, and the pre-commit secret gate. */
-  const showCard = (i: number) => (extra ? true : s(i + 1))
-  const litCard = (i: number) => (extra ? (hot === 0 && i === 2) || hot === 1 : hot === i)
-  const pre = extra && s(2)
-  /* T14 has no pre-commit slot: the strip is shifted left by half of it, so it sits centred in the stage */
+  const id = 't14'
   return (
     <Frame w={C.W} h={C.H}>
-      <div style={{ position: 'absolute', inset: 0, transform: extra ? undefined : 'translateX(-46px)' }}>
-      {extra && (
-        <>
-          <Show on={pre} style={{ ...box(C.PCX - 50, C.CY - 22, 100, 70), zIndex: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            <div data-k={`${id}-precommit1`}><Plinth size={44} lit={hot === 1}><Ico3D name="key" size={30} loop="bob" d={0.6} badge="check" /></Plinth></div>
-            <span data-k={`${id}-precommit-tag`} style={tag(14)}>Pre-Commit</span>
-          </Show>
-          <Wire pts={C_WPC} on={pre} head={9} delay={300} lit={hot === 1} />
-        </>
-      )}
-      <Node k={`${id}-build1`} x={C.BX} y={C.CY} icon="gear" size={C.S} label="Build" on={extra || s(1)} loop="spin" tagW={80} />
-      <Wire pts={C_WBT} on={extra || s(1)} head={9} delay={200} />
-      <Node k={`${id}-test1`} x={C.TX} y={C.CY} icon="checklist" size={C.S} label="Test" on={extra || s(1)} loop="bob" d={0.3} tagW={80} />
-      {C_LANES.map((pts, i) => <Wire key={`l${i}`} pts={pts} on={showCard(i)} head={9} delay={300} lit={litCard(i)} />)}
-      {C_OUTS.map((pts, i) => <Wire key={`o${i}`} pts={pts} on={showCard(i)} head={i === 1 ? 10 : 0} delay={500} lit={litCard(i)} />)}
-      <Junction x={C_JIN} y={C.CY} on={extra || s(1)} />
-      <Junction x={C_JOUT} y={C.CY} on={extra || s(1)} />
-      {C_CARD_Y.map((y, i) => <Checkpoint key={i} i={i} y={y} k={`${id}-scan${i + 1}`} on={showCard(i)} lit={litCard(i)} flag={!extra && hot === i} />)}
-      <Node k={`${id}-deploy1`} x={C.DX} y={C.CY} icon="rocket" size={C.S} label="Deploy" on={extra || s(1)} loop="float" d={1} tagW={80} />
-      {C_RIDES.map((c, i) => <Token key={i} cls={c} on={done && !instant} size={10} square />)}
-      </div>
+      <Node k={`${id}-build1`} x={C.BX} y={C.CY} icon="gear" size={C.S} label="Build" on={s(1)} loop="spin" tagW={100} />
+      <Wire pts={C_WBT} on={s(1)} head={10} delay={200} />
+      <Node k={`${id}-test1`} x={C.TX} y={C.CY} icon="checklist" size={C.S} label="Test" on={s(1)} loop="bob" d={0.3} tagW={100} />
+      {C_LANES.map((pts, i) => <Wire key={`l${i}`} pts={pts} on={s(i + 1)} head={10} delay={300} lit={hot === i} />)}
+      {C_OUTS.map((pts, i) => <Wire key={`o${i}`} pts={pts} on={s(i + 1)} head={i === 1 ? 11 : 0} delay={500} lit={hot === i} />)}
+      <Junction x={C_JIN} y={C.CY} on={s(1)} />
+      <Junction x={C_JOUT} y={C.CY} on={s(1)} />
+      {C_CARD_Y.map((y, i) => <Checkpoint key={i} i={i} y={y} k={`${id}-scan${i + 1}`} on={s(i + 1)} lit={hot === i} flag={hot === i} />)}
+      <Node k={`${id}-deploy1`} x={C.DX} y={C.CY} icon="rocket" size={C.S} label="Deploy" on={s(1)} loop="float" d={1} tagW={100} />
+      {C_RIDES.map((c, i) => <Token key={i} cls={c} on={done && !instant} size={11} square />)}
     </Frame>
   )
 }
-
-const C_T14: Fig = (p) => <ScanStrip p={p} extra={false} />
-const C_T14B: Fig = (p) => <ScanStrip p={p} extra />
 
 const LOCAL_CSS = `
 .cc-still .s23c-a, .deck-thumb .s23c-a { animation: none !important; }
@@ -245,5 +226,5 @@ const LOCAL_CSS = `
 `
 void ORANGE
 
-export const figures: Record<string, Fig> = { C_T10, C_T11, C_T14, C_T14B }
+export const figures: Record<string, Fig> = { C_T10, C_T11, C_T14 }
 export const css = K.css() + '\n' + KF.join('\n') + LOCAL_CSS
