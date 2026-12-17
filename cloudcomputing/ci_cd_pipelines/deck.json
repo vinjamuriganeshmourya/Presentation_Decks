@@ -283,28 +283,11 @@
   },
   {
    "id": "T06",
-   "layout": "points",
+   "layout": "lead",
    "kicker": "Build And Test Stages",
    "title": "What Each Step Checks",
    "lead": "After the pipeline triggers, the build job runs a sequence of steps that catch problems before code ever reaches a server\nEach step adds a stricter check than the one before it",
-   "points": [
-    {
-     "text": "Dependency install",
-     "icon": "i3d:package"
-    },
-    {
-     "text": "Linting",
-     "icon": "i3d:search"
-    },
-    {
-     "text": "Unit tests",
-     "icon": "i3d:checklist"
-    },
-    {
-     "text": "Quality gate",
-     "icon": "i3d:gate"
-    }
-   ],
+   "leadW": 860,
    "figure": {
     "type": "custom",
     "name": "B_T06",
@@ -312,10 +295,8 @@
      "steps": 4
     }
    },
-   "figH": 380,
-   "pointsW": 520,
-   "pointsLoop": 2.5,
-   "figSync": false,
+   "figW": 1100,
+   "figH": 300,
    "buildS": 0.5,
    "notes": "\"Walk through the four steps in order, noting each is stricter than the last. Mention any failing step stops the pipeline immediately.\""
   },
@@ -581,48 +562,23 @@
    "lead": "Shift-left security means catching a vulnerability while code is still being built, not after it reaches production, because a fix during review costs far less than one in a live deployment",
    "points": [
     {
-     "text": "Dependency scanning: checks third-party libraries for known flaws",
+     "text": "Dependency scanning",
      "icon": "i3d:package"
     },
     {
-     "text": "Image scanning: checks the built container for vulnerable packages",
+     "text": "Image scanning",
      "icon": "i3d:container"
+    },
+    {
+     "text": "Secret scanning",
+     "icon": "i3d:key"
     }
    ],
    "figure": {
     "type": "custom",
     "name": "C_T14",
     "props": {
-     "steps": 2
-    }
-   },
-   "figH": 380,
-   "pointsW": 520,
-   "pointsLoop": 2.5,
-   "figSync": false,
-   "buildS": 0.5,
-   "notes": "\"Open by naming the three scan types together before detailing any one. Say shift-left plainly: push security checks earlier, not after release. Exam hook: shift-left is why security findings block a build, not a running system.\""
-  },
-  {
-   "id": "T14-B",
-   "layout": "points",
-   "kicker": "Pipeline Security Scans",
-   "title": "Three Scan Types",
-   "points": [
-    {
-     "text": "Secret scanning: catches hardcoded keys and passwords before merge",
-     "icon": "i3d:key"
-    },
-    {
-     "text": "All three can run before deployment; secret scanning can also run pre-commit",
-     "icon": "i3d:shield"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "C_T14B",
-    "props": {
-     "steps": 2
+     "steps": 3
     }
    },
    "figH": 380,

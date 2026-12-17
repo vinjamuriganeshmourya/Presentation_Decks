@@ -313,7 +313,14 @@ const A_T03B: Fig = (p) => {
 /* ================================================================== slide 11 · A_T04 */
 
 const T4 = { FX: 16, FY: 20, FW: 228, FH: 230, CX: 318, CW: 212, SY: [74, 160, 246] as const }
-const T4_LINES: { t: string; k?: number }[] = [{ t: 'stages:' }, { t: '  build:', k: 0 }, { t: '  test:', k: 1 }, { t: '  deploy:', k: 2 }]
+const T4_ROW = 44
+const T4_GAP = 8
+const T4_DOT = 30
+const T4_STEPS: { n: number; label: string; k: number }[] = [
+  { n: 1, label: 'Build', k: 0 },
+  { n: 2, label: 'Test', k: 1 },
+  { n: 3, label: 'Deploy', k: 2 },
+]
 const T4_STAGES: { icon: Ico3DName; label: string; lp: Loop }[] = [
   { icon: 'gear', label: 'Build', lp: 'spin' },
   { icon: 'checklist', label: 'Test', lp: 'bob' },
@@ -327,22 +334,29 @@ const A_T04: Fig = (p) => {
   const { s, held, done } = useBuild(p)
   const hot = useCycle(3, done, 800)
   const instant = useInstant()
-  const glow = (on: boolean): CSSProperties => ({ background: on ? `${colors.brand}1f` : 'transparent', transition: instant ? 'none' : `background 420ms ${EASE}` })
+  const glow = (on: boolean): CSSProperties => ({ background: on ? '#E6EEFF' : 'transparent', boxShadow: on ? 'inset 0 0 0 1.5px #C4D5FB' : 'none', transition: instant ? 'none' : `background 420ms ${EASE}, box-shadow 420ms ${EASE}` })
   return (
     <Frame w={W} h={H}>
-      {/* the YAML file in the repository */}
+      {/* the stages as a numbered step infographic */}
       <Panel x={T4.FX} y={T4.FY} w={T4.FW} h={T4.FH} on={s(1)}>
         <div data-k="t04-file1" style={{ position: 'absolute', left: 20, top: 18, right: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
           <Plinth size={34}><Ico3D name="doc" size={24} loop="bob" t={2.4} /></Plinth>
-          <span style={{ ...tag(15), textAlign: 'left' }}>YAML</span>
+          <span style={{ ...tag(15), textAlign: 'left' }}>Stages</span>
         </div>
-        <div style={{ position: 'absolute', left: 20, right: 20, top: 66, bottom: 20, borderRadius: 10, background: '#F5F8FF', boxShadow: 'inset 0 0 0 1px #DCE5F7', padding: '12px 0' }}>
-          {T4_LINES.map((l, i) => (
-            <div key={i} data-k={`t04-line${i + 1}`} style={{ display: 'flex', alignItems: 'center', height: 30, padding: '0 12px', ...glow(l.k !== undefined && hot === l.k) }}>
-              <span style={{ width: 18, fontFamily: MONO, fontSize: 13, color: '#9AA9C7', fontVariantLigatures: 'none' }}>{i + 1}</span>
-              <span style={{ fontFamily: MONO, fontSize: 16, color: l.k === undefined ? colors.brandDeep : colors.ink, whiteSpace: 'pre', fontVariantLigatures: 'none', fontWeight: l.k === undefined ? 600 : 500 }}>{l.t}</span>
-            </div>
-          ))}
+        {/* three fixed-height rows (the highlight keeps even padding round its circle), a thin rail joining the markers */}
+        <div style={{ position: 'absolute', left: 16, right: 16, top: 62, height: T4_ROW * 3 + T4_GAP * 2, display: 'flex', flexDirection: 'column', gap: T4_GAP }}>
+          <span aria-hidden style={{ position: 'absolute', left: 10 + T4_DOT / 2 - 1, top: T4_ROW / 2, width: 2, height: 2 * (T4_ROW + T4_GAP), borderRadius: 1, background: '#CFDBF5' }} />
+          {T4_STEPS.map((step, i) => {
+            const on = hot === step.k
+            return (
+              <div key={i} data-k={`t04-step${i + 1}`} style={{ position: 'relative', height: T4_ROW, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 10px', ...glow(on) }}>
+                <span style={{ width: T4_DOT, height: T4_DOT, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: on ? colors.brand : '#E3ECFC', boxShadow: on ? `0 4px 10px -4px ${colors.brand}88` : 'inset 0 0 0 1.5px #C9D7F5', transition: instant ? 'none' : `background 420ms ${EASE}, box-shadow 420ms ${EASE}` }}>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: on ? '#FFFFFF' : colors.brand, transition: instant ? 'none' : `color 420ms ${EASE}` }}>{step.n}</span>
+                </span>
+                <span style={{ ...tag(16), textAlign: 'left', lineHeight: 1 }}>{step.label}</span>
+              </div>
+            )
+          })}
         </div>
       </Panel>
       {/* kept in version control, reviewed through a pull request */}
@@ -366,13 +380,6 @@ const A_T04: Fig = (p) => {
         </Show>
       ))}
       <Over>{[0, 1].map((i) => <Wire key={i} pts={[[T4.CX + T4.CW / 2, T4.FY + T4.SY[i] + 64], [T4.CX + T4.CW / 2, T4.FY + T4.SY[i + 1] - 2]]} on={s(3)} head={7} width={2} delay={800} />)}</Over>
-      {/* a mistake is a visible diff: one line marked changed in the gutter */}
-      <Show on={s(4)} style={{ ...box(T4.FX + 20 - 1, T4.FY + 66 + 12 + 30 * 2, 5, 30), zIndex: 5 }}>
-        <span data-k="t04-diff1" style={{ display: 'block', width: 5, height: 30, borderRadius: 3, background: ORANGE }} />
-      </Show>
-      <Show on={s(4)} style={{ ...box(T4.FX + T4.FW - 20 - 30, T4.FY + 66 + 12 + 30 * 2 + 3, 24, 24), zIndex: 5 }}>
-        <span data-k="t04-diffmark1" style={{ display: 'grid', placeItems: 'center', width: 24, height: 24 }}><Ico3D name="search" size={22} loop="pulse" t={2.4} /></span>
-      </Show>
       {done && !held && <Token cls={T4_RIDE} size={10} />}
     </Frame>
   )

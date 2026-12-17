@@ -225,6 +225,53 @@ const B_T03B: Fig = (p) => {
   return <Arch wires litCp={hot === 0 ? 2 : hot === 1 ? 3 : -1} litNode={hot === 2} />
 }
 
+/*
+ * B_T03M, the merged architecture slide (lead layout, no points column): 1040 x 330. Control Plane box (x 20..620) holds
+ * its four rows as a 2 x 2 grid, API Server top right so its wires leave the box clear of the other rows; Node box
+ * (x 700..1020) stacks its three rows. Lights API Server, Scheduler, Controller Manager, etcd, then the node box (5).
+ */
+const M = { W: 1040, H: 330, CX: 20, CR: 620, NX: 700, NR: 1020, Y0: 20, Y1: 310, RH: 60, NH: 56, J: 660, PER: 3.6 }
+const M_COL = [40, 330]
+const M_CW = 270
+const M_ROW = [110, 200]
+const M_CELL = [[1, 0], [0, 0], [0, 1], [1, 1]] // CP_ROWS index -> [col, row]: API, Scheduler, Controller Manager, etcd
+const M_NY = [86, 160, 234]
+const M_NM = M_NY.map((y) => y + M.NH / 2)
+const M_NX0 = M.NX + 20
+const M_NW = M.NR - M.NX - 40
+const M_API: Pt = [M_COL[1] + M_CW, M_ROW[0] + M.RH / 2]
+const M_KL: Pt[] = [M_API, [M.J, M_API[1]], [M.J, M_NM[0]], [M_NX0, M_NM[0]]]
+const M_KP: Pt[] = [[M.J, M_API[1]], [M.J, M_NM[2]], [M_NX0, M_NM[2]]]
+const M_KR: Pt[] = [[M_NX0 + M_NW / 2, M_NY[0] + M.NH], [M_NX0 + M_NW / 2, M_NY[1]]]
+const M_R1 = K.ride('t03mkl', M_KL, 0.1, 0.9, M.PER)
+const M_R2 = K.ride('t03mkp', [M_API, ...M_KP], 1.0, 2.3, M.PER)
+const M_R3 = K.ride('t03mkr', M_KR, 1.2, 1.7, M.PER)
+
+const B_T03M: Fig = (p) => {
+  const { hot, s } = useBuild({ ...p, steps: p.steps ?? 5 }, 1800)
+  const litCp = hot >= 0 && hot < 4 ? hot : -1
+  const litNode = hot === 4
+  const wires = s(1)
+  const wl = litCp === 0
+  return (
+    <Frame w={M.W} h={M.H}>
+      <Panel x={M.CX} y={M.Y0} w={M.CR - M.CX} h={M.Y1 - M.Y0} />
+      <Panel x={M.NX} y={M.Y0} w={M.NR - M.NX} h={M.Y1 - M.Y0} lit={litNode} />
+      <TitleRow x={M.CX + 20} y={57} mark={cpMark} text="Control Plane" />
+      <TitleRow x={M.NX + 20} y={57} mark={nodeMark} text="Node" lit={litNode} />
+      {CP_ROWS.map((r, i) => <Row key={r.name} x={M_COL[M_CELL[i][0]]} y={M_ROW[M_CELL[i][1]]} w={M_CW} h={M.RH} mark={r.mark} ms={r.ms} name={r.name} lit={litCp === i} />)}
+      {N_ROWS.map((r, i) => <Row key={r.name} x={M_NX0} y={M_NY[i]} w={M_NW} h={M.NH} mark={r.mark} ms={r.ms} name={r.name} lit={litNode} />)}
+      <W pts={M_KL} on={wires} lit={wl} head={9} />
+      <W pts={M_KP} on={wires} lit={wl} head={9} delay={200} />
+      <Junction x={M.J} y={M_API[1]} on={wires} lit={wl} />
+      <W pts={M_KR} on={wires} lit={litNode} head={8} delay={400} />
+      <Token cls={M_R1} on={wires} size={8} />
+      <Token cls={M_R2} on={wires} size={8} />
+      <Token cls={M_R3} on={wires} size={7} />
+    </Frame>
+  )
+}
+
 /* ================================================================== slide 16 · B_T04 · the API server */
 
 /*
@@ -663,7 +710,7 @@ const B_T07: Fig = (p) => {
   )
 }
 
-export const figures: Record<string, Fig> = { B_T03, B_T03B, B_T04, B_T05, B_T05B, B_T06, B_T07 }
+export const figures: Record<string, Fig> = { B_T03, B_T03B, B_T03M, B_T04, B_T05, B_T05B, B_T06, B_T07 }
 export const css = [
   K.css(),
   '@keyframes s20b-turn { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }',

@@ -11,7 +11,7 @@ import copilotMark from '../images/tech-githubcopilot.svg'
  *                                     point's control (Required Reviewers, Wait Timer); one Deployment Job wires into
  *                                     all three, its Production token arrives last (waits)
  *   slide 41 T19-B F_T19B  540 x 380  the same columns; Production carries Branch Restriction, Secret Scoping
- *   slide 42 T20   F_T20   1060 x 270 chat bubble (GitHub Copilot) typing the YAML keys -> Pipeline File
+ *   slide 42 T20   F_T20   1060 x 270 chat bubble (GitHub Copilot) with the plain prompt -> Pipeline File, four numbered steps
  *   slide 43 T20-B F_T20B  540 x 360  bubble with the four stages in order -> file with an empty YAML skeleton
  *   slide 44 T20-C F_T20C  540 x 360  the file; the Human fills its slots; the Speed / Accuracy scale
  * Points frames light from `p.litAt` only (pointsLoop); held frames complete, nothing lit, nothing moving.
@@ -155,27 +155,50 @@ function FileHead({ x, y, id, size = 40 }: { x: number; y: number; id: string; s
   )
 }
 
-const T = { W: 1060, H: 270, BX: 20, BY: 16, BW: 440, BH: 226, FX: 600 }
+const T = { W: 1060, H: 270, BX: 20, BY: 20, BW: 420, BH: 222, FX: 520, FW: 520 }
+const T20_PROMPT = 'Create a pipeline that builds,\ntests, scans and deploys my app'
+const T20_STEPS: { icon: Ico3DName; label: string }[] = [
+  { icon: 'gear', label: 'Build' }, { icon: 'checklist', label: 'Test' }, { icon: 'scan', label: 'Scan' }, { icon: 'rocket', label: 'Deploy' },
+]
+const T20_TS = 58
+const T20_SX = (i: number) => T.FX + 74 + i * 124
+const T20_SY = T.BY + 128
 const T20_WIRE: Pt[] = [[T.BX + T.BW, T.BY + T.BH / 2], [T.FX, T.BY + T.BH / 2]]
 const T20_RIDE = K.ride('t20', T20_WIRE, 0.3, 1.5, 3.2)
 
+/* the prompt as plain, still text in the bubble; the drafted file as four numbered steps in order */
 const F_T20: Fig = (p) => {
-  const { s, done, held } = useFig(p)
+  const { s, done } = useFig(p)
   return (
     <Frame w={T.W} h={T.H}>
       <Panel x={T.BX} y={T.BY} w={T.BW} h={T.BH} />
       <Tail x={T.BX + 40} y={T.BY + T.BH - 12} />
       <BubbleHead x={T.BX + 22} y={T.BY + 20} id="t20" />
-      <Lines on={s(1)} x={T.BX + 30} y={T.BY + 76} glow={done} id="t20-a" />
-      {/* the cursor after the last suggested line */}
-      {s(1) && !held && <span className="s23f-blink" style={{ ...box(T.BX + 30 + 17 * 4.4 + 2, T.BY + 76 + 3 * 34 + 4, 2.5, 20), background: colors.brand, borderRadius: 2, zIndex: 4 }} />}
+      <Show on={s(1)} style={{ ...box(T.BX + 26, T.BY + 104, T.BW - 52, 80), zIndex: 3 }}>
+        <p data-k="t20-prompt1" style={{ margin: 0, whiteSpace: 'pre-line', fontSize: 21, lineHeight: 1.5, fontWeight: 500, color: colors.ink }}>{T20_PROMPT}</p>
+      </Show>
       <Wire pts={T20_WIRE} on={s(2)} head={11} />
       <Token cls={T20_RIDE} on={done} size={10} />
-      <Panel x={T.FX} y={T.BY} w={T.BW} h={T.BH} on={s(2)} delay={200} />
+      <Panel x={T.FX} y={T.BY} w={T.FW} h={T.BH} on={s(2)} delay={200} />
       <Show on={s(2)} delay={260} style={{ ...box(0, 0, T.W, T.H), zIndex: 3 }}>
         <FileHead x={T.FX + 22} y={T.BY + 20} id="t20" />
       </Show>
-      <Lines on={s(2)} x={T.FX + 30} y={T.BY + 76} delay={500} id="t20-b" />
+      <div style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none' }}>
+        {[0, 1, 2].map((i) => <Wire key={i} pts={[[T20_SX(i) + T20_TS / 2 + 4, T20_SY], [T20_SX(i + 1) - T20_TS / 2 - 6, T20_SY]]} on={s(2)} head={8} width={2.2} delay={700 + i * 220} />)}
+      </div>
+      {T20_STEPS.map((st, i) => (
+        <Show key={st.label} on={s(2)} delay={500 + i * 220} style={{ ...box(T20_SX(i) - 50, T20_SY - T20_TS / 2, 100, T20_TS + 34), zIndex: 4 }}>
+          <div data-k={`t20-step${i + 1}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <span style={{ position: 'relative', display: 'block', width: T20_TS, height: T20_TS }}>
+              <Tile name={st.icon} size={T20_TS} d={i * 0.4} />
+              <span style={{ position: 'absolute', left: -10, top: -10, width: 26, height: 26, borderRadius: '50%', background: colors.brand, boxShadow: '0 0 0 2.5px #FFFFFF, 0 4px 10px -4px rgba(31,64,140,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ display: 'block', fontSize: 14, fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: '#FFFFFF' }}>{i + 1}</span>
+              </span>
+            </span>
+            <span style={tag(15)}>{st.label}</span>
+          </div>
+        </Show>
+      ))}
     </Frame>
   )
 }

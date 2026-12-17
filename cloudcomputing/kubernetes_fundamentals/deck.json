@@ -144,68 +144,6 @@
    "notes": "TR analogy: A single traffic constable can direct cars at one junction by hand, but a whole city needs a synchronised signal network: just as one engineer can run a few containers manually, but a fleet needs an orchestrator deciding placement and recovery automatically. \"Open by asking what happens when the single nginx container from the Docker session becomes three hundred containers across twenty machines. Point out that every manual command now needs to run correctly, every time, on the right host. This gap is the exam hook: orchestration exists because manual operations do not scale.\""
   },
   {
-   "id": "T02",
-   "layout": "points",
-   "kicker": "Manual Limits",
-   "title": "Five Failure Points",
-   "lead": "Each operation that is trivial for one container becomes error-prone once the fleet and the number of hosts grow, because a human cannot track every container's state in real time",
-   "points": [
-    {
-     "text": "Placement: choosing the least-loaded host by hand is guesswork",
-     "icon": "i3d:target"
-    },
-    {
-     "text": "Health: a crashed container needs manual detection and restart",
-     "icon": "i3d:heartbeat"
-    },
-    {
-     "text": "Scaling: adding containers for a traffic spike needs human action",
-     "icon": "i3d:chart"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "A_T02",
-    "props": {
-     "steps": 3
-    }
-   },
-   "figH": 360,
-   "pointsW": 520,
-   "notes": "\"Walk through one failure point concretely: a container crashes at 2 a.m. and nobody restarts it until someone notices the outage. A frequent interview ask is what problem Kubernetes solves, naming Amazon EKS as where this is solved on AWS.\""
-  },
-  {
-   "id": "T02-B",
-   "layout": "points",
-   "kicker": "Manual Limits",
-   "title": "Five Failure Points",
-   "points": [
-    {
-     "text": "Updates: rolling a new image across many hosts risks downtime",
-     "icon": "i3d:upload"
-    },
-    {
-     "text": "Discovery: a moved container's new address breaks static links",
-     "icon": "i3d:link"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "A_T02B",
-    "props": {
-     "steps": 3
-    }
-   },
-   "figH": 320,
-   "pointsW": 520,
-   "note": {
-    "text": "Kubernetes (K8s) is the orchestration platform the industry has standardised on to solve these limits, run in AWS as the managed Amazon Elastic Kubernetes Service (EKS)",
-    "tone": "info",
-    "bg": "blue"
-   },
-   "notes": "\"Walk through one failure point concretely: a container crashes at 2 a.m. and nobody restarts it until someone notices the outage. A frequent interview ask is what problem Kubernetes solves, naming Amazon EKS as where this is solved on AWS.\""
-  },
-  {
    "id": "D2",
    "layout": "breaker",
    "index": 2,
@@ -213,59 +151,20 @@
   },
   {
    "id": "T03",
-   "layout": "points",
+   "layout": "lead",
    "kicker": "Kubernetes Architecture",
    "title": "Control Plane And Nodes",
    "lead": "Kubernetes (K8s), an open-source container-orchestration platform, decides placement and keeps containers running by splitting work between a control plane that decides and worker nodes that execute",
-   "points": [
-    {
-     "text": "API server: front door for every cluster command",
-     "icon": "img:images/k8s-api.svg"
-    },
-    {
-     "text": "Scheduler: picks a node for each new pod (a pod wraps one or more containers)",
-     "icon": "img:images/k8s-sched.svg"
-    }
-   ],
+   "leadW": 1080,
    "figure": {
     "type": "custom",
-    "name": "B_T03",
+    "name": "B_T03M",
     "props": {
-     "steps": 2
+     "steps": 5
     }
    },
-   "figH": 380,
-   "pointsW": 520,
-   "notes": "\"Introduce Kubernetes as the orchestration answer to the manual-scaling problem just discussed. Point to the diagram's two boxes as the whole architecture map before any single piece is opened up.\""
-  },
-  {
-   "id": "T03-B",
-   "layout": "points",
-   "kicker": "Kubernetes Architecture",
-   "title": "Control Plane And Nodes",
-   "points": [
-    {
-     "text": "Controller manager: keeps actual state matching desired state",
-     "icon": "img:images/k8s-c-m.svg"
-    },
-    {
-     "text": "etcd: stores the entire cluster state as key-value data",
-     "icon": "img:images/k8s-etcd.svg"
-    },
-    {
-     "text": "Kubelet, container runtime and kube-proxy: run pods and route traffic on every node",
-     "icon": "img:images/k8s-node.svg"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "B_T03B",
-    "props": {
-     "steps": 3
-    }
-   },
-   "figH": 380,
-   "pointsW": 520,
+   "figW": 1080,
+   "figH": 340,
    "notes": "\"Introduce Kubernetes as the orchestration answer to the manual-scaling problem just discussed. Point to the diagram's two boxes as the whole architecture map before any single piece is opened up.\""
   },
   {
@@ -398,7 +297,7 @@
      "icon": "img:images/k8s-etcd.svg"
     },
     {
-     "text": "Replicates across control-plane members using the Raft consensus protocol",
+     "text": "Replicates across control-plane members using the Raft consensus protocol (members agree on the same data)",
      "icon": "i3d:replica"
     },
     {
@@ -418,7 +317,7 @@
     }
    },
    "figH": 360,
-   "pointsW": 520,
+   "pointsW": 620,
    "notes": "\"Clarify that only the API server reads and writes etcd directly, never the scheduler or controllers themselves. Exam hook: etcd backup and restore is the standard disaster-recovery question for a cluster.\""
   },
   {
@@ -630,23 +529,6 @@
    "notes": "\"Walk through a pod pulling a 180 MB image, sitting in Pending for a few seconds, then moving to Running once the container starts. Point out Unknown as a node-communication failure, not a container crash. Exam hook: can a pod go from Failed back to Running.\""
   },
   {
-   "id": "T11-B",
-   "layout": "lead",
-   "kicker": "Pod Lifecycle",
-   "title": "Phases And Transitions",
-   "lead": "Pod myapp-7f9c6d8b45-k2p9q pulls a 180 MB image in about 6 seconds, then moves to Running once its container starts",
-   "figure": {
-    "type": "custom",
-    "name": "C_T11B",
-    "props": {
-     "steps": 4
-    }
-   },
-   "figW": 1080,
-   "figH": 360,
-   "notes": "\"Walk through a pod pulling a 180 MB image, sitting in Pending for a few seconds, then moving to Running once the container starts. Point out Unknown as a node-communication failure, not a container crash. Exam hook: can a pod go from Failed back to Running.\""
-  },
-  {
    "id": "T12",
    "layout": "table",
    "kicker": "Restart Policies",
@@ -749,8 +631,12 @@
      "icon": "i3d:refresh"
     },
     {
-     "text": "Deployment automatically creates and owns its ReplicaSet",
+     "text": "Deployment automatically creates and owns its ReplicaSet (keeps a fixed number of pod copies running)",
      "icon": "img:images/k8s-rs.svg"
+    },
+    {
+     "text": "Reconciliation loop (check-and-fix cycle) repeatedly compares actual pod count against desired count",
+     "icon": "i3d:refresh"
     }
    ],
    "figure": {
@@ -761,31 +647,8 @@
     }
    },
    "figH": 360,
-   "pointsW": 520,
+   "pointsW": 620,
    "notes": "\"Explain the shift from issuing commands to declaring an outcome, using the thermostat picture. Interview angle: why does Kubernetes favour declarative over imperative management?\""
-  },
-  {
-   "id": "T14-AN",
-   "layout": "analogy",
-   "label": "Analogy: water tank with an automatic motor switch",
-   "kicker": "Declarative Desired State",
-   "title": "What A Deployment Is",
-   "h": 390,
-   "everyday": {
-    "type": "custom",
-    "name": "I_T14Everyday",
-    "props": {
-     "steps": 0
-    }
-   },
-   "concept": {
-    "type": "custom",
-    "name": "I_T14Concept",
-    "props": {
-     "steps": 0
-    }
-   },
-   "notes": "TR analogy: A water tank with an automatic motor switch keeps checking the water level. When the level drops, the motor turns on and refills it to full. In the same way, a Deployment keeps checking the pod count and restores it whenever it drops. \"Explain the shift from issuing commands to declaring an outcome, using the thermostat picture. Interview angle: why does Kubernetes favour declarative over imperative management?\""
   },
   {
    "id": "T15",
@@ -915,64 +778,6 @@
    "notes": "\"Walk through the crash and replacement using the pod names on the slide. Point at the mismatch between desired and actual count as the trigger. Contrast this with a crashed container, which the kubelet restarts inside the same pod under its restart policy. Exam hook: self-healing replaces pods, it does not resurrect the original one.\""
   },
   {
-   "id": "T17",
-   "layout": "points",
-   "kicker": "Scaling and Rollouts",
-   "title": "Replica Management Live",
-   "lead": "Keeping replicas alive only matters if their count can change: scaling a Deployment up or down drives the same reconciliation loop toward a new target",
-   "points": [
-    {
-     "text": "kubectl scale deployment web-deployment --replicas=5 updates the desired count instantly",
-     "icon": "i3d:terminal"
-    },
-    {
-     "text": "Amazon EKS console's Workloads tab shows desired versus current replica counts",
-     "icon": "img:images/aws-eks.svg"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "D_T17",
-    "props": {
-     "steps": 2
-    }
-   },
-   "figH": 360,
-   "pointsW": 500,
-   "notes": "\"Point to the EKS Workloads tab if a screenshot is shown, highlighting desired versus current counts. Mention that rolling updates swap ReplicaSets rather than editing pods in place. Exam hook: ask how a Deployment's rollout differs from a ReplicaSet's scaling.\""
-  },
-  {
-   "id": "T17-B",
-   "layout": "points",
-   "kicker": "Scaling and Rollouts",
-   "title": "Replica Management Live",
-   "points": [
-    {
-     "text": "Rolling update replaces pods gradually when a new image is applied",
-     "icon": "i3d:refresh"
-    },
-    {
-     "text": "Old ReplicaSet scales down as the new ReplicaSet scales up",
-     "icon": "img:images/k8s-rs.svg"
-    }
-   ],
-   "figure": {
-    "type": "custom",
-    "name": "D_T17B",
-    "props": {
-     "steps": 2
-    }
-   },
-   "figH": 320,
-   "pointsW": 520,
-   "note": {
-    "text": "Pods kept alive this way still need one stable address other components can reach, which is the role a stable network identity plays",
-    "tone": "info",
-    "bg": "blue"
-   },
-   "notes": "\"Point to the EKS Workloads tab if a screenshot is shown, highlighting desired versus current counts. Mention that rolling updates swap ReplicaSets rather than editing pods in place. Exam hook: ask how a Deployment's rollout differs from a ReplicaSet's scaling.\""
-  },
-  {
    "id": "D5",
    "layout": "breaker",
    "index": 5,
@@ -986,19 +791,19 @@
    "lead": "Pods restart and reschedule constantly, and each new pod gets a fresh IP address, so nothing durable can point at one directly. A Service gives a changing set of pods one stable network identity",
    "points": [
     {
-     "text": "ClusterIP: internal-only access for other pods",
+     "text": "ClusterIP",
      "icon": "img:images/k8s-svc.svg"
     },
     {
-     "text": "NodePort: opens one port on every node",
+     "text": "NodePort",
      "icon": "img:images/k8s-node.svg"
     },
     {
-     "text": "LoadBalancer: provisions an external cloud load balancer",
+     "text": "LoadBalancer",
      "icon": "img:images/aws-elastic-load-balancing.svg"
     },
     {
-     "text": "Selector: labels linking a service to its pods",
+     "text": "Selector",
      "icon": "i3d:tag"
     }
    ],
@@ -1010,7 +815,7 @@
     }
    },
    "figH": 360,
-   "pointsW": 520,
+   "pointsW": 380,
    "notes": "\"Open with pod IP churn as the problem a Service solves. Name all three types together before going deep on any one. Interview hook: why Services exist even though pods already have IPs.\""
   },
   {
@@ -1047,29 +852,6 @@
    "figH": 360,
    "pointsW": 520,
    "notes": "\"Stress that ClusterIP is the quiet default most workloads use. Give the database-tier example as the everyday case. Exam hook: what type is created when none is specified.\""
-  },
-  {
-   "id": "T19-AN",
-   "layout": "analogy",
-   "label": "Analogy: office internal landline extension",
-   "kicker": "ClusterIP Service",
-   "title": "Default Internal Type",
-   "h": 390,
-   "everyday": {
-    "type": "custom",
-    "name": "J_T19Everyday",
-    "props": {
-     "steps": 0
-    }
-   },
-   "concept": {
-    "type": "custom",
-    "name": "J_T19Concept",
-    "props": {
-     "steps": 0
-    }
-   },
-   "notes": "TR analogy: An office's internal landline extension stays the same even as different employees rotate through that desk: just as a ClusterIP keeps one address while the pods answering it change. \"Stress that ClusterIP is the quiet default most workloads use. Give the database-tier example as the everyday case. Exam hook: what type is created when none is specified.\""
   },
   {
    "id": "T20",
@@ -1175,7 +957,7 @@
    "title": "DNS And Endpoints",
    "points": [
     {
-     "text": "kube-proxy writes iptables or IPVS rules per node",
+     "text": "kube-proxy writes iptables (Linux packet-routing rules) or IPVS rules per node",
      "icon": "img:images/k8s-k-proxy.svg"
     },
     {

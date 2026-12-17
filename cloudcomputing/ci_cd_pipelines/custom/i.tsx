@@ -1483,7 +1483,8 @@ function convertible() {
   g.add(box(0.95, 0.16, W - 0.04, paint, [L / 2 - 0.55, 0.68, 0], 0.08))
   g.add(box(0.75, 0.2, W - 0.04, paint, [-L / 2 + 0.42, 0.7, 0], 0.09))
   for (const s of [-1, 1]) g.add(box(1.4, 0.22, 0.08, paint, [-0.12, 0.72, s * (W / 2 - 0.04)], 0.04))
-  g.add(flat(box(1.36, 0.02, W - 0.2, dark, [-0.12, 0.62, 0])))
+  /* the cockpit floor sits just above the tub's top face (level with it, the two z-fought into a striped dark patch) */
+  g.add(flat(box(1.36, 0.02, W - 0.2, dark, [-0.12, 0.65, 0])))
   /* two seats, a windscreen in its frame, the steering wheel */
   for (const z of [-0.36, 0.36]) {
     g.add(box(0.42, 0.12, 0.44, seatM, [-0.32, 0.7, z], 0.04))
@@ -1662,10 +1663,17 @@ function setupT20Everyday(kit: StageKit): Update {
     const b2 = { ...db, root }
     setArms(p, { s: 8, e: 40 }, armAt(b2, 'R', wheelGrip, camera, 'low'))
     grip(p, 'R', 1)
-    /* he faces the road ahead; at the stop he reads the GPS, then looks up the branch at the cones, then decides */
-    lookAt(p, 0.7, 1, 0)
-    lookAt(p, 0.55, hold(c, T20.gps[0], T20.gps[1], T20.gps[2], T20.gps[3]), 0.7)
-    lookAt(p, 0.95, hold(c, T20.road[0], T20.road[1], T20.road[2], T20.road[3]), -0.45)
+    /* he faces the road ahead (the viewer's right) at the rig's full head turn, never the viewer; at the stop his eyes
+       drop to the GPS, then lift up the branch to the cones, then he decides */
+    to(p, 'headTurn', 1, 1)
+    to(p, 'lookX', 1, 1)
+    to(p, 'twist', 8, 1)
+    const g = hold(c, T20.gps[0], T20.gps[1], T20.gps[2], T20.gps[3])
+    to(p, 'headNod', 0.22, g)
+    to(p, 'lookY', 0.6, g)
+    const r = hold(c, T20.road[0], T20.road[1], T20.road[2], T20.road[3])
+    to(p, 'headNod', -0.12, r)
+    to(p, 'lookY', -0.35, r)
     const n = hold(c, T20.decide[0], T20.decide[0] + 0.08, T20.decide[1] - 0.08, T20.decide[1])
     to(p, 'headNod', 0.25 * Math.sin(((c - T20.decide[0]) / (T20.decide[1] - T20.decide[0])) * TAU), n)
   }

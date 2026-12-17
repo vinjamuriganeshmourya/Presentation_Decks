@@ -262,7 +262,7 @@ const who = (base: CharacterConfig, o: { name: string; gender?: CharacterConfig[
 })
 /* every person: frames at one fixed size (no re-sizing flicker) and no idle breathing (a still pose is one picture) */
 const PX = 256
-function person(o: { config: CharacterConfig; dress?: (s: Skin) => Skin; seed: number; faces: [number, string][]; pose: (p: Pose, c: number) => void; loop: number; height: number; frames: number; redraw: () => void; holdT: number }): Sprite {
+function person(o: { config: CharacterConfig; dress?: (s: Skin) => Skin; seed: number; faces: [number, string][]; pose: (p: Pose, c: number) => void; loop: number; height: number; frames: number; redraw: () => void; holdT: number; wide?: number }): Sprite {
   /* no blink in the half second around the held moment, so a ?still frame never shows closed eyes */
   const quiet = (c: number) => Math.abs(c - o.holdT) < 0.35
   return castSprite({
@@ -271,7 +271,8 @@ function person(o: { config: CharacterConfig; dress?: (s: Skin) => Skin; seed: n
     loop: o.loop,
     frames: o.frames,
     height: o.height,
-    wide: 40,
+    /* extra rig units each side of the body; a long reach needs more, or the hand is cut at the canvas edge */
+    wide: o.wide ?? 40,
     px: PX,
     shadow: 0.2,
     onReady: o.redraw,
@@ -1436,9 +1437,10 @@ function setupT07Everyday(kit: StageKit): Update {
   scene.add(box(0.8, 0.09, 0.26, stepM, [DOOR_X, 0.045, FAC_Z + 0.36], 0.01))
   scene.add(box(0.8, 0.18, 0.22, stepM, [DOOR_X, 0.09, FAC_Z + 0.13], 0.01))
   const railM = mat('#2C3545', { metalness: 0.5, roughness: 0.35 })
-  for (const z of [FAC_Z + 0.45, FAC_Z + 0.05]) scene.add(cyl(0.015, 0.015, 0.62, railM, [RAIL_X, 0.31 + (z === FAC_Z + 0.05 ? 0.09 : 0), z], 12))
-  const bar = cyl(0.016, 0.016, 0.44, railM, [RAIL_X, 0.66, FAC_Z + 0.25], 12)
-  bar.rotation.x = Math.PI / 2 - 0.22
+  /* two equal upright posts and a level bar: a sloped bar on uneven posts read as a crooked stick at this size */
+  for (const z of [FAC_Z + 0.45, FAC_Z + 0.05]) scene.add(cyl(0.015, 0.015, 0.7, railM, [RAIL_X, 0.35, z], 12))
+  const bar = cyl(0.016, 0.016, 0.44, railM, [RAIL_X, 0.7, FAC_Z + 0.25], 12)
+  bar.rotation.x = Math.PI / 2
   scene.add(bar)
   /* the tape: two posts in front of the steps, a blue-and-white tape between them, hooked on the right post */
   const tapeTex = canvasTex(64, 8, (g) => {
@@ -1472,12 +1474,11 @@ function setupT07Everyday(kit: StageKit): Update {
 
   /* the inspector: hard hat, hi-vis vest, a clipboard in the screen-right hand */
   const ib = body(who(CAST_PRESETS.arjun, { name: 'Inspector', hair: { style: 'sidePart' }, outfit: { top: 'shirt', topColor: '#F2F5FA', bottom: 'trousers', bottomColor: '#3E4A66', shoeColor: '#2A2A30' }, accessories: { glasses: 'rect', watch: true, beard: 'stubble' } }), INS, 1.6)
-  const pt1 = new THREE.Vector3(PILLAR_X, 1.05, FAC_Z + 0.1)
-  const pt2 = new THREE.Vector3(RAIL_X + 0.05, 0.68, FAC_Z + 0.3)
-  const hook = new THREE.Vector3(PX1, 0.66, PZT)
-  const point1 = armAt(ib, 'L', pt1, camera, 'straight')
-  const point2 = armAt(ib, 'L', pt2, camera, 'straight')
-  const unhookA = armAt(ib, 'L', hook, camera, 'straight')
+  /* set pointing arms (the solver raised the elbow above the shoulder for these far targets, the hand hanging off it):
+     the arm swings out from the side, elbow nearly straight, so every in-between frame is a natural arc */
+  const point1: Arm = { s: 72, e: 8 }
+  const point2: Arm = { s: 52, e: 6 }
+  const unhookA: Arm = { s: 44, e: 10 }
   /* the clipboard is in the screen-right hand, held at the chest; the screen-left hand points, writes and unhooks */
   const clipHold: Arm = { s: 14, e: 96 }
   const clipWorld = new THREE.Vector3()
@@ -1501,6 +1502,7 @@ function setupT07Everyday(kit: StageKit): Update {
     grip(p, 'R', 0.9)
     const pt = Math.max(hold(c, T07.c1[0], T07.c1[1], T07.c1[2], T07.c1[3]), hold(c, T07.c2[0], T07.c2[1], T07.c2[2], T07.c2[3]))
     pointHand(p, pt, 'L')
+    to(p, 'wristL', 0, Math.max(pt, hold(c, T07.unhook[0], T07.unhook[1], T07.unhook[2], T07.unhook[3])))
     grip(p, 'L', hold(c, T07.write[0], T07.write[1], T07.write[2], T07.write[3]) * 0.6 + hold(c, T07.unhook[0], T07.unhook[1], T07.unhook[2], T07.unhook[3]) * 0.8)
     openHand(p, hold(c, T07.door[0], T07.door[1], T07.walk[1] - 0.4, T07.walk[1]), 'L')
     lookAt(p, -0.3, hold(c, T07.c1[0] - 0.2, T07.c1[0], T07.c1[2], T07.c1[3]), -0.4)
@@ -1531,7 +1533,7 @@ function setupT07Everyday(kit: StageKit): Update {
     lookAt(p, 0.5, hold(c, T07.door[0], T07.door[1], 9, 9.5), 0)
   }
   const HB = devHold(HOLD07)
-  const ins = person({ config: ib.cfg, dress: crew('#FFFFFF', '#B7C1CF'), seed: 2307, faces: [[0, 'neutral'], [T07.c1[0], 'thinking'], [T07.t1, 'happy'], [T07.c2[0], 'thinking'], [T07.t2, 'happy'], [T07.write[0], 'neutral'], [T07.door[0], 'proud'], [T07.reset[0], 'neutral']], pose: insPose, loop: L07, height: ib.h, frames: F07, redraw, holdT: HB })
+  const ins = person({ config: ib.cfg, dress: crew('#FFFFFF', '#B7C1CF'), seed: 2307, faces: [[0, 'neutral'], [T07.c1[0], 'thinking'], [T07.t1, 'happy'], [T07.c2[0], 'thinking'], [T07.t2, 'happy'], [T07.write[0], 'neutral'], [T07.door[0], 'proud'], [T07.reset[0], 'neutral']], pose: insPose, loop: L07, height: ib.h, frames: F07, redraw, holdT: HB, wide: 110 })
   ins.object.position.copy(ib.root)
   scene.add(ins.object)
   const vis = vb.map((b, i) => {

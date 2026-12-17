@@ -205,7 +205,7 @@ function ScanStrip({ p, extra }: { p: Record<string, unknown>; extra: boolean })
   const id = extra ? 't14b' : 't14'
   /* T14: point 1 dependency, point 2 image (secret arrives with it). T14-B: the strip is all there; point 1 secret,
      point 2 every gate before deployment, and the pre-commit secret gate. */
-  const showCard = (i: number) => (extra ? true : i === 0 ? s(1) : s(2))
+  const showCard = (i: number) => (extra ? true : s(i + 1))
   const litCard = (i: number) => (extra ? (hot === 0 && i === 2) || hot === 1 : hot === i)
   const pre = extra && s(2)
   /* T14 has no pre-commit slot: the strip is shifted left by half of it, so it sits centred in the stage */

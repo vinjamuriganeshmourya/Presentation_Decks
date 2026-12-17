@@ -98,37 +98,38 @@ const Layer = ({ cls, on = true, z = 1, children, style }: { cls?: string; on?: 
 
 /* ================================================================== B_T06 */
 
-const T6 = { Y: 122, S: 60, XS: [52, 163, 274, 385], JY: 200, PX: 300, FX: 470, PY: 266, S2: 56 }
+/* a wide frame for the lead layout: the four steps across the box, the pass / fail fork to the gate's right */
+const T6 = { W: 1060, H: 270, Y: 135, S: 80, XS: [100, 300, 500, 700], JX: 830, PX: 960, PY: 66, FY: 204, S2: 72 }
 const T6_NAMES: { icon: Ico3DName; label: string }[] = [
-  { icon: 'package', label: 'Install' },
-  { icon: 'search', label: 'Lint' },
-  { icon: 'checklist', label: 'Unit Test' },
-  { icon: 'gate', label: 'Quality Gate' },
+  { icon: 'package', label: 'Dependency install' },
+  { icon: 'search', label: 'Linting' },
+  { icon: 'checklist', label: 'Unit tests' },
+  { icon: 'gate', label: 'Quality gate' },
 ]
 const T6_GX = T6.XS[3]
-const T6_STEM: Pt[] = [[T6_GX, T6.Y + T6.S / 2], [T6_GX, T6.JY]]
-const T6_PASS: Pt[] = [[T6_GX, T6.JY], [T6.PX, T6.JY], [T6.PX, T6.PY - T6.S2 / 2]]
-const T6_FAIL: Pt[] = [[T6_GX, T6.JY], [T6.FX, T6.JY], [T6.FX, T6.PY - T6.S2 / 2]]
-const T6_RIDE_P = K.ride('t6p', [[T6.XS[0], T6.Y], [T6_GX, T6.Y], [T6_GX, T6.JY], [T6.PX, T6.JY], [T6.PX, T6.PY]], 0.2, 3.0, 7)
-const T6_RIDE_F = K.ride('t6f', [[T6.XS[0], T6.Y], [T6_GX, T6.Y], [T6_GX, T6.JY], [T6.FX, T6.JY], [T6.FX, T6.PY]], 3.7, 6.5, 7)
+const T6_STEM: Pt[] = [[T6_GX + T6.S / 2, T6.Y], [T6.JX, T6.Y]]
+const T6_PASS: Pt[] = [[T6.JX, T6.Y], [T6.JX, T6.PY], [T6.PX - T6.S2 / 2, T6.PY]]
+const T6_FAIL: Pt[] = [[T6.JX, T6.Y], [T6.JX, T6.FY], [T6.PX - T6.S2 / 2, T6.FY]]
+const T6_RIDE_P = K.ride('t6p', [[T6.XS[0], T6.Y], [T6.JX, T6.Y], [T6.JX, T6.PY], [T6.PX, T6.PY]], 0.2, 3.0, 7)
+const T6_RIDE_F = K.ride('t6f', [[T6.XS[0], T6.Y], [T6.JX, T6.Y], [T6.JX, T6.FY], [T6.PX, T6.FY]], 3.7, 6.5, 7)
 
 const B_T06: Fig = (p) => {
   const { held, hot, s } = useLit(p)
   const flow = s(4) && !held
   return (
-    <Frame w={W} h={H}>
+    <Frame w={T6.W} h={T6.H}>
       {T6_NAMES.map((n, i) => (
-        <Node key={i} k={`t06-stage${i + 1}`} x={T6.XS[i]} y={T6.Y} size={T6.S} icon={n.icon} label={n.label} above on={s(i + 1)} lit={hot === i} d={i * 0.5} />
+        <Node key={i} k={`t06-stage${i + 1}`} x={T6.XS[i]} y={T6.Y} size={T6.S} icon={n.icon} label={n.label} above w={170} on={s(i + 1)} lit={hot === i} d={i * 0.5} />
       ))}
       {[0, 1, 2].map((i) => (
-        <Wire key={i} pts={[[T6.XS[i] + T6.S / 2, T6.Y], [T6.XS[i + 1] - T6.S / 2, T6.Y]]} head={9} on={s(i + 2)} />
+        <Wire key={i} pts={[[T6.XS[i] + T6.S / 2, T6.Y], [T6.XS[i + 1] - T6.S / 2, T6.Y]]} head={10} on={s(i + 2)} />
       ))}
       <Wire pts={T6_STEM} head={0} on={s(4)} />
-      <Wire pts={T6_PASS} head={9} color={GREEN} on={s(4)} delay={200} />
-      <Wire pts={T6_FAIL} head={9} color={ORANGE} on={s(4)} delay={200} />
-      <Junction x={T6_GX} y={T6.JY} on={s(4)} />
-      <Node k="t06-pass" x={T6.PX} y={T6.PY} size={T6.S2} icon="check" label="Pass" on={s(4)} delay={500} d={0.3} />
-      <Node k="t06-fail" x={T6.FX} y={T6.PY} size={T6.S2} icon="stop" label="Fail" warm on={s(4)} delay={600} d={0.9} loop="pulse" />
+      <Wire pts={T6_PASS} head={10} color={GREEN} on={s(4)} delay={200} />
+      <Wire pts={T6_FAIL} head={10} color={ORANGE} on={s(4)} delay={200} />
+      <Junction x={T6.JX} y={T6.Y} on={s(4)} />
+      <Node k="t06-pass" x={T6.PX} y={T6.PY} size={T6.S2} icon="check" label="Pass" w={140} on={s(4)} delay={500} d={0.3} />
+      <Node k="t06-fail" x={T6.PX} y={T6.FY} size={T6.S2} icon="stop" label="Fail" w={140} warm on={s(4)} delay={600} d={0.9} loop="pulse" />
       <Under>
         <Token cls={T6_RIDE_P} tone={GREEN} on={flow} />
         <Token cls={T6_RIDE_F} tone={ORANGE} on={flow} />
