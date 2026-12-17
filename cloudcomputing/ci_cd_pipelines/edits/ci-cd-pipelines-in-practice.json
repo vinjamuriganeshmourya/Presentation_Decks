@@ -4,7 +4,7 @@
   "threads": {
     "mxq3ts10f7rm0a": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T04",
       "author": "Pallavi",
       "text": "stages:\n  - build\n  - test\n  - deploy\n\nchagne in visual",
