@@ -4,7 +4,7 @@
   "threads": {
     "mxq4ioafcpmybl": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "D-LAB",
       "author": "Pallavi",
       "text": "change the name of the session as given in sheet\n\n\"Building a CI/CD Pipeline with GitHub Actions\"",
