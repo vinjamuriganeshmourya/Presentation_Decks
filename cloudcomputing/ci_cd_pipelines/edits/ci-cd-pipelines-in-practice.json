@@ -12,7 +12,7 @@
     },
     "mxq3ty04xxra25": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T04",
       "author": "Pallavi",
       "text": "stages:\n  - build\n  - test\n  - deploy\n\nchagne in visual",
