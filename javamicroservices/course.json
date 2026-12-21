@@ -1,0 +1,6 @@
+{
+  "title": "Java Microservices",
+  "sessions": [
+    { "title": "Eclipse & MySQL Setup", "folder": "eclipse_mysql_setup" }
+  ]
+}

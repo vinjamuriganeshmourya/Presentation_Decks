@@ -1,0 +1,2740 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Eclipse & MySQL Setup",
+  "course": "Java Microservices",
+  "htmlName": "eclipse-mysql-setup",
+  "agenda": [
+   "Tools & IDE Basics",
+   "Java & Eclipse Setup",
+   "MySQL Setup",
+   "Building the Spring Boot API",
+   "Run, Test & Troubleshoot"
+  ],
+  "next": "Microservices Concepts"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 1 : Eclipse & MySQL Setup"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Tools & IDE Basics: Course tools; what an IDE is; why Eclipse\n2. Java & Eclipse Setup: JDK 21; workspace; Spring Tools plugin\n3. MySQL Setup: Server; Workbench; database, table & data\n4. Building the Spring Boot API: Postman; project; entity, repository & controller\n5. Run, Test & Troubleshoot: Running the app; calling the API; common errors"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Tools & IDE Basics: Course tools; what an IDE is; why Eclipse"
+  },
+  {
+   "id": "T01",
+   "layout": "band",
+   "kicker": "Course Toolkit",
+   "title": "Five Essential Tools",
+   "lead": "This course uses five tools on Windows 10 or 11 (64-bit) to build and test Spring Boot APIs",
+   "notes": "\"Introduce each tool by the job it does, not by its features. Tell students that by the end of today, all five work together in one small API.\"",
+   "points": [
+    {
+     "text": "JDK 21 compiles and runs Java code"
+    },
+    {
+     "text": "Eclipse with Spring Tools is where we write, run and debug"
+    },
+    {
+     "text": "MySQL Server stores application data"
+    },
+    {
+     "text": "MySQL Workbench runs SQL and shows tables visually"
+    },
+    {
+     "text": "Postman sends requests to APIs and shows responses"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-flow",
+    "props": {
+     "steps": 5,
+     "arrows": false,
+     "cols": true,
+     "size": 76,
+     "nodes": [
+      {
+       "mark": "img:images/temurin.svg",
+       "label": "Run"
+      },
+      {
+       "mark": "img:images/eclipse.svg",
+       "label": "Code"
+      },
+      {
+       "mark": "img:images/mysql.svg",
+       "label": "Store"
+      },
+      {
+       "mark": "img:images/mysql-workbench.png",
+       "label": "View"
+      },
+      {
+       "mark": "img:images/postman.svg",
+       "label": "Test"
+      }
+     ],
+     "lights": [
+      {
+       "items": [
+        0
+       ]
+      },
+      {
+       "items": [
+        1
+       ]
+      },
+      {
+       "items": [
+        2
+       ]
+      },
+      {
+       "items": [
+        3
+       ]
+      },
+      {
+       "items": [
+        4
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 170,
+   "cardH": 92,
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T02",
+   "layout": "band",
+   "kicker": "Application Flow",
+   "title": "Request To Database",
+   "lead": "A request travels from Postman to the Spring Boot app, which reads data from MySQL",
+   "notes": "\"Trace one request from left to right. Point out the two port numbers, since both appear again during configuration and troubleshooting.\"",
+   "points": [
+    {
+     "text": "Eclipse is used to write and run the Spring Boot app"
+    },
+    {
+     "text": "Postman sends an HTTP request to the app on port 8080"
+    },
+    {
+     "text": "The app talks to MySQL on port 3306"
+    },
+    {
+     "text": "Data is stored in a database named student_db"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-flow",
+    "props": {
+     "steps": 4,
+     "size": 72,
+     "inset": 130,
+     "nodes": [
+      {
+       "mark": "img:images/postman.svg",
+       "label": "Postman"
+      },
+      {
+       "mark": "img:images/springboot.svg",
+       "label": "Spring Boot App",
+       "sub": "8080"
+      },
+      {
+       "mark": "img:images/mysql.svg",
+       "label": "MySQL",
+       "sub": "student_db (3306)"
+      }
+     ],
+     "above": {
+      "mark": "img:images/eclipse.svg",
+      "label": "Eclipse",
+      "over": 1
+     },
+     "lights": [
+      {
+       "items": [
+        3
+       ]
+      },
+      {
+       "items": [
+        0,
+        1
+       ]
+      },
+      {
+       "items": [
+        1,
+        2
+       ]
+      },
+      {
+       "items": [
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 300,
+   "cardH": 78,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T03",
+   "layout": "lead",
+   "kicker": "IDE Basics",
+   "title": "One Workspace For Code",
+   "lead": "An Integrated Development Environment (IDE) puts everything needed to write, run and fix code in one application",
+   "notes": "\"Contrast this with Notepad and javac in a terminal. Ask students which of these five would save them the most time.\"",
+   "figure": {
+    "type": "kit",
+    "name": "ig-hub",
+    "props": {
+     "steps": 5,
+     "h": 380,
+     "cw": 360,
+     "ch": 104,
+     "left": 2,
+     "centre": {
+      "label": "IDE",
+      "icon": "i3d:laptop"
+     },
+     "items": [
+      {
+       "label": "Smart editor",
+       "text": "Auto-complete and error highlighting while typing",
+       "icon": "i3d:code"
+      },
+      {
+       "label": "Code generation",
+       "text": "Getters, setters and constructors in a few clicks",
+       "icon": "i3d:gear"
+      },
+      {
+       "label": "One-click run",
+       "text": "No terminal commands needed",
+       "icon": "i3d:play"
+      },
+      {
+       "label": "Debugger",
+       "text": "Pause code and inspect variable values",
+       "icon": "i3d:bug"
+      },
+      {
+       "label": "Build support",
+       "text": "Maven downloads libraries listed in pom.xml",
+       "icon": "i3d:package"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 380,
+   "pointsLoop": 0.56,
+   "buildS": 0.32
+  },
+  {
+   "id": "T03-AN",
+   "layout": "analogy",
+   "label": "Analogy: A kitchen",
+   "kicker": "IDE Basics",
+   "title": "One Workspace For Code",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "J_T03Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "J_T03Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A kitchen keeps the stove, knives and ingredients within reach. An IDE does the same for coding, so you don't move between separate places for each task. \"Contrast this with Notepad and javac in a terminal. Ask students which of these five would save them the most time.\""
+  },
+  {
+   "id": "T04",
+   "layout": "table",
+   "kicker": "Java IDE Options",
+   "title": "Comparing The Choices",
+   "lead": "Several IDEs can build Spring Boot apps\nThis course uses Eclipse",
+   "notes": "\"Say that the concepts carry over to any IDE. Spring Tool Suite is Eclipse with the Spring tools already installed.\" (TR Visual Guidance: render the table full width and highlight the Eclipse row.)",
+   "table": {
+    "type": "table",
+    "logo": true,
+    "highlight": [
+     0
+    ],
+    "columns": [
+     {
+      "label": "IDE",
+      "weight": 1.3
+     },
+     {
+      "label": "By",
+      "weight": 1.2
+     },
+     {
+      "label": "Cost",
+      "weight": 1.2
+     }
+    ],
+    "rows": [
+     {
+      "icon": "img:images/eclipse.svg",
+      "cells": [
+       "Eclipse IDE",
+       "Eclipse Foundation",
+       "Free, open source"
+      ]
+     },
+     {
+      "icon": "img:images/spring.svg",
+      "cells": [
+       "Spring Tool Suite",
+       "Broadcom (VMware)",
+       "Free"
+      ]
+     },
+     {
+      "icon": "img:images/intellij.svg",
+      "cells": [
+       "IntelliJ IDEA",
+       "JetBrains",
+       "Free and paid options"
+      ]
+     },
+     {
+      "icon": "img:images/vscode.svg",
+      "cells": [
+       "VS Code",
+       "Microsoft",
+       "Free, needs extensions"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "T05",
+   "layout": "lead",
+   "kicker": "Why Eclipse",
+   "title": "Reasons For Choosing",
+   "lead": "Eclipse with the Spring Tools plugin gives full Spring Boot support at no cost",
+   "notes": "\"Mention that the Boot Dashboard becomes useful later, when several microservices run at once.\"",
+   "figure": {
+    "type": "kit",
+    "name": "ig-hub",
+    "props": {
+     "steps": 5,
+     "h": 380,
+     "cw": 360,
+     "ch": 104,
+     "left": 2,
+     "centre": {
+      "label": "Eclipse",
+      "mark": "img:images/eclipse.svg"
+     },
+     "items": [
+      {
+       "label": "",
+       "text": "Free and open source, with no paid license",
+       "icon": "i3d:unlock"
+      },
+      {
+       "label": "",
+       "text": "Widely used in enterprise Java teams",
+       "icon": "i3d:building"
+      },
+      {
+       "label": "",
+       "text": "Spring Tools adds the Starter wizard and Boot Dashboard",
+       "icon": "i3d:dashboard"
+      },
+      {
+       "label": "",
+       "text": "Built-in Maven support downloads dependencies automatically",
+       "icon": "i3d:download"
+      },
+      {
+       "label": "",
+       "text": "The Source menu generates repetitive code",
+       "icon": "i3d:docfix"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 380,
+   "pointsLoop": 0.56,
+   "buildS": 0.32
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "Java & Eclipse Setup: JDK 21; workspace; Spring Tools plugin"
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Install Java",
+   "title": "JDK 21 Setup",
+   "lead": "Download Eclipse Temurin JDK 21 from https://adoptium.net/temurin/releases/?version=21&os=windows",
+   "notes": "\"Pause on the Custom Setup screen. Skipping these two options is a common cause of setup errors.\" (TR Visual Guidance: screenshot of the Custom Setup screen with both options circled; drawn plainly, no Windows capture.)",
+   "points": [
+    {
+     "text": "Choose Windows, x64, JDK, version 21 LTS"
+    },
+    {
+     "text": "Download and run the .msi installer"
+    },
+    {
+     "text": "On Custom Setup, enable \"Add to PATH\""
+    },
+    {
+     "text": "Also enable \"Set JAVA_HOME variable\""
+    },
+    {
+     "text": "Click Next, Install, then Finish"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "Custom Setup",
+     "rows": [
+      {
+       "k": "heading",
+       "label": "Eclipse Temurin JDK 21"
+      },
+      {
+       "k": "check",
+       "label": "Add to PATH",
+       "on": true,
+       "at": 3,
+       "keep": true
+      },
+      {
+       "k": "check",
+       "label": "Set JAVA_HOME variable",
+       "on": true,
+       "at": 4,
+       "keep": true
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Next",
+         "primary": true,
+         "at": 5
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/temurin.svg"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T07",
+   "layout": "points",
+   "kicker": "Verify Java",
+   "title": "Command Prompt Check",
+   "lead": "Open Command Prompt and check the installed version",
+   "notes": "\"Ask every student to run this and confirm version 21 before moving on.\" (TR Visual Guidance: Command Prompt window showing the version output; the TR gives no exact output, so none is drawn.)",
+   "points": [
+    {
+     "text": "The output should show version 21.0.x",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "If Java is not recognized, open a new Command Prompt",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "If it still fails, re-run the installer with \"Add to PATH\"",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-term",
+    "props": {
+     "steps": 1,
+     "title": "Command Prompt",
+     "prompt": "C:\\Users\\<your-name>>",
+     "lines": [
+      {
+       "t": "java -version"
+      }
+     ],
+     "minH": 220
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T08",
+   "layout": "points",
+   "kicker": "Install Eclipse",
+   "title": "Enterprise Java Edition",
+   "lead": "Download the Eclipse installer from https://www.eclipse.org/downloads/",
+   "notes": "\"Stress the edition name. The plain Java Developers edition lacks some web tools used here.\" (TR Visual Guidance: installer screenshot with the Enterprise edition highlighted; drawn plainly.)",
+   "points": [
+    {
+     "text": "Run eclipse-inst-jre-win64.exe"
+    },
+    {
+     "text": "Choose \"Eclipse IDE for Enterprise Java and Web Developers\""
+    },
+    {
+     "text": "Select JDK 21 as the Java VM"
+    },
+    {
+     "text": "Keep the default installation folder"
+    },
+    {
+     "text": "Click Install, Accept Now, then Launch"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "Eclipse Installer",
+     "rows": [
+      {
+       "k": "item",
+       "label": "Eclipse IDE for Java Developers",
+       "mark": "img:images/eclipse.svg"
+      },
+      {
+       "k": "item",
+       "label": "Eclipse IDE for Enterprise Java and Web Developers",
+       "mark": "img:images/eclipse.svg",
+       "sel": true,
+       "at": 2,
+       "keep": true
+      },
+      {
+       "k": "field",
+       "label": "Java VM",
+       "value": "JDK 21",
+       "at": 3
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Install",
+         "primary": true,
+         "at": 5
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/eclipse.svg"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Configure Eclipse",
+   "title": "Workspace And JDK",
+   "lead": "A workspace is the folder that stores all your Eclipse projects",
+   "notes": "\"Tick 'Use this as the default' on the workspace screen so Eclipse stops asking.\" (TR Visual Guidance: Preferences window with Installed JREs and Compiler marked; drawn plainly.)",
+   "points": [
+    {
+     "text": "Set it to C:\\Users\\<your-name>\\microservices-workspace"
+    },
+    {
+     "text": "Open Window → Preferences → Java → Installed JREs"
+    },
+    {
+     "text": "Tick JDK 21, adding its folder first if missing"
+    },
+    {
+     "text": "Under Java → Compiler, set compliance level to 21"
+    },
+    {
+     "text": "Click Apply and Close"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "Preferences",
+     "rows": [
+      {
+       "k": "heading",
+       "label": "Installed JREs"
+      },
+      {
+       "k": "check",
+       "label": "JDK 21",
+       "on": true,
+       "at": 3
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Apply and Close",
+         "primary": true,
+         "at": 5
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/eclipse.svg",
+     "side": [
+      {
+       "label": "Java",
+       "depth": 0
+      },
+      {
+       "label": "Compiler",
+       "depth": 1,
+       "at": 4,
+       "keep": true
+      },
+      {
+       "label": "Installed JREs",
+       "depth": 1,
+       "sel": true,
+       "at": 2,
+       "keep": true
+      }
+     ],
+     "sideW": 170,
+     "minH": 230
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Spring Tools",
+   "title": "Marketplace Plugin Install",
+   "lead": "The Spring Tools plugin adds Spring Boot features to Eclipse",
+   "notes": "\"The final check proves the plugin loaded. Have students confirm it now rather than at project creation.\" (TR Visual Guidance: Marketplace screenshot with the Spring Tools Install button circled; drawn plainly.)",
+   "points": [
+    {
+     "text": "Open Help → Eclipse Marketplace"
+    },
+    {
+     "text": "Search for \"Spring Tools\" and click Install"
+    },
+    {
+     "text": "Confirm, accept the license and click Finish"
+    },
+    {
+     "text": "Trust the content if asked, then restart Eclipse"
+    },
+    {
+     "text": "Check that File → New → Other → Spring Boot exists"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "Eclipse Marketplace",
+     "rows": [
+      {
+       "k": "field",
+       "label": "Find",
+       "value": "Spring Tools"
+      },
+      {
+       "k": "item",
+       "label": "Spring Tools",
+       "mark": "img:images/spring.svg",
+       "button": "Install",
+       "at": 2,
+       "keep": true
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Confirm"
+        },
+        {
+         "label": "Finish",
+         "primary": true,
+         "at": 3
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/eclipse.svg"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "MySQL Setup: Server; Workbench; database, table & data"
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Why MySQL",
+   "title": "Permanent Data Storage",
+   "lead": "Data held only in memory is lost on restart\nA database keeps it permanently",
+   "notes": "\"Ask what happens to a list of students if the app restarts. Use the answer to motivate a database.\"",
+   "points": [
+    {
+     "text": "Free and open-source Community Edition",
+     "icon": "i3d:unlock"
+    },
+    {
+     "text": "Popular relational database and a common interview skill",
+     "icon": "i3d:users"
+    },
+    {
+     "text": "Stores data in tables, queried using SQL",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "Connects to Spring Boot with a driver and few settings",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "Each microservice can have its own database",
+     "icon": "i3d:cubes"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "J_T11Persist",
+    "props": {
+     "steps": 2
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T11-AN",
+   "layout": "analogy",
+   "label": "Analogy: Head vs contacts app",
+   "kicker": "Why MySQL",
+   "title": "Permanent Data Storage",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "J_T11Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "J_T11Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: Numbers remembered in your head can be forgotten, but numbers saved in a contacts app stay there. A database is that saved list for an application. \"Ask what happens to a list of students if the app restarts. Use the answer to motivate a database.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Install MySQL",
+   "title": "Server Setup Steps",
+   "lead": "Download the server from https://dev.mysql.com/downloads/mysql/",
+   "notes": "\"Students can use 'No thanks, just start my download' to skip the account sign-in.\" (TR Visual Guidance: download page screenshot with version and installer highlighted; real capture of dev.mysql.com, 2026-12-21.)",
+   "points": [
+    {
+     "text": "Select the latest 8.4 LTS and Microsoft Windows"
+    },
+    {
+     "text": "Download the Windows x86 64-bit MSI Installer"
+    },
+    {
+     "text": "Run it and accept the license"
+    },
+    {
+     "text": "Choose Typical, then Install"
+    },
+    {
+     "text": "Keep \"Run MySQL Configurator\" ticked and click Finish"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "dev.mysql.com/downloads/mysql",
+     "rows": [],
+     "mark": "img:images/mysql.svg",
+     "img": "img:images/mysql-download.png",
+     "iw": 1520,
+     "ih": 580,
+     "maxH": 340,
+     "rings": [
+      {
+       "x": 48,
+       "y": 184,
+       "w": 900,
+       "h": 42,
+       "at": 1,
+       "keep": true
+      },
+      {
+       "x": 48,
+       "y": 304,
+       "w": 900,
+       "h": 42,
+       "at": 1
+      },
+      {
+       "x": 60,
+       "y": 440,
+       "w": 506,
+       "h": 40,
+       "at": 2,
+       "keep": true
+      },
+      {
+       "x": 1280,
+       "y": 434,
+       "w": 167,
+       "h": 52,
+       "at": 2
+      }
+     ]
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "MySQL Configurator",
+   "title": "Key Settings Only",
+   "lead": "Keep the defaults on most screens and check these settings",
+   "notes": "\"Ask students to note their password. Say clearly that 'root' is only acceptable for local practice.\" (TR Visual Guidance: checklist graphic with port and root password highlighted.)",
+   "points": [
+    {
+     "text": "Config Type: Development Computer; Port: 3306"
+    },
+    {
+     "text": "Set the root password (we use root for local practice)"
+    },
+    {
+     "text": "Run as a Windows Service, starting at system startup"
+    },
+    {
+     "text": "Leave sample databases unticked"
+    },
+    {
+     "text": "Click Execute, wait for green ticks, then Finish"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "MySQL Configurator",
+     "rows": [
+      {
+       "k": "field",
+       "label": "Config Type",
+       "value": "Development Computer"
+      },
+      {
+       "k": "field",
+       "label": "Port",
+       "value": "3306",
+       "at": 1,
+       "keep": true
+      },
+      {
+       "k": "field",
+       "label": "Root Password",
+       "value": "••••",
+       "at": 2,
+       "keep": true
+      },
+      {
+       "k": "check",
+       "label": "Run as a Windows Service",
+       "on": true
+      },
+      {
+       "k": "check",
+       "label": "Starting at system startup",
+       "on": true
+      },
+      {
+       "k": "check",
+       "label": "Sample databases",
+       "on": false
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Execute",
+         "primary": true
+        },
+        {
+         "label": "Finish"
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/mysql.svg"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T14",
+   "layout": "points",
+   "kicker": "MySQL Workbench",
+   "title": "Install And Connect",
+   "lead": "Workbench is a visual tool for running SQL\nDownload it from https://dev.mysql.com/downloads/workbench/",
+   "notes": "\"Separate the two products: the server stores data, Workbench only lets us look at it and run commands.\" (TR Visual Guidance: Workbench home screen with the local instance tile and lightning icon marked; drawn plainly.)",
+   "points": [
+    {
+     "text": "Run the MSI installer and choose Complete"
+    },
+    {
+     "text": "If Visual C++ is missing, install https://aka.ms/vs/17/release/vc_redist.x64.exe"
+    },
+    {
+     "text": "Click the \"Local instance MySQL84\" tile"
+    },
+    {
+     "text": "Enter the root password"
+    },
+    {
+     "text": "Run queries with the lightning icon or Ctrl+Shift+Enter"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "MySQL Workbench",
+     "rows": [
+      {
+       "k": "heading",
+       "label": "MySQL Connections"
+      },
+      {
+       "k": "tile",
+       "label": "Local instance MySQL84",
+       "mark": "img:images/mysql.svg",
+       "at": 3,
+       "keep": true
+      },
+      {
+       "k": "field",
+       "label": "Password",
+       "value": "••••",
+       "at": 4
+      },
+      {
+       "k": "item",
+       "label": "Ctrl+Shift+Enter",
+       "icon": "i3d:bolt",
+       "at": 5,
+       "keep": true
+      }
+     ],
+     "mark": "img:images/mysql-workbench.png"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Create Database",
+   "title": "First SQL Command",
+   "lead": "Create a database to hold the course data",
+   "notes": "\"Run both lines live and point to the new name in the result.\" (TR Visual Guidance: query editor with the result grid showing student_db highlighted.)",
+   "points": [
+    {
+     "text": "`CREATE DATABASE` makes a new, empty database",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "`SHOW DATABASES` lists all databases",
+     "icon": "i3d:list"
+    },
+    {
+     "text": "`student_db` should appear in the list",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-sql",
+    "props": {
+     "steps": 3,
+     "mark": "img:images/mysql-workbench.png",
+     "file": "Query 1",
+     "lines": [
+      "CREATE DATABASE student_db;",
+      "SHOW DATABASES;"
+     ],
+     "gridAt": 2,
+     "grid": {
+      "columns": [
+       "Database"
+      ],
+      "rows": [
+       [
+        "student_db"
+       ]
+      ]
+     },
+     "lights": [
+      {
+       "lines": [
+        0
+       ]
+      },
+      {
+       "lines": [
+        1
+       ]
+      },
+      {
+       "rows": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 430,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T16",
+   "layout": "points",
+   "kicker": "Create Table",
+   "title": "Defining The Columns",
+   "lead": "A table stores rows of data under named columns",
+   "notes": "\"Explain each constraint in one line. Interview hook: ask what a primary key guarantees.\" (TR Visual Guidance: empty table with columns id and name, the key column marked.)",
+   "points": [
+    {
+     "text": "`PRIMARY KEY` makes each id unique",
+     "icon": "i3d:key"
+    },
+    {
+     "text": "`AUTO_INCREMENT` fills the id automatically",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "`NOT NULL` means the name is required",
+     "icon": "i3d:alert"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-map",
+    "props": {
+     "steps": 3,
+     "dir": "col",
+     "code": {
+      "file": "MySQL Workbench",
+      "mark": "img:images/mysql-workbench.png",
+      "lang": "sql",
+      "lines": [
+       "USE student_db;",
+       "",
+       "CREATE TABLE student (",
+       "    id   INT PRIMARY KEY AUTO_INCREMENT,",
+       "    name VARCHAR(50) NOT NULL",
+       ");"
+      ]
+     },
+     "target": {
+      "kind": "table",
+      "title": "student",
+      "mark": "img:images/mysql.svg",
+      "columns": [
+       "id",
+       "name"
+      ],
+      "rows": [],
+      "key": 0,
+      "empty": 2
+     },
+     "lights": [
+      {
+       "lines": [
+        3
+       ],
+       "items": [
+        0
+       ]
+      },
+      {
+       "lines": [
+        3
+       ],
+       "items": [
+        0
+       ]
+      },
+      {
+       "lines": [
+        4
+       ],
+       "items": [
+        1
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 400,
+   "figH": 400,
+   "pointsSide": "right",
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T17",
+   "layout": "points",
+   "kicker": "Insert Data",
+   "title": "Adding Student Rows",
+   "lead": "Add five students, then read them back",
+   "notes": "\"Note the ids appeared without being typed. Remind students of the details used next: localhost, 3306, student_db, root.\" (TR Visual Guidance: result table with ids 1 to 5: Ravi, Priya, Arjun, Sneha, Kiran.)",
+   "points": [
+    {
+     "text": "Only name is supplied; MySQL generates id",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "`SELECT *` returns every row and column",
+     "icon": "i3d:list"
+    },
+    {
+     "text": "Refresh SCHEMAS to see the table in the Navigator",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-sql",
+    "props": {
+     "steps": 3,
+     "mark": "img:images/mysql-workbench.png",
+     "file": "Query 1",
+     "lines": [
+      "INSERT INTO student (name) VALUES",
+      "    ('Ravi'), ('Priya'), ('Arjun'), ('Sneha'), ('Kiran');",
+      "",
+      "SELECT * FROM student;"
+     ],
+     "gridAt": 2,
+     "grid": {
+      "columns": [
+       "id",
+       "name"
+      ],
+      "rows": [
+       [
+        1,
+        "Ravi"
+       ],
+       [
+        2,
+        "Priya"
+       ],
+       [
+        3,
+        "Arjun"
+       ],
+       [
+        4,
+        "Sneha"
+       ],
+       [
+        5,
+        "Kiran"
+       ]
+      ],
+      "key": 0
+     },
+     "lights": [
+      {
+       "lines": [
+        0,
+        1
+       ]
+      },
+      {
+       "lines": [
+        3
+       ],
+       "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      {}
+     ]
+    }
+   },
+   "pointsW": 400,
+   "figH": 400,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "Building the Spring Boot API: Postman; project; entity, repository & controller"
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "Install Postman",
+   "title": "API Testing Tool",
+   "lead": "Postman sends requests to an API and displays the response",
+   "notes": "\"Explain that a browser can test a simple GET, but Postman also handles other methods used later.\" (TR Visual Guidance: Postman window with method, URL box and Send button labelled.)",
+   "points": [
+    {
+     "text": "Download from https://www.postman.com/downloads/"
+    },
+    {
+     "text": "Choose Windows 64-bit"
+    },
+    {
+     "text": "Run the .exe file"
+    },
+    {
+     "text": "Sign in, or skip sign-in if offered"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 4,
+     "title": "Postman",
+     "rows": [
+      {
+       "k": "field",
+       "label": "Method",
+       "value": "GET"
+      },
+      {
+       "k": "field",
+       "label": "URL",
+       "value": ""
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Send",
+         "primary": true
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/postman.svg"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "Student API",
+   "title": "One Simple Endpoint",
+   "lead": "A small app reads student names from MySQL and returns them as JSON",
+   "notes": "\"Show the whole path before writing any code, so each class has a clear place.\"",
+   "points": [
+    {
+     "text": "Endpoint: `GET /students`",
+     "icon": "i3d:api"
+    },
+    {
+     "text": "StudentController receives the request",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "StudentRepository talks to the database",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "The student table supplies the data",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-flow",
+    "props": {
+     "steps": 4,
+     "dir": "col",
+     "size": 52,
+     "colX": 190,
+     "nodes": [
+      {
+       "mark": "img:images/postman.svg",
+       "label": "Postman",
+       "sub": "GET /students"
+      },
+      {
+       "icon": "i3d:api",
+       "label": "Controller"
+      },
+      {
+       "icon": "i3d:layers",
+       "label": "Repository"
+      },
+      {
+       "mark": "img:images/mysql.svg",
+       "label": "MySQL",
+       "sub": "student"
+      }
+     ],
+     "lights": [
+      {
+       "items": [
+        0
+       ]
+      },
+      {
+       "items": [
+        1
+       ]
+      },
+      {
+       "items": [
+        2
+       ]
+      },
+      {
+       "items": [
+        3
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 470,
+   "figH": 430,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T19-AN",
+   "layout": "analogy",
+   "label": "Analogy: A restaurant",
+   "kicker": "Student API",
+   "title": "One Simple Endpoint",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "J_T19Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "J_T19Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: In a restaurant, the waiter takes your order and the kitchen staff fetch the food. The controller takes the request, and the repository fetches the data. \"Show the whole path before writing any code, so each class has a clear place.\""
+  },
+  {
+   "id": "T20",
+   "layout": "points",
+   "kicker": "Spring Starter",
+   "title": "New Project Setup",
+   "lead": "Open File → New → Other → Spring Boot → Spring Starter Project",
+   "notes": "\"Mention start.spring.io as the other way: generate, unzip, then import as an existing Maven project.\" (TR Visual Guidance: wizard screenshot with fields filled and dependencies ticked; drawn plainly.)",
+   "points": [
+    {
+     "text": "Name: student-api; Type: Maven"
+    },
+    {
+     "text": "Java Version: 21; Packaging: Jar"
+    },
+    {
+     "text": "Group: com.example; Package: com.example.studentapi"
+    },
+    {
+     "text": "Add Spring Web, Spring Data JPA and MySQL Driver"
+    },
+    {
+     "text": "Click Finish and wait for downloads"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 5,
+     "title": "Spring Starter Project",
+     "rows": [
+      {
+       "k": "field",
+       "label": "Name",
+       "value": "student-api",
+       "at": 1,
+       "span": 3
+      },
+      {
+       "k": "field",
+       "label": "Type",
+       "value": "Maven",
+       "at": 1,
+       "span": 3
+      },
+      {
+       "k": "field",
+       "label": "Java Version",
+       "value": "21",
+       "at": 2,
+       "span": 3
+      },
+      {
+       "k": "field",
+       "label": "Packaging",
+       "value": "Jar",
+       "at": 2,
+       "span": 3
+      },
+      {
+       "k": "field",
+       "label": "Group",
+       "value": "com.example",
+       "at": 3,
+       "span": 6
+      },
+      {
+       "k": "field",
+       "label": "Package",
+       "value": "com.example.studentapi",
+       "at": 3,
+       "span": 6
+      },
+      {
+       "k": "check",
+       "label": "Spring Web",
+       "on": true,
+       "at": 4,
+       "span": 2
+      },
+      {
+       "k": "check",
+       "label": "Spring Data JPA",
+       "on": true,
+       "at": 4,
+       "span": 2
+      },
+      {
+       "k": "check",
+       "label": "MySQL Driver",
+       "on": true,
+       "at": 4,
+       "span": 2
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Finish",
+         "primary": true,
+         "at": 5
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/spring.svg",
+     "cols": 6,
+     "labelW": 96
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.32
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Project Structure",
+   "title": "Files And Dependencies",
+   "lead": "Three files matter at the start",
+   "notes": "\"Open each file briefly. Do not explain pom.xml line by line.\"",
+   "points": [
+    {
+     "text": "`StudentApiApplication.java` is the main class",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "`application.properties` holds configuration",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "`pom.xml` lists the dependencies",
+     "icon": "i3d:list"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-tree",
+    "props": {
+     "steps": 3,
+     "title": "Project Explorer",
+     "rows": [
+      {
+       "name": "student-api",
+       "depth": 0,
+       "kind": "project"
+      },
+      {
+       "name": "src/main/java",
+       "depth": 1,
+       "kind": "folder"
+      },
+      {
+       "name": "com.example.studentapi",
+       "depth": 2,
+       "kind": "package"
+      },
+      {
+       "name": "StudentApiApplication.java",
+       "depth": 3,
+       "kind": "java"
+      },
+      {
+       "name": "src/main/resources",
+       "depth": 1,
+       "kind": "folder"
+      },
+      {
+       "name": "application.properties",
+       "depth": 2,
+       "kind": "props"
+      },
+      {
+       "name": "pom.xml",
+       "depth": 1,
+       "kind": "xml"
+      }
+     ],
+     "lights": [
+      {
+       "rows": [
+        3
+       ]
+      },
+      {
+       "rows": [
+        5
+       ]
+      },
+      {
+       "rows": [
+        6
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T21-B",
+   "layout": "points",
+   "kicker": "Project Structure",
+   "title": "Files And Dependencies",
+   "notes": "\"Open each file briefly. Do not explain pom.xml line by line.\"",
+   "points": [
+    {
+     "text": "Spring Web provides REST support and embedded Tomcat",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "Spring Data JPA and MySQL Driver handle database access",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "For red project errors, press Alt+F5 to update Maven",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "J_T21Deps",
+    "props": {
+     "steps": 3
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T22",
+   "layout": "points",
+   "kicker": "Database Configuration",
+   "title": "Application Properties",
+   "lead": "Add these settings to src/main/resources/application.properties",
+   "notes": "\"Break the URL into parts aloud. Most startup errors come from this file.\" (TR Visual Guidance: code block with the URL split into labelled parts: host, port, database.)",
+   "points": [
+    {
+     "text": "The JDBC URL names the host, port and database",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "Use your own MySQL password",
+     "icon": "i3d:password"
+    },
+    {
+     "text": "`ddl-auto=none` leaves our table unchanged",
+     "icon": "i3d:lock"
+    },
+    {
+     "text": "`show-sql=true` prints queries in the Console",
+     "icon": "i3d:terminal"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-map",
+    "props": {
+     "steps": 4,
+     "dir": "col",
+     "code": {
+      "file": "application.properties",
+      "mark": "img:images/eclipse.svg",
+      "lang": "properties",
+      "lines": [
+       "server.port=8080",
+       "spring.datasource.url=jdbc:mysql://localhost:3306/student_db",
+       "spring.datasource.username=root",
+       "spring.datasource.password=root",
+       "spring.jpa.hibernate.ddl-auto=none",
+       "spring.jpa.show-sql=true"
+      ]
+     },
+     "target": {
+      "kind": "parts",
+      "text": "jdbc:mysql://localhost:3306/student_db",
+      "parts": [
+       {
+        "t": "localhost",
+        "label": "Host"
+       },
+       {
+        "t": "3306",
+        "label": "Port"
+       },
+       {
+        "t": "student_db",
+        "label": "Database"
+       }
+      ]
+     },
+     "lights": [
+      {
+       "lines": [
+        1
+       ],
+       "parts": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "lines": [
+        3
+       ]
+      },
+      {
+       "lines": [
+        4
+       ]
+      },
+      {
+       "lines": [
+        5
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 400,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T23",
+   "layout": "points",
+   "kicker": "Student Entity",
+   "title": "Mapping The Table",
+   "lead": "Create a class named Student with annotations and fields only",
+   "notes": "\"Show the one-to-one match between class and table. This is the core idea of the slide.\" (TR Visual Guidance: class fields connected by arrows to table columns.)",
+   "points": [
+    {
+     "text": "`@Entity` maps the class to the student table",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "`@Id` marks the primary key",
+     "icon": "i3d:key"
+    },
+    {
+     "text": "Field names match the column names",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "Ctrl+Shift+O adds imports; choose `jakarta.persistence`",
+     "icon": "i3d:download"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-map",
+    "props": {
+     "steps": 4,
+     "dir": "row",
+     "split": 0.52,
+     "alignTop": 80,
+     "targetDy": 46,
+     "code": {
+      "file": "Student.java",
+      "mark": "img:images/eclipse.svg",
+      "lang": "java",
+      "lines": [
+       "@Entity",
+       "public class Student {",
+       "    @Id",
+       "    private Integer id;",
+       "    private String name;",
+       "}"
+      ]
+     },
+     "target": {
+      "kind": "table",
+      "title": "student",
+      "mark": "img:images/mysql.svg",
+      "columns": [
+       "Column",
+       "Type"
+      ],
+      "rows": [
+       [
+        "id",
+        "INT"
+       ],
+       [
+        "name",
+        "VARCHAR(50)"
+       ]
+      ],
+      "key": null,
+      "rowH": 23,
+      "pad": 10
+     },
+     "links": [
+      {
+       "line": 3,
+       "to": 0,
+       "as": "row"
+      },
+      {
+       "line": 4,
+       "to": 1,
+       "as": "row"
+      }
+     ],
+     "lights": [
+      {
+       "lines": [
+        0,
+        1
+       ]
+      },
+      {
+       "lines": [
+        2,
+        3
+       ],
+       "links": [
+        0
+       ]
+      },
+      {
+       "links": [
+        0,
+        1
+       ]
+      },
+      {}
+     ]
+    }
+   },
+   "pointsW": 400,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T24",
+   "layout": "points",
+   "kicker": "Boilerplate Code",
+   "title": "Using Source Menu",
+   "lead": "Constructors, getters, setters and toString() are repetitive, so Eclipse generates them\nOpen the menu with Alt+Shift+S",
+   "notes": "\"Generate live. JPA needs the empty constructor to create objects from rows.\" (TR Visual Guidance: Source menu screenshot with the three options highlighted; drawn plainly.)",
+   "points": [
+    {
+     "text": "Generate Constructors from Superclass: empty constructor"
+    },
+    {
+     "text": "Generate Getters and Setters: select all fields"
+    },
+    {
+     "text": "Generate toString(): keep all fields ticked"
+    },
+    {
+     "text": "Press Ctrl+Shift+F to format"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 4,
+     "title": "Student.java",
+     "rows": [
+      {
+       "k": "heading",
+       "label": "Source"
+      },
+      {
+       "k": "menu",
+       "items": [
+        {
+         "label": "Generate Constructors from Superclass",
+         "at": 1,
+         "keep": true
+        },
+        {
+         "label": "Generate Getters and Setters",
+         "at": 2,
+         "keep": true
+        },
+        {
+         "label": "Generate toString()",
+         "at": 3,
+         "keep": true
+        },
+        {
+         "label": "Format",
+         "at": 4
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/eclipse.svg"
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T25",
+   "layout": "band",
+   "kicker": "Generated Methods",
+   "title": "Inside Student Class",
+   "lead": "These methods are added below the fields",
+   "notes": "\"Do not read the code line by line. Stress why getters matter.\" (TR Visual Guidance: code with three coloured bands: constructor, getters and setters, toString.)",
+   "points": [
+    {
+     "text": "Getters let Spring convert objects into JSON",
+     "icon": "i3d:api"
+    },
+    {
+     "text": "Without getters, the response has no field values",
+     "icon": "i3d:alert"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-code",
+    "props": {
+     "steps": 3,
+     "file": "Student.java",
+     "mark": "img:images/eclipse.svg",
+     "lang": "java",
+     "lines": [
+      "public Student() { super(); }",
+      "",
+      "public Integer getId() { return id; }",
+      "public void setId(Integer id) { this.id = id; }",
+      "public String getName() { return name; }",
+      "public void setName(String name) { this.name = name; }",
+      "",
+      "@Override",
+      "public String toString() {",
+      "    return \"Student [id=\" + id + \", name=\" + name + \"]\";",
+      "}"
+     ],
+     "bands": [
+      {
+       "lines": [
+        0,
+        0
+       ],
+       "label": "Constructor",
+       "tone": "blue"
+      },
+      {
+       "lines": [
+        2,
+        5
+       ],
+       "label": "Getters And Setters",
+       "tone": "green"
+      },
+      {
+       "lines": [
+        7,
+        10
+       ],
+       "label": "toString",
+       "tone": "purple"
+      }
+     ],
+     "reveal": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       7,
+       10
+      ]
+     ]
+    }
+   },
+   "figH": 370,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T26",
+   "layout": "points",
+   "kicker": "Student Repository",
+   "title": "Database Access Layer",
+   "lead": "Create an interface named StudentRepository",
+   "notes": "\"Emphasise that an empty interface already works. Interview hook: ask who provides the implementation (Spring Data JPA, at runtime).\" (TR Visual Guidance: repository box between the app and database, listing the three methods.)",
+   "points": [
+    {
+     "text": "Student is the entity it manages",
+     "icon": "i3d:object"
+    },
+    {
+     "text": "Integer is the type of its id",
+     "icon": "i3d:key"
+    },
+    {
+     "text": "`findAll()`, `findById()` and `save()` come built in",
+     "icon": "i3d:list"
+    },
+    {
+     "text": "No implementation code is needed",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-map",
+    "props": {
+     "steps": 4,
+     "dir": "row",
+     "split": 0.5,
+     "targetW": 230,
+     "size": 14,
+     "code": {
+      "file": "StudentRepository.java",
+      "mark": "img:images/eclipse.svg",
+      "lang": "java",
+      "lines": [
+       "public interface StudentRepository",
+       "    extends JpaRepository<Student, Integer> {",
+       "}"
+      ]
+     },
+     "target": {
+      "kind": "layers",
+      "items": [
+       {
+        "mark": "img:images/springboot.svg",
+        "label": "Spring Boot App"
+       },
+       {
+        "icon": "i3d:layers",
+        "label": "StudentRepository",
+        "list": [
+         "findAll()",
+         "findById()",
+         "save()"
+        ]
+       },
+       {
+        "mark": "img:images/mysql.svg",
+        "label": "Database"
+       }
+      ]
+     },
+     "links": [
+      {
+       "line": 0,
+       "to": 1
+      }
+     ],
+     "lights": [
+      {
+       "lines": [
+        1
+       ]
+      },
+      {
+       "lines": [
+        1
+       ]
+      },
+      {
+       "items": [
+        1
+       ],
+       "links": [
+        0
+       ]
+      },
+      {
+       "lines": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 360,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T27",
+   "layout": "lead",
+   "kicker": "Student Controller",
+   "title": "Handling The Request",
+   "lead": "Create a class named StudentController",
+   "notes": "\"Generate the constructor with Source → Generate Constructor using Fields. Use Ctrl+Shift+O for imports.\" (TR Visual Guidance: full-width code block with the two annotations highlighted.)",
+   "figure": {
+    "type": "kit",
+    "name": "tu-code",
+    "props": {
+     "steps": 2,
+     "file": "StudentController.java",
+     "mark": "img:images/eclipse.svg",
+     "lang": "java",
+     "lines": [
+      "@RestController",
+      "public class StudentController {",
+      "",
+      "    private final StudentRepository repository;",
+      "",
+      "    public StudentController(StudentRepository repository) {",
+      "        this.repository = repository;",
+      "    }",
+      "",
+      "    @GetMapping(\"/students\")",
+      "    public List<Student> getStudents() {",
+      "        return repository.findAll();",
+      "    }",
+      "}"
+     ],
+     "size": 14,
+     "reveal": [
+      [
+       0,
+       8
+      ],
+      [
+       9,
+       13
+      ]
+     ],
+     "lights": [
+      {
+       "lines": [
+        0
+       ]
+      },
+      {
+       "lines": [
+        9
+       ]
+      }
+     ]
+    }
+   },
+   "figW": 880,
+   "figH": 400,
+   "pointsLoop": 1.4,
+   "buildS": 0.4
+  },
+  {
+   "id": "T28",
+   "layout": "points",
+   "kicker": "Controller Explained",
+   "title": "Annotations And Injection",
+   "lead": "Each part of the controller has one job",
+   "notes": "\"Explain constructor injection simply: we ask for the object, Spring supplies it.\" (TR Visual Guidance: four callouts pointing to the matching lines of code; each point lights its line.)",
+   "points": [
+    {
+     "text": "`@RestController` handles requests and returns JSON",
+     "icon": "i3d:api"
+    },
+    {
+     "text": "The constructor receives the repository from Spring (constructor injection)",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "`@GetMapping` maps `GET /students` to the method",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "`findAll()` reads every row from the student table",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-code",
+    "props": {
+     "steps": 4,
+     "file": "StudentController.java",
+     "mark": "img:images/eclipse.svg",
+     "lang": "java",
+     "lines": [
+      "@RestController",
+      "public class StudentController {",
+      "",
+      "    private final StudentRepository repository;",
+      "",
+      "    public StudentController(StudentRepository repository) {",
+      "        this.repository = repository;",
+      "    }",
+      "",
+      "    @GetMapping(\"/students\")",
+      "    public List<Student> getStudents() {",
+      "        return repository.findAll();",
+      "    }",
+      "}"
+     ],
+     "lights": [
+      {
+       "lines": [
+        0
+       ]
+      },
+      {
+       "lines": [
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "lines": [
+        9
+       ]
+      },
+      {
+       "lines": [
+        11
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 430,
+   "figH": 400,
+   "pointsSide": "right",
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "Run, Test & Troubleshoot: Running the app; calling the API; common errors"
+  },
+  {
+   "id": "T29",
+   "layout": "points",
+   "kicker": "Run Application",
+   "title": "Start Spring Boot",
+   "lead": "Right-click StudentApiApplication.java and choose Run As → Spring Boot App",
+   "notes": "\"Teach students to read the Console from the first error downward.\" (TR Visual Guidance: Console screenshot with the startup lines and Terminate button marked; the TR gives no exact log text, so only its own words are drawn.)",
+   "points": [
+    {
+     "text": "The Console shows Tomcat started on port 8080"
+    },
+    {
+     "text": "It then shows that the application has started"
+    },
+    {
+     "text": "Use the red Terminate button to stop it"
+    },
+    {
+     "text": "Stop the old run before starting again"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-window",
+    "props": {
+     "steps": 4,
+     "title": "Console",
+     "rows": [
+      {
+       "k": "mono",
+       "label": "Tomcat started on port 8080",
+       "at": 1,
+       "keep": true
+      },
+      {
+       "k": "buttons",
+       "items": [
+        {
+         "label": "Terminate",
+         "primary": true,
+         "at": 3,
+         "keep": true
+        }
+       ]
+      }
+     ],
+     "mark": "img:images/eclipse.svg",
+     "minH": 200
+    }
+   },
+   "pointsW": 470,
+   "figH": 380,
+   "pointsForm": "timeline",
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T30",
+   "layout": "points",
+   "kicker": "Test API",
+   "title": "Viewing JSON Response",
+   "lead": "Send GET http://localhost:8080/students from Postman or a browser",
+   "notes": "\"Match one row to one JSON object so the full path becomes visible.\" (TR Visual Guidance: Postman response beside the matching Workbench table.)",
+   "points": [
+    {
+     "text": "Each table row becomes one JSON object",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "The Console shows the SQL that Hibernate ran",
+     "icon": "i3d:terminal"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-map",
+    "props": {
+     "steps": 2,
+     "dir": "row",
+     "split": 0.5,
+     "alignTop": 80,
+     "walk": true,
+     "linkAt": 2,
+     "code": {
+      "file": "Postman",
+      "mark": "img:images/postman.svg",
+      "lang": "json",
+      "lines": [
+       "[",
+       "  { \"id\": 1, \"name\": \"Ravi\" },",
+       "  { \"id\": 2, \"name\": \"Priya\" },",
+       "  { \"id\": 3, \"name\": \"Arjun\" },",
+       "  { \"id\": 4, \"name\": \"Sneha\" },",
+       "  { \"id\": 5, \"name\": \"Kiran\" }",
+       "]"
+      ]
+     },
+     "target": {
+      "kind": "table",
+      "title": "MySQL Workbench",
+      "mark": "img:images/mysql-workbench.png",
+      "columns": [
+       "id",
+       "name"
+      ],
+      "rows": [
+       [
+        1,
+        "Ravi"
+       ],
+       [
+        2,
+        "Priya"
+       ],
+       [
+        3,
+        "Arjun"
+       ],
+       [
+        4,
+        "Sneha"
+       ],
+       [
+        5,
+        "Kiran"
+       ]
+      ],
+      "key": 0,
+      "rowH": 23,
+      "pad": 10
+     },
+     "links": [
+      {
+       "line": 1,
+       "to": 0,
+       "as": "row"
+      },
+      {
+       "line": 2,
+       "to": 1,
+       "as": "row"
+      },
+      {
+       "line": 3,
+       "to": 2,
+       "as": "row"
+      },
+      {
+       "line": 4,
+       "to": 3,
+       "as": "row"
+      },
+      {
+       "line": 5,
+       "to": 4,
+       "as": "row"
+      }
+     ]
+    }
+   },
+   "pointsW": 400,
+   "figH": 380,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T31",
+   "layout": "points",
+   "kicker": "Live Data",
+   "title": "Add A Student",
+   "lead": "Insert a new row in Workbench and call the API again",
+   "notes": "\"Let students add their own name. It is a quick proof that the app reads live data.\" (TR Visual Guidance: before and after response, with Meena highlighted.)",
+   "points": [
+    {
+     "text": "Refresh http://localhost:8080/students",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Meena appears in the list",
+     "icon": "i3d:user-plus"
+    },
+    {
+     "text": "No application restart is needed",
+     "icon": "i3d:power"
+    },
+    {
+     "text": "Each request reads the database again",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "kit",
+    "name": "tu-twin",
+    "props": {
+     "steps": 1,
+     "newAt": 1,
+     "top": {
+      "file": "MySQL Workbench",
+      "mark": "img:images/mysql-workbench.png",
+      "lang": "sql",
+      "lines": [
+       "INSERT INTO student (name) VALUES ('Meena');"
+      ]
+     },
+     "panes": [
+      {
+       "tag": "Before",
+       "file": "Postman",
+       "mark": "img:images/postman.svg",
+       "lang": "json",
+       "lines": [
+        "[",
+        "  { \"id\": 1, \"name\": \"Ravi\" },",
+        "  { \"id\": 2, \"name\": \"Priya\" },",
+        "  { \"id\": 3, \"name\": \"Arjun\" },",
+        "  { \"id\": 4, \"name\": \"Sneha\" },",
+        "  { \"id\": 5, \"name\": \"Kiran\" }",
+        "]"
+       ]
+      },
+      {
+       "tag": "After",
+       "file": "Postman",
+       "mark": "img:images/postman.svg",
+       "lang": "json",
+       "lines": [
+        "[",
+        "  { \"id\": 1, \"name\": \"Ravi\" },",
+        "  { \"id\": 2, \"name\": \"Priya\" },",
+        "  { \"id\": 3, \"name\": \"Arjun\" },",
+        "  { \"id\": 4, \"name\": \"Sneha\" },",
+        "  { \"id\": 5, \"name\": \"Kiran\" },",
+        "  { \"id\": 6, \"name\": \"Meena\" }",
+        "]"
+       ],
+       "hl": [
+        6
+       ]
+      }
+     ]
+    }
+   },
+   "pointsW": 400,
+   "figH": 400,
+   "pointsCycle": 2.8,
+   "buildS": 0.4
+  },
+  {
+   "id": "T32",
+   "layout": "lead",
+   "kicker": "Setup Troubleshooting",
+   "title": "Common Install Errors",
+   "notes": "\"Use this as a reference slide. Cover only the errors students are actually seeing.\" (TR Visual Guidance: render the table full width; drawn as problem cards whose fix turns over on each press.)",
+   "figure": {
+    "type": "kit",
+    "name": "tu-fix",
+    "props": {
+     "steps": 5,
+     "cols": 3,
+     "items": [
+      {
+       "problem": "'java' is not recognized",
+       "fix": "New Command Prompt; check Add to PATH"
+      },
+      {
+       "problem": "Java exit code error in Eclipse",
+       "fix": "Select JDK 21 as Java VM"
+      },
+      {
+       "problem": "Port 3306 in use",
+       "fix": "Stop other MySQL or XAMPP"
+      },
+      {
+       "problem": "Access denied for root",
+       "fix": "Use the correct password"
+      },
+      {
+       "problem": "Can't connect to MySQL",
+       "fix": "Start MySQL84 in Services"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 400,
+   "pointsLoop": 0.56,
+   "buildS": 0.32
+  },
+  {
+   "id": "T33",
+   "layout": "lead",
+   "kicker": "API Troubleshooting",
+   "title": "Common Runtime Errors",
+   "notes": "\"Ask students to guess the fix before revealing it.\" (TR Visual Guidance: render the table full width; drawn as problem cards whose fix turns over on each press.)",
+   "figure": {
+    "type": "kit",
+    "name": "tu-fix",
+    "props": {
+     "steps": 4,
+     "cols": 2,
+     "items": [
+      {
+       "problem": "Access denied for root",
+       "fix": "Correct the password in properties"
+      },
+      {
+       "problem": "Unknown database or missing table",
+       "fix": "Run the CREATE commands"
+      },
+      {
+       "problem": "Communications link failure",
+       "fix": "Start MySQL84"
+      },
+      {
+       "problem": "Port 8080 already in use",
+       "fix": "Terminate the old run"
+      }
+     ]
+    }
+   },
+   "figW": 1000,
+   "figH": 400,
+   "pointsLoop": 0.7,
+   "buildS": 0.4
+  },
+  {
+   "id": "T33-B",
+   "layout": "lead",
+   "kicker": "API Troubleshooting",
+   "title": "Common Runtime Errors",
+   "notes": "\"Ask students to guess the fix before revealing it.\" (TR Visual Guidance: render the table full width; drawn as problem cards whose fix turns over on each press.)",
+   "figure": {
+    "type": "kit",
+    "name": "tu-fix",
+    "props": {
+     "steps": 3,
+     "cols": 3,
+     "items": [
+      {
+       "problem": "No default constructor",
+       "fix": "Generate the empty constructor"
+      },
+      {
+       "problem": "Response is [{}, {}]",
+       "fix": "Generate getters"
+      },
+      {
+       "problem": "Response is []",
+       "fix": "Insert data"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 400,
+   "pointsLoop": 0.933,
+   "buildS": 0.4
+  },
+  {
+   "id": "T34",
+   "layout": "lead",
+   "kicker": "Eclipse Shortcuts",
+   "title": "Work Much Faster",
+   "notes": "\"Demonstrate sysout followed by Ctrl+Space. Encourage students to learn two shortcuts today.\" (TR Visual Guidance: keyboard-key graphics beside each action.)",
+   "figure": {
+    "type": "kit",
+    "name": "tu-keys",
+    "props": {
+     "steps": 6,
+     "cols": 2,
+     "keysW": 230,
+     "items": [
+      {
+       "keys": [
+        "Alt",
+        "Shift",
+        "S"
+       ],
+       "text": "Open the Source menu"
+      },
+      {
+       "keys": [
+        "Ctrl",
+        "Shift",
+        "O"
+       ],
+       "text": "Organize imports"
+      },
+      {
+       "keys": [
+        "Ctrl",
+        "Shift",
+        "F"
+       ],
+       "text": "Format code"
+      },
+      {
+       "keys": [
+        "Ctrl",
+        "Space"
+       ],
+       "text": "Auto-complete"
+      },
+      {
+       "keys": [
+        "Ctrl",
+        "1"
+       ],
+       "text": "Quick fix"
+      },
+      {
+       "keys": [
+        "Alt",
+        "F5"
+       ],
+       "text": "Update Maven project"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 380,
+   "pointsLoop": 0.467,
+   "buildS": 0.267
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Tools & IDE Basics: An IDE brings editing, running, debugging and building together\n2. Java & Eclipse Setup: JDK 21, Eclipse and Spring Tools form the development environment\n3. MySQL Setup: MySQL stores data permanently; Workbench runs SQL\n4. Building the Spring Boot API: Entity, repository and controller connect the API to the table\n5. Run, Test & Troubleshoot: GET /students returns database rows as JSON"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Microservices Concepts",
+   "notes": "Upcoming Session : Microservices Concepts"
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
