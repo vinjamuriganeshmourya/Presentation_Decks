@@ -17,6 +17,14 @@
       "author": "Pallavi",
       "text": "add the bracket terms for the points\n\nKnown unknowns\t(expected issues)\n\nUnknown unknowns\t(surprise issues)\n\nObservability needs rich, high-cardinality (many unique values) telemetry (system data) collected upfront",
       "at": 1798017909191
+    },
+    "mxzxho82t7zf4p": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T04-AN",
+      "author": "Pallavi",
+      "text": "@khushi skip it if not neeed. smae already explained in before slide",
+      "at": 1798017995493
     }
   }
 }
