@@ -1,0 +1,1692 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Concepts of Microservices",
+  "course": "Java Microservices",
+  "htmlName": "concepts-of-microservices",
+  "previous": {
+   "title": "Eclipse & MySQL Setup",
+   "items": [
+    "Tools & IDE Basics",
+    "Java & Eclipse Setup",
+    "MySQL Setup",
+    "Building the Spring Boot API",
+    "Run, Test & Troubleshoot"
+   ]
+  },
+  "agenda": [
+   "The Online Store & the Monolith",
+   "Problems with a Monolith",
+   "What Are Microservices",
+   "Characteristics of Microservices",
+   "Advantages, Trade-offs & When to Use"
+  ],
+  "next": "Service Communication with RestTemplate"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 1 : Eclipse & MySQL Setup. 1. Tools & IDE Basics: Course tools; what an IDE is; why Eclipse 2. Java & Eclipse Setup: JDK 21; workspace; Spring Tools plugin 3. MySQL Setup: Server; Workbench; database, table & data 4. Building the Spring Boot API: Postman; project; entity, repository & controller 5. Run, Test & Troubleshoot: Running the app; calling the API; common errors"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "1. The Online Store & the Monolith: Running example; what a monolith is; why it is a good start 2. Problems with a Monolith: Redeploy, failure, scaling, team speed & technology lock-in 3. What Are Microservices: Definition; monolith vs microservices; splitting the Store 4. Characteristics of Microservices: Six key traits; activity: find the next service 5. Advantages, Trade-offs & When to Use: Benefits; costs; decision guide; road ahead"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Online Store Project",
+   "title": "One Project, Many Sessions",
+   "lead": "Across the coming sessions, we build one small Online Store, so students see the same project grow step by step\nToday is a concept-only session with no code",
+   "points": [
+    {
+     "text": "The store shows products such as Laptop, Phone and Headphones",
+     "icon": "i3d:laptop"
+    },
+    {
+     "text": "A customer can place an order for a product",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "The same store is used in every session",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 360,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Tell students there is no code today. The goal is to understand the idea before building it. Keep the store simple: products and orders only.\""
+  },
+  {
+   "id": "T02",
+   "layout": "lead",
+   "kicker": "Where We Are Going",
+   "title": "Store Across Five Sessions",
+   "lead": "Each session adds one new idea to the same Online Store",
+   "figure": {
+    "type": "custom",
+    "name": "T02",
+    "props": {
+     "steps": 5,
+     "now": 1,
+     "tag": "Today",
+     "points": [
+      "Set up Eclipse and MySQL; build the first REST API",
+      "Understand one big app vs many small apps",
+      "Build two small services that talk to each other",
+      "Let services find each other and share the load",
+      "Give the client one entry door (API Gateway)"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.23,
+   "notes": "\"Point to Session 2 as today. Say that every problem raised today is solved in a later session.\"",
+   "bare": true
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Monolith Defined",
+   "title": "One Single Unit",
+   "lead": "A monolith is an application where all features are built, packaged and run as one single unit",
+   "points": [
+    {
+     "text": "The word monolith means one big stone",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "Everything is stuck together in one piece",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "One codebase, one package, one running application",
+     "icon": "i3d:package"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Say the word meaning aloud: one big stone. Ask students whether the Session 1 student-api was a monolith (yes, a very small one).\""
+  },
+  {
+   "id": "T04",
+   "layout": "points",
+   "kicker": "Store Monolith",
+   "title": "One Project, One Database",
+   "lead": "Imagine the whole Online Store built as one Spring Boot project",
+   "points": [
+    {
+     "text": "Product, Order, Payment and User modules live in one codebase",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Everything is packaged into one JAR file",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "It runs as one application on one port, such as 8080",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "All modules share one database",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T04",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Draw the four modules inside one box, then draw the single database underneath. Emphasise the words one JAR, one port, one database.\""
+  },
+  {
+   "id": "T05",
+   "layout": "points",
+   "kicker": "Monolith Analogy",
+   "title": "One-Person Restaurant",
+   "lead": "A small restaurant run by one person shows how a monolith behaves",
+   "points": [
+    {
+     "text": "The same person takes orders, cooks, serves and handles the bill",
+     "icon": "i3d:user"
+    },
+    {
+     "text": "It works fine while the restaurant is small",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "With 200 customers, one person cannot keep up",
+     "icon": "i3d:users"
+    },
+    {
+     "text": "If that person falls sick, the whole restaurant closes",
+     "icon": "i3d:door"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Say the restaurant story aloud before naming the monolith. Then say: that one person is the monolith.\""
+  },
+  {
+   "id": "T05-AN",
+   "layout": "analogy",
+   "label": "Analogy: A one-person restaurant",
+   "kicker": "Monolith Analogy",
+   "title": "One-Person Restaurant",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T05Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T05Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A one-person restaurant does every job in one place. In the same way, a monolith does every feature in one application, so one limit affects everything. \"Say the restaurant story aloud before naming the monolith. Then say: that one person is the monolith.\""
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Monolith Strengths",
+   "title": "A Good Place To Start",
+   "lead": "A monolith is simple and a great way to start a project\nProblems appear only when the app and the team become big",
+   "points": [
+    {
+     "text": "Easy to build and run: just one project",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "Easy to test: everything is in one place",
+     "icon": "i3d:flask"
+    },
+    {
+     "text": "Easy to deploy: copy one JAR file",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "Most applications start as monoliths",
+     "icon": "i3d:cube"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Avoid giving the impression that monoliths are wrong. Interview hook: ask when a monolith is the better choice.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2
+  },
+  {
+   "id": "T07",
+   "layout": "points",
+   "kicker": "Full Redeploy Problem",
+   "title": "One Change, Whole App",
+   "lead": "A small change forces a rebuild and redeploy of the whole application, including modules that did not change",
+   "points": [
+    {
+     "text": "Change one line in the Order module",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Rebuild the entire application",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "Redeploy the entire application",
+     "icon": "i3d:upload"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T07",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Stress that Product, Payment and User did not change but still get redeployed. Ask what risk this adds to a one-line fix.\""
+  },
+  {
+   "id": "T08",
+   "layout": "points",
+   "kicker": "Single Point Failure",
+   "title": "One Crash, Everything Down",
+   "lead": "All modules run inside one application, so one failure stops everything",
+   "points": [
+    {
+     "text": "Payment module runs out of memory and crashes the app",
+     "icon": "i3d:chip"
+    },
+    {
+     "text": "Products stop showing",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Orders stop working",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "Users cannot log in",
+     "icon": "i3d:user-x"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T08",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Point out that Product and User had no problem yet still went down. This is the key idea of this slide.\""
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Scaling Problem",
+   "title": "Copy The Whole App",
+   "lead": "During a big sale, only the Product page gets heavy traffic, but a monolith cannot scale one module alone",
+   "points": [
+    {
+     "text": "You must run more copies of the entire app",
+     "icon": "i3d:replica"
+    },
+    {
+     "text": "Each copy includes Product, Order, Payment and User",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "This wastes memory and money",
+     "icon": "i3d:coin"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Ask students: if only the Product page is busy, why are we paying for three copies of Payment? Let them answer.\""
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Team And Technology",
+   "title": "Slow Work, Fixed Tools",
+   "lead": "As the app grows, development slows down and technology choices become fixed",
+   "points": [
+    {
+     "text": "The codebase becomes huge and hard to understand",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Many developers edit the same project, so their changes clash",
+     "icon": "i3d:users"
+    },
+    {
+     "text": "The whole app uses one language and one framework version",
+     "icon": "i3d:lock"
+    },
+    {
+     "text": "Upgrading means changing the whole app at once, which is risky",
+     "icon": "i3d:warn"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Take the two problems one at a time. Ask students whether they have seen merge conflicts in a team project.\""
+  },
+  {
+   "id": "T11",
+   "layout": "table",
+   "kicker": "Monolith Problems",
+   "title": "Five Pain Points",
+   "lead": "Five problems appear as a monolith grows",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Problem",
+      "icon": "i3d:warn",
+      "weight": 1
+     },
+     {
+      "label": "What it means",
+      "icon": "i3d:doc",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "Full redeploy",
+       "Small change, redeploy everything"
+      ]
+     },
+     {
+      "icon": "i3d:bolt",
+      "cells": [
+       "Single point of failure",
+       "One crash, whole app down"
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       "Hard to scale one part",
+       "Must copy the entire app"
+      ]
+     },
+     {
+      "icon": "i3d:hourglass",
+      "cells": [
+       "Slow development",
+       "Huge code, big team, clashing changes"
+      ]
+     },
+     {
+      "icon": "i3d:lock",
+      "cells": [
+       "Technology lock-in",
+       "Hard to upgrade or change tools"
+      ]
+     }
+    ],
+    "rowMs": 260,
+    "freshMs": 500
+   },
+   "notes": "\"Ask students to recall each problem in one phrase before showing the table. Interview hook: ask for two drawbacks of a monolith.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Microservices Defined",
+   "title": "Small Independent Services",
+   "lead": "Microservices is a way of building an application as a collection of small, independent services",
+   "points": [
+    {
+     "text": "Each service does one business job, such as only products or only orders",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "Each service is a separate application with its own port",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "Services talk to each other over the network using HTTP (REST APIs)",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Highlight three phrases: one job, own port, talk over HTTP. These three phrases form the definition students should remember.\""
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "Microservices Analogy",
+   "title": "Restaurant With A Team",
+   "lead": "Now the restaurant has a team, and each person does one job",
+   "points": [
+    {
+     "text": "Waiter takes orders",
+     "icon": "i3d:policy"
+    },
+    {
+     "text": "Chef cooks food",
+     "icon": "i3d:pan"
+    },
+    {
+     "text": "Cashier handles the bill",
+     "icon": "i3d:receipt"
+    },
+    {
+     "text": "If the cashier is on a break, the chef can still cook",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "On a busy day, hire two more chefs without hiring more cashiers",
+     "icon": "i3d:user-plus"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13",
+    "props": {
+     "steps": 5
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.23,
+   "pointsCycle": 12.5,
+   "notes": "\"Compare directly with the one-person restaurant from earlier. Each person is a microservice.\""
+  },
+  {
+   "id": "T13-AN",
+   "layout": "analogy",
+   "label": "Analogy: A restaurant with a team",
+   "kicker": "Microservices Analogy",
+   "title": "Restaurant With A Team",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T13Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T13Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A restaurant team splits one big job into separate roles that cooperate. In the same way, microservices split one big application into small services that work independently but talk to each other. \"Compare directly with the one-person restaurant from earlier. Each person is a microservice.\""
+  },
+  {
+   "id": "T14",
+   "layout": "table",
+   "kicker": "Monolith Vs Microservices",
+   "title": "Side-By-Side Comparison",
+   "lead": "The two styles differ across six points",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Point",
+      "icon": "i3d:list",
+      "weight": 0.75
+     },
+     {
+      "label": "Monolith",
+      "icon": "i3d:cube",
+      "weight": 1.2
+     },
+     {
+      "label": "Microservices",
+      "icon": "i3d:cubes",
+      "weight": 1.35
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:building",
+      "cells": [
+       "Structure",
+       "One big application",
+       {
+        "text": "Many small applications",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "Deployment",
+       "Deploy everything together",
+       {
+        "text": "Deploy each service separately",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:bolt",
+      "cells": [
+       "Failure",
+       "One bug can crash everything",
+       {
+        "text": "One service fails, others keep running",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       "Scaling",
+       "Copy the whole app",
+       {
+        "text": "Copy only the busy service",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:users",
+      "cells": [
+       "Team",
+       "Everyone on one codebase",
+       {
+        "text": "Small team per service",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:chat",
+      "cells": [
+       "Communication",
+       "Method calls inside one app",
+       {
+        "text": "HTTP calls over the network",
+        "tone": "customer"
+       }
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Walk row by row and link each row back to a monolith problem. Interview hook: this is a very common comparison question.\""
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Store Before Split",
+   "title": "Direct Method Call",
+   "lead": "Before splitting, Product and Order code live in one application on port 8080",
+   "points": [
+    {
+     "text": "The client calls one Store application",
+     "icon": "i3d:laptop"
+    },
+    {
+     "text": "Order code calls Product code directly",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "The call is a normal Java method call inside the same app",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Show the one-line code as the way it works today. It will change on the next slide.\""
+  },
+  {
+   "id": "T16",
+   "layout": "table",
+   "kicker": "Store After Split",
+   "title": "Two Separate Services",
+   "lead": "The Store is split into two separate Spring Boot applications",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Service",
+      "icon": "i3d:server",
+      "weight": 1
+     },
+     {
+      "label": "Port",
+      "icon": "i3d:plugin",
+      "weight": 0.5
+     },
+     {
+      "label": "Job",
+      "icon": "i3d:target",
+      "weight": 2.2
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "product-service",
+       "8081",
+       "Returns product details (id, name, price)"
+      ]
+     },
+     {
+      "icon": "i3d:cart",
+      "cells": [
+       "order-service",
+       "8082",
+       "Places an order and asks product-service for product details"
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"Draw the new boxes and name the ports. Say that these are the same two services we build in Session 3.\""
+  },
+  {
+   "id": "T16-B",
+   "layout": "points",
+   "kicker": "Store After Split",
+   "title": "Two Separate Services",
+   "points": [
+    {
+     "text": "The client talks to Order Service",
+     "icon": "i3d:laptop"
+    },
+    {
+     "text": "Order Service calls `GET /products/1` on Product Service",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T16B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 460,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Draw the new boxes and name the ports. Say that these are the same two services we build in Session 3.\""
+  },
+  {
+   "id": "T17",
+   "layout": "table",
+   "kicker": "Before And After",
+   "title": "What Changed In The Store",
+   "lead": "Splitting changes how the Store is built, run and called",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Before (Monolith)",
+      "icon": "i3d:cube",
+      "weight": 1
+     },
+     {
+      "label": "After (Microservices)",
+      "icon": "i3d:cubes",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:folder",
+      "cells": [
+       "One project",
+       "Two projects"
+      ]
+     },
+     {
+      "icon": "i3d:plugin",
+      "cells": [
+       "One port (8080)",
+       "Two ports (8081, 8082)"
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "Order calls Product with a Java method call",
+       "Order calls Product with an HTTP request"
+      ]
+     },
+     {
+      "icon": "i3d:bolt",
+      "cells": [
+       "Product crash = whole Store down",
+       "Product crash = only product details fail"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500,
+    "compact": true,
+    "highlight": [
+     2
+    ]
+   },
+   "notes": "\"Stress the third row. A method call becomes an HTTP request, and this one change explains all the new benefits and costs.\"",
+   "note": {
+    "text": "Key idea: services do not call each other's methods\nThey talk over HTTP, just like a browser talks to a website",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "Activity Time",
+   "title": "Find The Next Service",
+   "lead": "The Store has Product Service and Order Service\nImagine building a real store like Amazon or Flipkart",
+   "points": [
+    {
+     "text": "Which third service would you add?",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "What job does it do?",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "Which other service would it need to talk to?",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T18",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Give students two to three minutes. Collect answers on the board before showing the next slide.\""
+  },
+  {
+   "id": "T19",
+   "layout": "table",
+   "kicker": "Activity Answers",
+   "title": "Possible Third Services",
+   "lead": "Many good answers exist\nA good service does one business job and can be described in one short sentence",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Service",
+      "icon": "i3d:server",
+      "weight": 1
+     },
+     {
+      "label": "Job",
+      "icon": "i3d:target",
+      "weight": 1.2
+     },
+     {
+      "label": "Talks to",
+      "icon": "i3d:chat",
+      "weight": 1.1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:coin",
+      "cells": [
+       "Payment Service",
+       "Takes payment for an order",
+       "Order Service"
+      ]
+     },
+     {
+      "icon": "i3d:user",
+      "cells": [
+       "User Service",
+       "Sign-up, login, profile",
+       "Order Service"
+      ]
+     },
+     {
+      "icon": "i3d:cubes",
+      "cells": [
+       "Inventory Service",
+       "Tracks items in stock",
+       "Product, Order Services"
+      ]
+     },
+     {
+      "icon": "i3d:bell",
+      "cells": [
+       "Notification Service",
+       "Sends email or SMS",
+       "Order Service"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Accept any answer that matches one business job. Use the one-sentence test: if you can say it handles payments, it fits.\""
+  },
+  {
+   "id": "T19-B",
+   "layout": "lead",
+   "kicker": "Activity Answers",
+   "title": "Possible Third Services",
+   "figure": {
+    "type": "custom",
+    "name": "T19B",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figW": 1110,
+   "figH": 400,
+   "buildS": 0.3,
+   "notes": "\"Accept any answer that matches one business job. Use the one-sentence test: if you can say it handles payments, it fits.\""
+  },
+  {
+   "id": "T20",
+   "layout": "points",
+   "kicker": "Core Characteristics",
+   "title": "One Job, Own Release",
+   "lead": "Two traits make a service truly independent",
+   "points": [
+    {
+     "text": "Single responsibility: each service does one business job",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "Product Service handles only products; Order Service only orders",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Independently deployable: build, start, stop and update each service on its own",
+     "icon": "i3d:power"
+    },
+    {
+     "text": "Changing Order Service means redeploying only Order Service",
+     "icon": "i3d:upload"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T20",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 330,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Say the warning aloud: too many jobs means a small monolith again. Interview hook: ask how to tell if a service is too big.\"",
+   "note": {
+    "text": "If a service does too many things, it is becoming a small monolith again",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Own Data",
+   "title": "One Database Per Service",
+   "lead": "Each service owns its data, often in its own database",
+   "points": [
+    {
+     "text": "Product Service owns the Product DB",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Order Service owns the Order DB",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "Order Service cannot read the Product DB directly",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "It must ask Product Service through its API",
+     "icon": "i3d:api"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T21",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 330,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Emphasise that data is accessed only through the owning service's API. This idea causes the data-consistency cost discussed later.\"",
+   "note": {
+    "text": "In our sessions, data stays in memory for simplicity, but the idea still applies",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "T21-AN",
+   "layout": "analogy",
+   "label": "Analogy: A bank clerk and another department's filing cabinet",
+   "kicker": "Own Data",
+   "title": "One Database Per Service",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T21Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T21Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A bank clerk does not open another department's filing cabinet. They request the file from that department. In the same way, one service asks another service for data instead of reading its database. \"Emphasise that data is accessed only through the owning service's API. This idea causes the data-consistency cost discussed later.\""
+  },
+  {
+   "id": "T22",
+   "layout": "points",
+   "kicker": "More Characteristics",
+   "title": "Network, Teams, Technology",
+   "lead": "Three more traits complete the picture",
+   "points": [
+    {
+     "text": "Communicates over the network using HTTP and JSON (REST APIs)",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "Small team ownership: a team of about 5 to 8 people builds, runs and fixes each service",
+     "icon": "i3d:users"
+    },
+    {
+     "text": "Technology freedom: each service may use a different language",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Such as Java for products and Python for recommendations",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "In this course, every service uses Java and Spring Boot",
+     "icon": "i3d:book"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T22",
+    "props": {
+     "steps": 5
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.23,
+   "pointsCycle": 12.5,
+   "notes": "\"Show one request and one JSON reply as the simplest example. Make clear that technology freedom is possible, not required.\""
+  },
+  {
+   "id": "T23",
+   "layout": "table",
+   "kicker": "Characteristics Recap",
+   "title": "Six Traits In One Line",
+   "lead": "Six traits define a good microservice",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Characteristic",
+      "icon": "i3d:list",
+      "weight": 1
+     },
+     {
+      "label": "In one line",
+      "icon": "i3d:doc",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:target",
+      "cells": [
+       "Single responsibility",
+       "One service, one job"
+      ]
+     },
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "Independently deployable",
+       "Update one without touching others"
+      ]
+     },
+     {
+      "icon": "i3d:database",
+      "cells": [
+       "Own data",
+       "Each service owns its own database"
+      ]
+     },
+     {
+      "icon": "i3d:globe",
+      "cells": [
+       "Network communication",
+       "Talk via HTTP/REST"
+      ]
+     },
+     {
+      "icon": "i3d:users",
+      "cells": [
+       "Small team ownership",
+       "One small team per service"
+      ]
+     },
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "Technology freedom",
+       "Each service can choose its own tools"
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Ask students to name the six traits from memory before this slide appears. Interview hook: list the characteristics of microservices.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5
+  },
+  {
+   "id": "T24",
+   "layout": "points",
+   "kicker": "Key Advantages",
+   "title": "Deploy, Isolate, Scale",
+   "lead": "Three advantages directly answer the monolith problems",
+   "points": [
+    {
+     "text": "Independent deployment: fix Order Service and deploy only Order Service",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "Fault isolation: if Product Service crashes, the rest keeps running",
+     "icon": "i3d:shield"
+    },
+    {
+     "text": "Independent scaling: run 3 copies of Product Service and 1 of Order Service",
+     "icon": "i3d:replica"
+    },
+    {
+     "text": "We scale Product Service to 2 copies in a later session",
+     "icon": "i3d:calendar"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T24",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Link each advantage to a monolith problem from Section 2. Mention that the scaling demo comes in Session 4.\""
+  },
+  {
+   "id": "T25",
+   "layout": "points",
+   "kicker": "People Advantages",
+   "title": "Faster Teams, Simpler Code",
+   "lead": "Microservices also help the people building the system",
+   "points": [
+    {
+     "text": "Different teams work on different services at the same time",
+     "icon": "i3d:users"
+    },
+    {
+     "text": "Teams do not block each other",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "Each service has a small codebase",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "A new developer can understand one service quickly",
+     "icon": "i3d:user-plus"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T25",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Say that this answers Problem 4 from the monolith list.\""
+  },
+  {
+   "id": "T26",
+   "layout": "table",
+   "kicker": "Advantages Recap",
+   "title": "Five Benefits With Examples",
+   "lead": "Each advantage has a clear Store example",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Advantage",
+      "icon": "i3d:stamp",
+      "weight": 1
+     },
+     {
+      "label": "Store Example",
+      "icon": "i3d:cart",
+      "weight": 1.5
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "Independent deployment",
+       "Update Order Service without touching Product Service"
+      ]
+     },
+     {
+      "icon": "i3d:shield",
+      "cells": [
+       "Fault isolation",
+       "Product Service down `≠` whole Store down"
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       "Independent scaling",
+       "Run more copies of only Product Service"
+      ]
+     },
+     {
+      "icon": "i3d:users",
+      "cells": [
+       "Parallel teams",
+       "Product team and Order team work separately"
+      ]
+     },
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "Small codebases",
+       "Each project is easy to read"
+      ]
+     }
+    ],
+    "rowMs": 260,
+    "freshMs": 500
+   },
+   "notes": "\"Ask for the matching monolith problem for each row. This shows how benefits mirror the problems.\""
+  },
+  {
+   "id": "T27",
+   "layout": "points",
+   "kicker": "Microservices Costs",
+   "title": "More Parts, Network Risk",
+   "lead": "Microservices solve some problems but create new ones",
+   "points": [
+    {
+     "text": "More moving parts: many applications to start, monitor and keep healthy",
+     "icon": "i3d:cubes"
+    },
+    {
+     "text": "In a monolith, a method call is fast and never lost",
+     "icon": "i3d:bolt"
+    },
+    {
+     "text": "In microservices, the call goes over the network",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "It is slower, and the other service can be down",
+     "icon": "i3d:hourglass"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T27",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Say plainly that microservices are not free. Interview hook: ask why a network call is riskier than a method call.\""
+  },
+  {
+   "id": "T28",
+   "layout": "points",
+   "kicker": "Discovery And Addresses",
+   "title": "Where Is Each Service",
+   "lead": "Splitting the Store raises two new questions, solved in later sessions",
+   "points": [
+    {
+     "text": "Order Service must know where Product Service is running",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "What if the port changes, or there are 3 copies?",
+     "icon": "i3d:replica"
+    },
+    {
+     "text": "The client must know 8081 for products and 8082 for orders",
+     "icon": "i3d:laptop"
+    },
+    {
+     "text": "Solved with an API Gateway",
+     "icon": "i3d:gate"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T28",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Treat these as cliffhangers. Say the solutions arrive in Sessions 4 and 5.\""
+  },
+  {
+   "id": "T29",
+   "layout": "points",
+   "kicker": "Debugging And Data",
+   "title": "Harder To Trace And Sync",
+   "lead": "Two costs affect testing and data",
+   "points": [
+    {
+     "text": "One user request may travel through several services",
+     "icon": "i3d:trail"
+    },
+    {
+     "text": "Finding where an error occurred takes more effort",
+     "icon": "i3d:bug"
+    },
+    {
+     "text": "Each service has its own database",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "Keeping data consistent across services is harder",
+     "icon": "i3d:scale"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T29",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Say that these two are advanced topics beyond this course, but students should know they exist.\""
+  },
+  {
+   "id": "T30",
+   "layout": "table",
+   "kicker": "Trade-offs Recap",
+   "title": "Six Costs To Remember",
+   "lead": "The code in each service becomes simpler, but running the whole system becomes harder",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Trade-off",
+      "icon": "i3d:scale",
+      "weight": 1
+     },
+     {
+      "label": "What it means",
+      "icon": "i3d:doc",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:cubes",
+      "cells": [
+       "More moving parts",
+       "Many apps to run and monitor"
+      ]
+     },
+     {
+      "icon": "i3d:globe",
+      "cells": [
+       "Network calls",
+       "Slower and can fail"
+      ]
+     },
+     {
+      "icon": "i3d:search",
+      "cells": [
+       "Service discovery needed",
+       "Services must find each other"
+      ]
+     },
+     {
+      "icon": "i3d:laptop",
+      "cells": [
+       "Many addresses for the client",
+       "Client needs a single entry point"
+      ]
+     },
+     {
+      "icon": "i3d:bug",
+      "cells": [
+       "Harder debugging",
+       "One request crosses many services"
+      ]
+     },
+     {
+      "icon": "i3d:database",
+      "cells": [
+       "Distributed data",
+       "Harder to keep data consistent"
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Close with the remember line: simpler code, harder operations. Interview hook: ask for the disadvantages of microservices.\""
+  },
+  {
+   "id": "T31",
+   "layout": "table",
+   "kicker": "Choosing An Approach",
+   "title": "Good Fit Or Not",
+   "lead": "The right choice depends on application size, team size and release needs",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Use Microservices When",
+      "icon": "i3d:cubes",
+      "weight": 1
+     },
+     {
+      "label": "Stay with a Monolith When",
+      "icon": "i3d:cube",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:building",
+      "cells": [
+       {
+        "text": "The application is large and keeps growing",
+        "tone": "customer"
+       },
+       {
+        "text": "The application is small or just starting",
+        "tone": "risk"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:users",
+      "cells": [
+       {
+        "text": "Many teams work on the same product",
+        "tone": "customer"
+       },
+       {
+        "text": "The team is small (2 to 5 developers)",
+        "tone": "risk"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       {
+        "text": "Parts need different scaling",
+        "tone": "customer"
+       },
+       {
+        "text": "The business idea is still changing a lot",
+        "tone": "risk"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:rocket",
+      "cells": [
+       {
+        "text": "You release features often",
+        "tone": "customer"
+       },
+       {
+        "text": "You lack tools or skills to run many services",
+        "tone": "risk"
+       }
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Mention Netflix, Amazon, Uber and Flipkart as companies with huge traffic and hundreds of teams. Common practice: start with a well-organised monolith and split when the pain starts.\""
+  },
+  {
+   "id": "T32",
+   "layout": "lead",
+   "kicker": "Simple Decision Guide",
+   "title": "Monolith Or Microservices",
+   "lead": "Use two questions to decide",
+   "figure": {
+    "type": "custom",
+    "name": "T32",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figW": 1110,
+   "figH": 366,
+   "buildS": 0.3,
+   "notes": "\"Walk the flowchart with a sample project, such as a college project versus a large e-commerce site.\""
+  },
+  {
+   "id": "T33",
+   "layout": "table",
+   "kicker": "Road Ahead",
+   "title": "Questions For Next Sessions",
+   "lead": "Splitting the Store creates new questions, and each upcoming session answers one",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Question",
+      "icon": "i3d:chat",
+      "weight": 1.7
+     },
+     {
+      "label": "Answer",
+      "icon": "i3d:check",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "How does Order Service call Product Service?",
+       "RestTemplate and Feign"
+      ]
+     },
+     {
+      "icon": "i3d:search",
+      "cells": [
+       "How does Order Service find Product Service without a hardcoded address?",
+       "Service Discovery (Eureka)"
+      ]
+     },
+     {
+      "icon": "i3d:scale",
+      "cells": [
+       "How do we share load across many copies of a service?",
+       "Load Balancing"
+      ]
+     },
+     {
+      "icon": "i3d:gate",
+      "cells": [
+       "How does the client use one address for everything?",
+       "API Gateway"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Connect these questions to the trade-offs just covered. This is the bridge into Session 3.\""
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "1. The Online Store & the Monolith: A monolith is one big application, simple to start with 2. Problems with a Monolith: Full redeploy, single failure point, scaling, slow teams and lock-in 3. What Are Microservices: Small independent services with one job each, talking over HTTP 4. Characteristics of Microservices: One job, independent deployment, own data, network communication, small teams, technology freedom 5. Advantages, Trade-offs & When to Use: Independent deployment, fault isolation and scaling versus more parts and network risk; use for large apps with many teams"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Service Communication with RestTemplate",
+   "size": 64
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}

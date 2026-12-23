@@ -1,6 +1,7 @@
 {
   "title": "Java Microservices",
   "sessions": [
-    { "title": "Eclipse & MySQL Setup", "folder": "eclipse_mysql_setup" }
+    { "title": "Eclipse & MySQL Setup", "folder": "eclipse_mysql_setup" },
+    { "title": "Concepts of Microservices", "folder": "concepts_of_microservices" }
   ]
 }
