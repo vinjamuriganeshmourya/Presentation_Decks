@@ -1,0 +1,14 @@
+{
+  "deck": "cloudcomputing/cloud_monitoring_and_observability/cloud-monitoring-and-observability",
+  "slides": {},
+  "threads": {
+    "mxzuar3arpi255": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T08",
+      "author": "Pallavi",
+      "text": "Each major cloud provider bundles a monitoring service directly into its platform, collecting metrics and logs without any separate agent for native resources.\n\n\nthis is missing check the Tr doc once",
+      "at": 1798012633822
+    }
+  }
+}
