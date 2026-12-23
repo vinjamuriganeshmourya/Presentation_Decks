@@ -9,6 +9,14 @@
       "author": "Pallavi",
       "text": "Each major cloud provider bundles a monitoring service directly into its platform, collecting metrics and logs without any separate agent for native resources.\n\n\nthis is missing check the Tr doc once",
       "at": 1798012633822
+    },
+    "mxzxftmdvqa6f8": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T01",
+      "author": "Pallavi",
+      "text": "add the bracket terms for the points\n\nKnown unknowns\t(expected issues)\n\nUnknown unknowns\t(surprise issues)\n\nObservability needs rich, high-cardinality (many unique values) telemetry (system data) collected upfront",
+      "at": 1798017909191
     }
   }
 }
