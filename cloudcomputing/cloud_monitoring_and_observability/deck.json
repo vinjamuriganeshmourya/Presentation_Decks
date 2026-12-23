@@ -1,0 +1,1123 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Cloud Monitoring & Observability",
+  "course": "Cloud Computing",
+  "htmlName": "cloud-monitoring-and-observability",
+  "previous": {
+   "title": "Multi-Cloud Deployment",
+   "items": [
+    "Portability & Lock-In",
+    "Service Mapping Across Providers",
+    "Deploying the Same Workload Elsewhere",
+    "Degrees of Lock-In",
+    "Multi-Cloud Patterns & Provider Choice"
+   ]
+  },
+  "agenda": [
+   "Monitoring vs Observability",
+   "The Three Pillars",
+   "Native Monitoring Services",
+   "Metric Types & Collection",
+   "SLI, SLO & SLA"
+  ],
+  "next": "Monitoring Tools & AIOps"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "Session 28 : Cloud Monitoring & Observability"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 27 : Multi-Cloud Deployment\n1. Portability & Lock-In: Vendor lock-in; negotiating position; regulatory drivers\n2. Service Mapping Across Providers: Compute, storage, networking, database & identity equivalents in AWS, Azure & GCP\n3. Deploying the Same Workload Elsewhere: Portable vs provider-specific components; containers & IaC as portability layers\n4. Degrees of Lock-In: Low: containers & open standards; high: proprietary managed services & provider APIs\n5. Multi-Cloud Patterns & Provider Choice: Active-active & active-passive; workload placement; criteria: services, price, regions, compliance & skills"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Monitoring vs Observability: Known unknowns vs unknown unknowns\n2. The Three Pillars: Metrics; logs: structured vs unstructured & aggregation; traces: distributed request tracing\n3. Native Monitoring Services: CloudWatch, Azure Monitor & Cloud Monitoring; capabilities & limits\n4. Metric Types & Collection: Counters, gauges & histograms; push vs pull collection\n5. SLI, SLO & SLA: Service level indicators & objectives; error budgets; scope of an SLA"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Monitoring vs Observability: Known unknowns vs unknown unknowns"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Monitoring vs Observability",
+   "title": "Known vs Unknown",
+   "lead": "Monitoring tracks predefined metrics and alerts, while observability helps investigate a system's internal state, including unexpected issues",
+   "points": [
+    {
+     "text": "Monitoring catches known unknowns: failures anticipated at design time",
+     "icon": "i3d:alert"
+    },
+    {
+     "text": "Observability catches unknown unknowns: failures nobody predicted",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Monitoring needs pre-built dashboards and alert thresholds",
+     "icon": "i3d:gauge"
+    },
+    {
+     "text": "Observability needs rich, high-cardinality telemetry collected upfront",
+     "icon": "i3d:wave"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Open with why fixed dashboards fail on failures nobody foresaw, then give both definitions plainly. Ask: can a system be heavily monitored yet not observable? Yes — observability needs the underlying telemetry, not just alerts.\""
+  },
+  {
+   "id": "T01-AN",
+   "layout": "analogy",
+   "label": "Analogy: A smoke alarm and a firefighter",
+   "kicker": "Monitoring vs Observability",
+   "title": "Known vs Unknown",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T01Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T01Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: Monitoring is like a smoke alarm that alerts you to known dangers, while observability is like a firefighter investigating the cause of any unexpected problem. \"Open with why fixed dashboards fail on failures nobody foresaw, then give both definitions plainly. Ask: can a system be heavily monitored yet not observable? Yes — observability needs the underlying telemetry, not just alerts.\""
+  },
+  {
+   "id": "T02",
+   "layout": "table",
+   "kicker": "Known Unknowns Practice",
+   "title": "AWS Example Mapping",
+   "lead": "Known unknowns get wired into alerts before an incident happens; unknown unknowns only surface when an engineer freely interrogates telemetry during one",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Dimension",
+      "icon": "i3d:list",
+      "weight": 0.8
+     },
+     {
+      "label": "Monitoring (Known Unknowns)",
+      "icon": "i3d:gauge",
+      "weight": 1.1
+     },
+     {
+      "label": "Observability (Unknown Unknowns)",
+      "icon": "i3d:search",
+      "weight": 1.2
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:chat",
+      "cells": [
+       "Question answered",
+       "Is metric X past threshold?",
+       "Why is X happening?"
+      ]
+     },
+     {
+      "icon": "i3d:cloud",
+      "cells": [
+       "AWS example",
+       {
+        "text": "CloudWatch Alarms on metrics",
+        "icons": [
+         "img:images/cloudwatch-alarm.svg"
+        ]
+       },
+       {
+        "text": "CloudWatch Logs Insights, X-Ray traces",
+        "icons": [
+         "img:images/cloudwatch-logs.svg",
+         "img:images/aws-xray.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:clock",
+      "cells": [
+       "Setup timing",
+       "Defined before the incident",
+       "Queried whenever unexpected issues arise"
+      ]
+     },
+     {
+      "icon": "i3d:warn",
+      "cells": [
+       "Typical failure",
+       "Anticipated, recurring issue",
+       "Novel, first-time issue"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Walk the table left to right, pointing at CloudWatch Alarms versus Logs Insights as the AWS locations for each column. Mention that most real incidents start as a known-unknown alert and end with an unknown-unknown investigation.\""
+  },
+  {
+   "id": "T02-B",
+   "layout": "points",
+   "kicker": "Known Unknowns Practice",
+   "title": "AWS Example Mapping",
+   "points": [
+    {
+     "text": "High-cardinality telemetry: unique tags like user ID enable deep queries",
+     "icon": "i3d:tag"
+    },
+    {
+     "text": "Monitoring remains essential for known, recurring failure alerts",
+     "icon": "i3d:bell"
+    },
+    {
+     "text": "Mature teams run monitoring and observability together, not instead",
+     "icon": "i3d:users"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T02B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Walk the table left to right, pointing at CloudWatch Alarms versus Logs Insights as the AWS locations for each column. Mention that most real incidents start as a known-unknown alert and end with an unknown-unknown investigation.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "The Three Pillars: Metrics; logs: structured vs unstructured & aggregation; traces: distributed request tracing"
+  },
+  {
+   "id": "T03",
+   "layout": "lead",
+   "kicker": "Three Pillars Overview",
+   "title": "Metrics Logs Traces",
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Metrics",
+      "Logs",
+      "Traces"
+     ],
+     "base": "Observability depends on three complementary data types,\neach answering a different question about a running system"
+    }
+   },
+   "figW": 1110,
+   "figH": 424,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "notes": "\"Name all three pillars before going into any one of them, so the map is clear. Point out that each pillar alone is incomplete; an interviewer often asks which pillar answers 'what', 'why' or 'where'.\"",
+   "bare": true
+  },
+  {
+   "id": "T04",
+   "layout": "points",
+   "kicker": "Metrics Defined",
+   "title": "Numeric Time-Series",
+   "lead": "A car's speedometer reports one refreshed number; a metric is a numeric value recorded against a timestamp, the same idea for a system",
+   "points": [
+    {
+     "text": "Lightweight to store, so sampling can run every few seconds",
+     "icon": "i3d:stopwatch"
+    },
+    {
+     "text": "Aggregated into averages, percentiles and rates for dashboards",
+     "icon": "i3d:dashboard"
+    },
+    {
+     "text": "Compared against a threshold to raise an alarm",
+     "icon": "i3d:bell"
+    },
+    {
+     "text": "Shows a trend over time, not the event detail",
+     "icon": "i3d:chart"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T04",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Stress that a metric is a value plus a timestamp, nothing more — the type of metric comes later. Ask: why can a metric not explain why CPU usage spiked, only that it did.\""
+  },
+  {
+   "id": "T04-AN",
+   "layout": "analogy",
+   "label": "Analogy: A car dashboard",
+   "kicker": "Metrics Defined",
+   "title": "Numeric Time-Series",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T04Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T04Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A car dashboard shows speed as one changing number, never the reason behind it — exactly as a metric reports system health as a number, not the underlying event. \"Stress that a metric is a value plus a timestamp, nothing more — the type of metric comes later. Ask: why can a metric not explain why CPU usage spiked, only that it did.\""
+  },
+  {
+   "id": "T05",
+   "layout": "points",
+   "kicker": "Logs Defined",
+   "title": "Structured Vs Unstructured",
+   "lead": "A log is the diary entry for one event, written the moment it happens, unlike a metric's single running number\nA log, formally, is a timestamped, event-level record emitted by an application or the infrastructure beneath it",
+   "points": [
+    {
+     "text": "Unstructured logs: free-text lines, searched with grep or regex",
+     "icon": "i3d:doc"
+    },
+    {
+     "text": "Structured logs: key-value or JSON fields, directly queryable",
+     "icon": "i3d:form"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 340,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain aggregation as the reason logs from a hundred servers end up searchable in one place, not a hundred separate files. A common interview question asks why structured logging is preferred at scale over free text.\""
+  },
+  {
+   "id": "T05-B",
+   "layout": "points",
+   "kicker": "Logs Defined",
+   "title": "Structured Vs Unstructured",
+   "points": [
+    {
+     "text": "Log aggregation: collecting logs from many hosts into one store",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "Centralized logs let one event be correlated across several services",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain aggregation as the reason logs from a hundred servers end up searchable in one place, not a hundred separate files. A common interview question asks why structured logging is preferred at scale over free text.\""
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Traces Defined",
+   "title": "Distributed Request Tracing",
+   "lead": "A metric flags that something is slow, but not which of ten microservices caused it\nDistributed request tracing follows one request end to end, recording a span for every service it touches",
+   "points": [
+    {
+     "text": "Each hop recorded as a span, with its own start and end time",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Spans share one trace ID that links them across services",
+     "icon": "i3d:tag"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 340,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through the span timeline left to right, pointing at the longest bar as the latency bottleneck. Mention that a trace ID is passed in request headers between services, which interviewers often probe on.\"",
+   "bare": true
+  },
+  {
+   "id": "T06-B",
+   "layout": "points",
+   "kicker": "Traces Defined",
+   "title": "Distributed Request Tracing",
+   "points": [
+    {
+     "text": "Reveals exactly which hop added the most latency",
+     "icon": "i3d:hourglass"
+    },
+    {
+     "text": "Becomes essential once one request calls many microservices",
+     "icon": "i3d:cubes"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 340,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through the span timeline left to right, pointing at the longest bar as the latency bottleneck. Mention that a trace ID is passed in request headers between services, which interviewers often probe on.\"",
+   "bare": true
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "Native Monitoring Services: CloudWatch, Azure Monitor & Cloud Monitoring; capabilities & limits"
+  },
+  {
+   "id": "T08",
+   "layout": "lead",
+   "kicker": "Native Monitoring Services",
+   "title": "Landscape Across Clouds",
+   "figure": {
+    "type": "custom",
+    "name": "T08",
+    "props": {
+     "steps": 3,
+     "points": [
+      "AWS CloudWatch",
+      "Azure Monitor",
+      "GCP Cloud Monitoring"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 400,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "notes": "TR content: Each major cloud provider bundles a monitoring service directly into its platform, collecting metrics and logs without any separate agent for native resources. \"Frame this as the built-in layer every provider ships before any third-party tool enters. Point out the common gap bullet — it sets up why dedicated monitoring tools exist.\"",
+   "bare": true
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "CloudWatch Capabilities",
+   "title": "Metrics Logs Alarms",
+   "lead": "CloudWatch already collects AWS usage metrics and triggers threshold alarms; its full toolset adds custom data, log search and visual dashboards for any workload",
+   "points": [
+    {
+     "text": "Custom metrics: applications publish their own named data points",
+     "icon": "i3d:chart"
+    },
+    {
+     "text": "CloudWatch Logs: centralises log streams from EC2, Lambda, containers",
+     "icon": "img:images/cloudwatch-logs.svg"
+    },
+    {
+     "text": "Logs Insights: a query language to search logs in seconds",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Point to the CloudWatch Agent bullet when explaining why OS-level metrics like memory need an extra install, unlike CPU which AWS reports natively. Interview hook: distinguish basic (5-minute) versus detailed (1-minute) monitoring.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "points",
+   "kicker": "CloudWatch Capabilities",
+   "title": "Metrics Logs Alarms",
+   "points": [
+    {
+     "text": "Dashboards: customisable widgets combining metrics from multiple services",
+     "icon": "i3d:dashboard"
+    },
+    {
+     "text": "CloudWatch Agent: installs on instances to collect OS-level metrics",
+     "icon": "i3d:bot"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to the CloudWatch Agent bullet when explaining why OS-level metrics like memory need an extra install, unlike CPU which AWS reports natively. Interview hook: distinguish basic (5-minute) versus detailed (1-minute) monitoring.\""
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "CloudWatch Limits",
+   "title": "Retention And Granularity",
+   "lead": "Metric granularity and storage duration are capped, pushing teams toward external export for long-term analysis or visibility across other clouds",
+   "points": [
+    {
+     "text": "Standard metric data: 1-minute points retained only 15 days",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "5-minute rollups retained for 63 days",
+     "icon": "i3d:calendar"
+    },
+    {
+     "text": "1-hour rollups retained for 15 months",
+     "icon": "i3d:vault"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain that coarser rollups exist so old data takes less storage, trading detail for duration. Exam hook: ask what resolution a 400-day-old data point actually has.\""
+  },
+  {
+   "id": "T10-B",
+   "layout": "points",
+   "kicker": "CloudWatch Limits",
+   "title": "Retention And Granularity",
+   "points": [
+    {
+     "text": "High-resolution metrics: 1-second granularity; sub-minute data retained for 3 hours",
+     "icon": "i3d:stopwatch"
+    },
+    {
+     "text": "Native scope: AWS, on-premises and other-cloud servers via agents or custom metrics",
+     "icon": "i3d:server"
+    },
+    {
+     "text": "Alerting: Near-real-time, not instantaneous",
+     "icon": "i3d:bell"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain that coarser rollups exist so old data takes less storage, trading detail for duration. Exam hook: ask what resolution a 400-day-old data point actually has.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Azure And GCP Monitoring",
+   "title": "Equivalent Native Services",
+   "lead": "Azure and Google Cloud ship their own built-in equivalents, mirroring CloudWatch's metrics-logs-alarms model while using platform-specific query languages and consoles",
+   "points": [
+    {
+     "text": "Azure Monitor: unified metrics and Log Analytics workspace for logs",
+     "icon": "img:images/az-monitor.svg"
+    },
+    {
+     "text": "Kusto Query Language (KQL): Azure's log search syntax, like Logs Insights",
+     "icon": "img:images/az-loganalytics.svg"
+    },
+    {
+     "text": "Application Insights: Azure's add-on for application performance tracing",
+     "icon": "img:images/az-appinsights.svg"
+    },
+    {
+     "text": "Cloud Logging and Cloud Trace: GCP's paired log and trace services",
+     "icon": "img:images/gc-logging.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Name Log Analytics workspace and KQL as the Azure equivalents of CloudWatch Logs Insights so the mapping is explicit. Mention Cloud Trace only briefly; distributed tracing itself comes later in this session.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "Metric Types & Collection: Counters, gauges & histograms; push vs pull collection"
+  },
+  {
+   "id": "T14",
+   "layout": "lead",
+   "kicker": "Metric Types",
+   "title": "The Landscape",
+   "lead": "A metric is a number captured at a point in time and tracked across time to reveal a trend, feeding dashboards and alarms without reading raw logs",
+   "figure": {
+    "type": "custom",
+    "name": "T14",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Counter",
+      "Gauge",
+      "Histogram"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 336,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "notes": "\"Introduce the word metric in plain terms before naming the three shapes it can take. Point at the odometer-versus-speedometer picture while naming counter and gauge. Flag that interviewers often ask to classify a given metric into one of these three types.\"",
+   "bare": true
+  },
+  {
+   "id": "T14-AN",
+   "layout": "analogy",
+   "label": "Analogy: A website",
+   "kicker": "Metric Types",
+   "title": "The Landscape",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T14Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T14Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A website tracks total visitors (counter), current active users (gauge), and page- load times grouped into ranges (histogram). \"Introduce the word metric in plain terms before naming the three shapes it can take. Point at the odometer-versus-speedometer picture while naming counter and gauge. Flag that interviewers often ask to classify a given metric into one of these three types.\""
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Counters Explained",
+   "title": "Monotonic Totals",
+   "lead": "A counter accumulates events, so the monitoring backend reads the raw total and computes the rate of change between two samples rather than the value itself",
+   "points": [
+    {
+     "text": "Can reset, for example, when the process restarts",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Rate per second derived from the difference over time",
+     "icon": "i3d:stopwatch"
+    },
+    {
+     "text": "Used for total requests served, errors raised, bytes sent",
+     "icon": "i3d:counter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Stress that a counter resetting to zero signals a restart, not a real drop in traffic. Give the example of total HTTP requests served by a web server since session start. Interviewers often ask why a counter graph must never be read as an absolute value directly.\""
+  },
+  {
+   "id": "T16",
+   "layout": "points",
+   "kicker": "Gauges Explained",
+   "title": "Point-In-Time Value",
+   "lead": "Unlike a counter's running total, a gauge reports the current state at the instant it is sampled, so it can rise or fall freely between two readings",
+   "points": [
+    {
+     "text": "Reports a snapshot value, not an accumulated total",
+     "icon": "i3d:snapshot"
+    },
+    {
+     "text": "Can increase or decrease between any two samples",
+     "icon": "i3d:wave"
+    },
+    {
+     "text": "Examples: CPU utilisation percent, memory used, queue depth",
+     "icon": "i3d:cpu"
+    },
+    {
+     "text": "Read directly, no rate calculation needed before alerting",
+     "icon": "i3d:bell"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T16",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Explain that a gauge answers 'how much right now', unlike a counter's 'how many so far'. Use CPU utilisation as the running example learners already recognise from instance sizing. Ask: which of CPU percent or total requests served is a gauge?\""
+  },
+  {
+   "id": "T17",
+   "layout": "points",
+   "kicker": "Histograms Explained",
+   "title": "Buckets Not Averages",
+   "lead": "A histogram sorts every observed value into predefined ranges called buckets, so the shape and spread of a measurement is visible instead of one flattened average",
+   "points": [
+    {
+     "text": "Observations grouped into buckets such as 0-50 ms, 50-100 ms",
+     "icon": "i3d:chart"
+    },
+    {
+     "text": "Supports percentile reads: median, p90, p95, p99 latency",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "Used mainly for request latency and response size",
+     "icon": "i3d:hourglass"
+    },
+    {
+     "text": "Reveals slow outliers an average would hide completely",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Point out that an average latency of 50 ms can still hide a slow one-percent of requests a histogram exposes. Mention p95 and p99 as the numbers interviewers expect for latency SLAs. Keep the bucket boundaries illustrative, not a fixed standard.\"",
+   "bare": true
+  },
+  {
+   "id": "T18",
+   "layout": "table",
+   "kicker": "Push Vs Pull",
+   "title": "Collection Models",
+   "lead": "Metrics are commonly collected using two models: push and pull",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Model",
+      "icon": "i3d:list",
+      "weight": 0.5
+     },
+     {
+      "label": "How It Works",
+      "icon": "i3d:gear",
+      "weight": 1.1
+     },
+     {
+      "label": "Where Seen",
+      "icon": "i3d:eye",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "Push",
+       "Agent or SDK sends the value to the backend",
+       {
+        "text": "CloudWatch PutMetricData API, custom agents",
+        "icons": [
+         "img:images/aws-cloudwatch.svg"
+        ]
+       }
+      ]
+     },
+     {
+      "icon": "i3d:download",
+      "cells": [
+       "Pull",
+       "Backend scrapes a metrics endpoint on an interval",
+       {
+        "text": "Prometheus scraping a target's metrics endpoint",
+        "icons": [
+         "img:images/prometheus.svg"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "notes": "\"Name the CloudWatch PutMetricData call as the concrete push path learners can look up in the console. Contrast it briefly with Prometheus pulling from a scrape endpoint, only because the comparison genuinely needs both names. Ask: which model more easily detects a crashed target?\""
+  },
+  {
+   "id": "T18-B",
+   "layout": "points",
+   "kicker": "Push Vs Pull",
+   "title": "Collection Models",
+   "points": [
+    {
+     "text": "Push works through NAT, backend never needs to reach the source",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "Pull lets the backend detect a dead target by a failed scrape",
+     "icon": "i3d:download"
+    },
+    {
+     "text": "AWS services publish native metrics automatically to CloudWatch",
+     "icon": "img:images/aws-cloudwatch.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T18B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Name the CloudWatch PutMetricData call as the concrete push path learners can look up in the console. Contrast it briefly with Prometheus pulling from a scrape endpoint, only because the comparison genuinely needs both names. Ask: which model more easily detects a crashed target?\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "SLI, SLO & SLA: Service level indicators & objectives; error budgets; scope of an SLA"
+  },
+  {
+   "id": "T20",
+   "layout": "lead",
+   "kicker": "Reliability Three Layers",
+   "title": "Measure Target Contract",
+   "lead": "Reliability needs a way to be measured, a goal set on that measurement, and a promise made about it to a customer: three distinct layers of the same idea",
+   "figure": {
+    "type": "custom",
+    "name": "T20",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Service Level Indicator (SLI)",
+      "Service Level Objective (SLO)",
+      "Service Level Agreement (SLA)"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 236,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "notes": "\"Set up the three terms before defining any one in depth. Mention this layering is the basis of Site Reliability Engineering practice. Exam angle: ask the difference between an internal goal and an external promise.\"",
+   "bare": true
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "SLI And SLO",
+   "title": "Signal And Goal",
+   "lead": "Before setting any reliability goal, the system's actual behaviour must be measured honestly; that measurement is the Service Level Indicator (SLI), and the target set on it is the Service Level Objective (SLO)",
+   "points": [
+    {
+     "text": "SLI examples: request latency, error rate, availability percentage",
+     "icon": "i3d:gauge"
+    },
+    {
+     "text": "SLOs are internal engineering commitments, not legal promises",
+     "icon": "i3d:target"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T21",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Stress that the SLI is observed, the SLO is chosen. Point out teams commonly build these on Amazon CloudWatch metrics and alarms. Exam hook: an SLI without a target is just a metric, not a goal.\""
+  },
+  {
+   "id": "T21-B",
+   "layout": "points",
+   "kicker": "SLI And SLO",
+   "title": "Signal And Goal",
+   "points": [
+    {
+     "text": "A good SLI reflects user experience, not just a server metric",
+     "icon": "i3d:user"
+    },
+    {
+     "text": "Teams track SLIs using monitoring dashboards and alerts",
+     "icon": "i3d:dashboard"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T21B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Stress that the SLI is observed, the SLO is chosen. Point out teams commonly build these on Amazon CloudWatch metrics and alarms. Exam hook: an SLI without a target is just a metric, not a goal.\""
+  },
+  {
+   "id": "T21-AN",
+   "layout": "analogy",
+   "label": "Analogy: Test marks and a pass score",
+   "kicker": "SLI And SLO",
+   "title": "Signal And Goal",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T21Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T21Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A student's actual marks in a test are the SLI, and the pass score the student aims for is the SLO — just as a service tracks its real latency against the goal it set for itself. \"Stress that the SLI is observed, the SLO is chosen. Point out teams commonly build these on Amazon CloudWatch metrics and alarms. Exam hook: an SLI without a target is just a metric, not a goal.\""
+  },
+  {
+   "id": "T22",
+   "layout": "points",
+   "kicker": "Error Budget",
+   "title": "Spendable Unreliability",
+   "lead": "Setting an SLO below one hundred percent automatically creates an allowance for failure, called the error budget, which teams spend rather than avoid entirely",
+   "points": [
+    {
+     "text": "A 99.9% availability SLO over 30 days allows about 43 minutes downtime",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Incidents, failed deployments and outages consume the budget when they affect the SLI",
+     "icon": "i3d:warn"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T22",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through the 43-minute figure on the board: 30 days equals 43200 minutes, 0.1% of that is about 43. Emphasise the budget is a decision tool, not just a number. Exam hook: ask how an exhausted error budget changes a release decision.\""
+  },
+  {
+   "id": "T22-B",
+   "layout": "points",
+   "kicker": "Error Budget",
+   "title": "Spendable Unreliability",
+   "points": [
+    {
+     "text": "When the budget is exhausted, teams may pause new feature releases until reliability improves",
+     "icon": "i3d:stop"
+    },
+    {
+     "text": "Budget still remaining justifies faster, riskier release cadence",
+     "icon": "i3d:rocket"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T22B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through the 43-minute figure on the board: 30 days equals 43200 minutes, 0.1% of that is about 43. Emphasise the budget is a decision tool, not just a number. Exam hook: ask how an exhausted error budget changes a release decision.\""
+  },
+  {
+   "id": "T23",
+   "layout": "points",
+   "kicker": "SLA Scope",
+   "title": "Promise And Limits",
+   "lead": "An SLO is a goal a team sets for itself; an SLA turns a similar promise into a contract naming exactly what the provider guarantees to the customer, and what it does not",
+   "points": [
+    {
+     "text": "SLA names the service, the metric, and the guaranteed percentage",
+     "icon": "i3d:policy"
+    },
+    {
+     "text": "A breach may qualify the customer for service credits, depending on the SLA terms",
+     "icon": "i3d:coin"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T23",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to the AWS SLA page as the real-world location where these guarantees and exclusions are published per service. Clarify credits are the usual remedy, not cash. Exam hook: ask what an SLA explicitly excludes and why.\""
+  },
+  {
+   "id": "T23-B",
+   "layout": "points",
+   "kicker": "SLA Scope",
+   "title": "Promise And Limits",
+   "points": [
+    {
+     "text": "Scheduled maintenance windows are usually excluded from the SLA",
+     "icon": "i3d:wrench"
+    },
+    {
+     "text": "Customer-caused failures fall outside SLA coverage",
+     "icon": "i3d:user-x"
+    },
+    {
+     "text": "AWS publishes separate SLA documents for services such as EC2 and S3",
+     "icon": "img:images/aws.png"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T23B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Point to the AWS SLA page as the real-world location where these guarantees and exclusions are published per service. Clarify credits are the usual remedy, not cash. Exam hook: ask what an SLA explicitly excludes and why.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Cloud Monitoring & Observability. Q1. Can a system be heavily monitored yet not observable? Answer: Yes, observability needs the underlying telemetry, not just alerts. Q2. What links the spans of one request across services? Answer: One shared trace ID. Q3. Why is structured logging preferred at scale? Answer: Its key-value or JSON fields are directly queryable. Q4. What resolution does a 400-day-old CloudWatch data point have? Answer: 1 hour. Q5. Which is a gauge: CPU percent or total requests served? Answer: CPU percent. Q6. Which collection model more easily detects a crashed target? Answer: Pull, by a failed scrape. Q7. About how much downtime does a 99.9% SLO allow over 30 days? Answer: About 43 minutes. Q8. Name something an SLA usually excludes. Answer: Scheduled maintenance windows, or customer-caused failures."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Monitoring vs Observability: Known unknowns vs unknown unknowns\n2. The Three Pillars: Metrics; logs: structured vs unstructured & aggregation; traces: distributed request tracing\n3. Native Monitoring Services: CloudWatch, Azure Monitor & Cloud Monitoring; capabilities & limits\n4. Metric Types & Collection: Counters, gauges & histograms; push vs pull collection\n5. SLI, SLO & SLA: Service level indicators & objectives; error budgets; scope of an SLA"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Monitoring Tools & AIOps",
+   "notes": "Upcoming Session : Monitoring Tools & AIOps"
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
