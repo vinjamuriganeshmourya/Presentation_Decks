@@ -57,11 +57,11 @@
    "lead": "Monitoring tracks predefined metrics and alerts, while observability helps investigate a system's internal state, including unexpected issues",
    "points": [
     {
-     "text": "Monitoring catches known unknowns: failures anticipated at design time",
+     "text": "Monitoring catches known unknowns (expected issues): failures anticipated at design time",
      "icon": "i3d:alert"
     },
     {
-     "text": "Observability catches unknown unknowns: failures nobody predicted",
+     "text": "Observability catches unknown unknowns (surprise issues): failures nobody predicted",
      "icon": "i3d:search"
     },
     {
@@ -69,7 +69,7 @@
      "icon": "i3d:gauge"
     },
     {
-     "text": "Observability needs rich, high-cardinality telemetry collected upfront",
+     "text": "Observability needs rich, high-cardinality (many unique values) telemetry (system data) collected upfront",
      "icon": "i3d:wave"
     }
    ],
@@ -80,8 +80,8 @@
      "steps": 4
     }
    },
-   "figH": 380,
-   "pointsW": 500,
+   "figH": 356,
+   "pointsW": 556,
    "buildS": 0.3,
    "pointsCycle": 10.0,
    "notes": "\"Open with why fixed dashboards fail on failures nobody foresaw, then give both definitions plainly. Ask: can a system be heavily monitored yet not observable? Yes — observability needs the underlying telemetry, not just alerts.\""
@@ -432,6 +432,7 @@
    "layout": "lead",
    "kicker": "Native Monitoring Services",
    "title": "Landscape Across Clouds",
+   "lead": "Each major cloud provider bundles a monitoring service directly into its platform, collecting metrics and logs without any separate agent for native resources",
    "figure": {
     "type": "custom",
     "name": "T08",
@@ -445,10 +446,10 @@
     }
    },
    "figW": 1110,
-   "figH": 400,
+   "figH": 336,
    "buildS": 0.45,
    "pointsLoop": 2.5,
-   "notes": "TR content: Each major cloud provider bundles a monitoring service directly into its platform, collecting metrics and logs without any separate agent for native resources. \"Frame this as the built-in layer every provider ships before any third-party tool enters. Point out the common gap bullet — it sets up why dedicated monitoring tools exist.\"",
+   "notes": "\"Frame this as the built-in layer every provider ships before any third-party tool enters. Point out the common gap bullet — it sets up why dedicated monitoring tools exist.\"",
    "bare": true
   },
   {
@@ -1015,7 +1016,7 @@
      "icon": "i3d:stop"
     },
     {
-     "text": "Budget still remaining justifies faster, riskier release cadence",
+     "text": "Budget still remaining justifies faster, riskier release cadence (ship more, risk more)",
      "icon": "i3d:rocket"
     }
    ],

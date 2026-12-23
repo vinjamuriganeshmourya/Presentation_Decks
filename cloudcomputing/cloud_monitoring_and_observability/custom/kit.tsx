@@ -8,8 +8,8 @@ import { EASE, ORANGE, Frame as RawFrame, Show, Plinth, MarkTile, tag, useHeld, 
 export type Fig = (p: Record<string, unknown>) => ReactNode
 export const BLUE = colors.brand
 /** the figure at 95 %, so every edge keeps at least 20 px of the stage's padding (correction 17) */
-export const Frame = ({ w, h, children }: { w: number; h: number; children: ReactNode }) => (
-  <RawFrame w={w * 0.95} h={h * 0.95}><div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, transform: 'scale(0.95)', transformOrigin: '0 0' }}>{children}</div></RawFrame>
+export const Frame = ({ w, h, k = 0.95, children }: { w: number; h: number; /** a smaller scale where the points column is wider */ k?: number; children: ReactNode }) => (
+  <RawFrame w={w * k} h={h * k}><div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, transform: `scale(${k})`, transformOrigin: '0 0' }}>{children}</div></RawFrame>
 )
 /** a pale tray: several sources that share one arrow */
 export const Tray = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => <div style={{ ...box(x, y, w, h), borderRadius: 14, background: '#EDF3FF', boxShadow: 'inset 0 0 0 1.5px #D3DEF6', zIndex: 1 }} />

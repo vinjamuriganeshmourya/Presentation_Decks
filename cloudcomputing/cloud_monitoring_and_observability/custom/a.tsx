@@ -48,7 +48,7 @@ const T01: Fig = (p) => {
   const { s, lit, live } = useBuild(p)
   const lights: Ico3DName[] = ['warn', 'gauge', 'power', 'heartbeat']
   return (
-    <Frame w={560} h={360}>
+    <Frame w={560} h={360} k={0.87}>
       <Panel x={0} y={0} w={270} h={360} on={s(1)} lit={lit === 1 || lit === 3}>
         <div data-k="t01-dashboard1" style={{ ...box(20, 62, 230, 186), borderRadius: '90px 90px 26px 26px', background: 'linear-gradient(180deg,#33457C,#1D2A52)', boxShadow: '0 16px 26px -16px rgba(20,34,80,0.8)' }} />
         <Dial dk="t01-dial1" x={80} y={138} r={45} live={live} dark danger={s(3)} />

@@ -77,18 +77,18 @@ const WAVE8: Pt[][] = [
 const T08: Fig = (p) => {
   const { s, lit, live } = useBuild(p)
   return (
-    <div style={{ position: 'relative', width: 1110, height: 400 }}>
+    <div style={{ position: 'relative', width: 1110, height: 336 }}>
       {texts(p).map((n, i) => (
-        <Card key={n} dk={`t08-console${i + 1}`} x={i * 378} y={0} w={354} h={400} on={s(i + 1)} lit={lit === i + 1} bg="#FFFFFF">
+        <Card key={n} dk={`t08-console${i + 1}`} x={i * 378} y={0} w={354} h={336} on={s(i + 1)} lit={lit === i + 1} bg="#FFFFFF">
           <div style={{ ...box(0, 0, 354, 52), borderRadius: '20px 20px 0 0', background: 'linear-gradient(180deg,#F4F8FF,#E6EEFF)', display: 'flex', alignItems: 'center', padding: '0 20px' }}>
             <img src={[aws, az, gc][i]} alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />
             <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>{[0, 1, 2].map((j) => <i key={j} style={{ width: 8, height: 8, borderRadius: 9, background: '#B9C9EC' }} />)}</span>
           </div>
-          <div data-k={`t08-service${i + 1}`} style={{ ...box(124, 76, 106, 106) }}><MarkTile src={[cw, azMon, gcMon][i]} size={106} /></div>
-          <div style={{ ...tag(22), ...box(10, 198, 334, 30) }}>{n}</div>
-          <div style={{ ...box(24, 246, 306, 84), borderRadius: 12, background: '#F7FAFF', boxShadow: 'inset 0 0 0 1.5px #DCE6FA' }} />
-          <Scroll x={26} y={258} w={302} h={60} pts={WAVE8[i].map(([a, b]) => [(a * 302) / 285, b] as Pt)} live={live} />
-          <Lines x={26} y={352} gap={18} h={8} ws={[[230, 160], [180, 256], [262, 130]][i]} color="#C3D4F8" />
+          <div data-k={`t08-service${i + 1}`} style={{ ...box(133, 64, 88, 88) }}><MarkTile src={[cw, azMon, gcMon][i]} size={88} /></div>
+          <div style={{ ...tag(22), ...box(10, 160, 334, 30) }}>{n}</div>
+          <div style={{ ...box(24, 204, 306, 72), borderRadius: 12, background: '#F7FAFF', boxShadow: 'inset 0 0 0 1.5px #DCE6FA' }} />
+          <Scroll x={26} y={210} w={302} h={60} pts={WAVE8[i].map(([a, b]) => [(a * 302) / 285, b] as Pt)} live={live} />
+          <Lines x={26} y={290} gap={18} h={8} ws={[[230, 160], [180, 256], [262, 130]][i]} color="#C3D4F8" />
         </Card>
       ))}
     </div>
