@@ -21,7 +21,7 @@
    "Metric Types & Collection",
    "SLI, SLO & SLA"
   ],
-  "next": "Monitoring Tools & AIOps"
+  "next": "Monitoring & AIOps"
  },
  "slides": [
   {
@@ -1105,10 +1105,17 @@
    "notes": "Key Takeaways\n1. Monitoring vs Observability: Known unknowns vs unknown unknowns\n2. The Three Pillars: Metrics; logs: structured vs unstructured & aggregation; traces: distributed request tracing\n3. Native Monitoring Services: CloudWatch, Azure Monitor & Cloud Monitoring; capabilities & limits\n4. Metric Types & Collection: Counters, gauges & histograms; push vs pull collection\n5. SLI, SLO & SLA: Service level indicators & objectives; error budgets; scope of an SLA"
   },
   {
+   "id": "S-FEEDBACK",
+   "layout": "custom",
+   "component": "FeedbackCard",
+   "label": "Feedback",
+   "transition": "zoom"
+  },
+  {
    "id": "S-NEXT",
    "layout": "next",
-   "title": "Monitoring Tools & AIOps",
-   "notes": "Upcoming Session : Monitoring Tools & AIOps"
+   "title": "Monitoring & AIOps",
+   "notes": "Upcoming Session : Monitoring & AIOps"
   },
   {
    "id": "S-THANKS",

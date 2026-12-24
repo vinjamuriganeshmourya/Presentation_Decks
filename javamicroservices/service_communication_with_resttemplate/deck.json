@@ -1,0 +1,3386 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Service Communication with RestTemplate",
+  "course": "Java Microservices",
+  "htmlName": "service-communication-with-resttemplate",
+  "previous": {
+   "title": "Microservices Concepts",
+   "items": [
+    "The Online Store & the Monolith",
+    "Problems with a Monolith",
+    "What Are Microservices",
+    "Characteristics of Microservices",
+    "Advantages, Trade-offs & When to Use"
+   ]
+  },
+  "agenda": [
+   "Service-to-Service Communication",
+   "Calling Another Service in Spring",
+   "Project Design & Databases",
+   "Building product-service",
+   "Building order-service & Calling with RestTemplate"
+  ],
+  "next": "Service Communication with Feign"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 3 : Service Communication with RestTemplate"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 2 : Microservices Concepts. 1. The Online Store & the Monolith: A monolith is one big application, simple to start with 2. Problems with a Monolith: Full redeploy, single failure point, scaling, slow teams and lock-in 3. What Are Microservices: Small independent services with one job each, talking over HTTP 4. Characteristics of Microservices: One job, independent deployment, own data, network communication, small teams, technology freedom 5. Advantages, Trade-offs & When to Use: Benefits versus costs; use for large apps with many teams"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "1. Service-to-Service Communication: What it is; real-world examples; synchronous vs asynchronous 2. Calling Another Service in Spring: RestTemplate, Feign, WebClient & RestClient; common RestTemplate methods 3. Project Design & Databases: product-service and order-service; layered packages; product_db and order_db 4. Building product-service: Entity, repository, DTO, service & controller 5. Building order-service & Calling with RestTemplate: Bean config; placeOrder(); run, test & troubleshoot"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1
+  },
+  {
+   "id": "T01",
+   "layout": "table",
+   "kicker": "Session Overview",
+   "title": "The Question For Today",
+   "lead": "We split the Online Store into two small services on the board\nToday we build them and connect them",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Service",
+      "icon": "i3d:server",
+      "weight": 1
+     },
+     {
+      "label": "Port",
+      "icon": "i3d:plugin",
+      "weight": 0.5
+     },
+     {
+      "label": "Job",
+      "icon": "i3d:target",
+      "weight": 1.6
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "product-service",
+       "8081",
+       "Gives product details (name, price)"
+      ]
+     },
+     {
+      "icon": "i3d:cart",
+      "cells": [
+       "order-service",
+       "8082",
+       "Places an order"
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"Recap the split from Session 2 in one minute. Then state today's goal: build both services and connect them using RestTemplate. Session 3 of 5.\" TR wording: In Session 2, we split the Online Store into two small services on the board."
+  },
+  {
+   "id": "T01-B",
+   "layout": "points",
+   "kicker": "Session Overview",
+   "title": "The Question For Today",
+   "points": [
+    {
+     "text": "To place an order, order-service needs the product name and price",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "That data lives in product-service",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Question: how does order-service get data from product-service?",
+     "icon": "i3d:chat"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 360,
+   "pointsW": 460,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Recap the split from Session 2 in one minute. Then state today's goal: build both services and connect them using RestTemplate. Session 3 of 5.\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "Service-To-Service Communication",
+   "title": "One Service Calls Another",
+   "lead": "Service-to-service communication means one microservice sends a request to another microservice and uses its response",
+   "points": [
+    {
+     "text": "In a monolith, one module calls another with a normal Java method call",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "In microservices, each service is a separate application, often on a separate machine",
+     "icon": "i3d:server"
+    },
+    {
+     "text": "So services talk over the network using HTTP (REST APIs), like a browser talks to a website",
+     "icon": "i3d:globe"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T02",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 340,
+   "pointsW": 526,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Contrast a method call with an HTTP request. Link this to the trade-off from Session 2: network calls are slower and can fail.\""
+  },
+  {
+   "id": "T03",
+   "layout": "lead",
+   "kicker": "Communication Analogy",
+   "title": "Waiter And Kitchen",
+   "lead": "In a restaurant, the waiter does not cook\nHe asks the kitchen, then tells the customer",
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1110,
+   "figH": 356,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "notes": "\"Tell the story in four steps before showing the mapping table. Ask students who plays the kitchen in our Store.\""
+  },
+  {
+   "id": "T03-AN",
+   "layout": "analogy",
+   "label": "Analogy: A waiter asking the kitchen",
+   "kicker": "Communication Analogy",
+   "title": "Waiter And Kitchen",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T03Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T03Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A waiter asks the kitchen whether pizza is available and what it costs before replying to the customer. In the same way, order-service asks product-service for product details before replying to the client. \"Tell the story in four steps before showing the mapping table. Ask students who plays the kitchen in our Store.\""
+  },
+  {
+   "id": "T04",
+   "layout": "table",
+   "kicker": "Real-World Examples",
+   "title": "Services Asking Services",
+   "lead": "Big apps make these calls thousands of times per second\nNo single service holds all the data, so services ask each other",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "App",
+      "icon": "i3d:mobile",
+      "weight": 1
+     },
+     {
+      "label": "When you...",
+      "icon": "i3d:user",
+      "weight": 1
+     },
+     {
+      "label": "Service A calls",
+      "icon": "i3d:server",
+      "weight": 1
+     },
+     {
+      "label": "Service B to...",
+      "icon": "i3d:link",
+      "weight": 2
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:pan",
+      "cells": [
+       "Swiggy / Zomato",
+       "Place a food order",
+       "Order Service",
+       "Restaurant Service: check item availability"
+      ]
+     },
+     {
+      "icon": "i3d:cart",
+      "cells": [
+       "Amazon / Flipkart",
+       "Click \"Buy Now\"",
+       "Order Service",
+       "Inventory Service: check stock"
+      ]
+     },
+     {
+      "icon": "i3d:target",
+      "cells": [
+       "Uber / Ola",
+       "Book a ride",
+       "Ride Service",
+       "Pricing Service: calculate fare"
+      ]
+     },
+     {
+      "icon": "i3d:bank",
+      "cells": [
+       "Banking app",
+       "Transfer money",
+       "Transfer Service",
+       "Account Service: check balance"
+      ]
+     },
+     {
+      "icon": "i3d:coin",
+      "cells": [
+       "Any app",
+       "Complete a payment",
+       "Payment Service",
+       "Notification Service: send SMS or email"
+      ]
+     }
+    ],
+    "rowMs": 260,
+    "freshMs": 500
+   },
+   "notes": "\"Pick the app most students use and walk through that row. Stress the key idea: services ask each other for what they need.\""
+  },
+  {
+   "id": "T05",
+   "layout": "points",
+   "kicker": "Store Request Flow",
+   "title": "Placing An Order",
+   "lead": "Placing one order involves a call from order-service to product-service",
+   "points": [
+    {
+     "text": "Postman places an order: product 1, quantity 2",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "order-service sends `GET /products/1` to product-service",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "product-service reads product_db and replies with Laptop, 55000",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "order-service calculates the total (55000 × 2) and saves it in order_db",
+     "icon": "i3d:receipt"
+    },
+    {
+     "text": "Postman receives \"Order placed\"",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05",
+    "props": {
+     "steps": 5
+    }
+   },
+   "figH": 406,
+   "pointsW": 460,
+   "buildS": 0.23,
+   "pointsCycle": 12.5,
+   "notes": "\"Point at step 2, the service-to-service call. This is what we learn today.\""
+  },
+  {
+   "id": "T06",
+   "layout": "table",
+   "kicker": "Communication Styles",
+   "title": "Wait Or Continue",
+   "lead": "Services can communicate in two styles",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Style",
+      "icon": "i3d:list",
+      "weight": 1
+     },
+     {
+      "label": "How it works",
+      "icon": "i3d:gear",
+      "weight": 1.9
+     },
+     {
+      "label": "Example",
+      "icon": "i3d:chat",
+      "weight": 1.1
+     },
+     {
+      "label": "Tools",
+      "icon": "i3d:wrench",
+      "weight": 1.1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:phone",
+      "cells": [
+       "Synchronous",
+       "Send a request and wait for the reply",
+       "Phone call",
+       "REST (HTTP) calls"
+      ]
+     },
+     {
+      "icon": "i3d:chat",
+      "cells": [
+       "Asynchronous",
+       "Send a message and continue; reply comes later",
+       "WhatsApp message",
+       "Kafka, RabbitMQ"
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"Say we use synchronous because the price is needed before the next step. Interview hook: ask when asynchronous is the better choice.\""
+  },
+  {
+   "id": "T06-B",
+   "layout": "points",
+   "kicker": "Communication Styles",
+   "title": "Wait Or Continue",
+   "points": [
+    {
+     "text": "This course uses synchronous REST calls",
+     "icon": "i3d:phone"
+    },
+    {
+     "text": "order-service must wait for the product price before creating the order",
+     "icon": "i3d:hourglass"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 360,
+   "pointsW": 450,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Say we use synchronous because the price is needed before the next step. Interview hook: ask when asynchronous is the better choice.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2
+  },
+  {
+   "id": "T07",
+   "layout": "lead",
+   "kicker": "HTTP Client Options",
+   "title": "Four Tools In Spring",
+   "lead": "Spring offers four tools to call another service over HTTP\nAll do the same job: send a request and convert the JSON response into a Java object",
+   "figure": {
+    "type": "custom",
+    "name": "T07",
+    "props": {
+     "steps": 4,
+     "items": [
+      {
+       "name": "RestTemplate",
+       "text": "The classic Spring HTTP client",
+       "ico": "phone"
+      },
+      {
+       "name": "Feign Client (OpenFeign)",
+       "text": "Write only a Java interface; Spring creates the HTTP code",
+       "ico": "plugin"
+      },
+      {
+       "name": "WebClient",
+       "text": "A reactive, non-blocking client for Spring WebFlux apps",
+       "ico": "bolt"
+      },
+      {
+       "name": "RestClient",
+       "text": "The newer replacement for RestTemplate, with chain-style syntax",
+       "ico": "link"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 348,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "pointsLoop": 2.5,
+   "notes": "\"Give one line per tool. Do not go into detail, since the next slides compare them.\""
+  },
+  {
+   "id": "T08",
+   "layout": "lead",
+   "kicker": "Same Call Compared",
+   "title": "Get Product 1",
+   "lead": "The task is the same: get product 1 from product-service",
+   "figure": {
+    "type": "custom",
+    "name": "T08",
+    "props": {
+     "steps": 4,
+     "items": [
+      {
+       "name": "RestTemplate",
+       "code": "restTemplate.getForObject(\"http://localhost:8081/products/1\", ProductResponse.class);"
+      },
+      {
+       "name": "Feign Client",
+       "code": "productClient.getProduct(1L);"
+      },
+      {
+       "name": "WebClient",
+       "code": "webClient.get().uri(\"http://localhost:8081/products/1\").retrieve().bodyToMono(ProductResponse.class).block();"
+      },
+      {
+       "name": "RestClient",
+       "code": "restClient.get().uri(\"http://localhost:8081/products/1\").retrieve().body(ProductResponse.class);"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 336,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "notes": "\"Tell students not to worry about every word. Just notice that Feign is shortest and WebClient is longest.\""
+  },
+  {
+   "id": "T09",
+   "layout": "table",
+   "kicker": "Tool Comparison",
+   "title": "Four Tools Side By Side",
+   "lead": "The tools differ in style, waiting behaviour, dependencies and difficulty",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Point",
+      "icon": "i3d:list",
+      "weight": 1.05
+     },
+     {
+      "label": "RestTemplate",
+      "icon": "i3d:phone",
+      "weight": 1.1
+     },
+     {
+      "label": "Feign Client",
+      "icon": "i3d:plugin",
+      "weight": 1
+     },
+     {
+      "label": "WebClient",
+      "icon": "i3d:bolt",
+      "weight": 1
+     },
+     {
+      "label": "RestClient",
+      "icon": "i3d:link",
+      "weight": 1.1
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "Style",
+       {
+        "text": "Method with a URL",
+        "tone": "customer"
+       },
+       {
+        "text": "Interface only",
+        "tone": "customer"
+       },
+       "Chained, reactive",
+       "Chained"
+      ]
+     },
+     {
+      "icon": "i3d:hourglass",
+      "cells": [
+       "Waits for reply",
+       {
+        "text": "Yes",
+        "tone": "customer"
+       },
+       {
+        "text": "Yes",
+        "tone": "customer"
+       },
+       "No",
+       "Yes"
+      ]
+     },
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "Extra dependency",
+       {
+        "text": "No (Spring Web)",
+        "tone": "customer"
+       },
+       {
+        "text": "Yes (OpenFeign)",
+        "tone": "customer"
+       },
+       "Yes (Reactive Web)",
+       "No (Spring Web)"
+      ]
+     },
+     {
+      "icon": "i3d:doc",
+      "cells": [
+       "Amount of code",
+       {
+        "text": "Medium",
+        "tone": "customer"
+       },
+       {
+        "text": "Least",
+        "tone": "customer"
+       },
+       "Most",
+       "Medium"
+      ]
+     },
+     {
+      "icon": "i3d:scale",
+      "cells": [
+       "Difficulty",
+       {
+        "text": "Easy",
+        "tone": "customer"
+       },
+       {
+        "text": "Easy",
+        "tone": "customer"
+       },
+       "Hard",
+       "Easy"
+      ]
+     },
+     {
+      "icon": "i3d:search",
+      "cells": [
+       "Where seen",
+       {
+        "text": "Many existing projects",
+        "tone": "customer"
+       },
+       {
+        "text": "Common in microservices",
+        "tone": "customer"
+       },
+       "Reactive apps",
+       "New Spring Boot projects"
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Say RestTemplate is still in thousands of real projects, so every Spring developer must know it. For new code, Spring recommends RestClient, which works in a very similar way.\""
+  },
+  {
+   "id": "T10",
+   "layout": "lead",
+   "kicker": "Learning Plan",
+   "title": "RestTemplate Then Feign",
+   "lead": "We learn two tools in depth and only recognise the other two",
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 290,
+   "leadW": 1060,
+   "buildS": 0.45,
+   "notes": "\"Explain why we start with RestTemplate: the call is visible line by line, so students see exactly what Feign later hides.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "RestTemplate Defined",
+   "title": "Java Code Sends HTTP",
+   "lead": "RestTemplate is a Spring class that lets Java code send HTTP requests (GET, POST, PUT, DELETE), just like Postman or a browser",
+   "points": [
+    {
+     "text": "It sends the HTTP request",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "It converts the JSON response into a Java object automatically",
+     "icon": "i3d:object"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 370,
+   "pointsW": 420,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Stress the two jobs: send the request and convert the JSON. The hand-dialling analogy sets up the reason Feign is cleaner.\""
+  },
+  {
+   "id": "T11-AN",
+   "layout": "analogy",
+   "label": "Analogy: Dialling a phone number by hand",
+   "kicker": "RestTemplate Defined",
+   "title": "Java Code Sends HTTP",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T11Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T11Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: RestTemplate is like dialling a phone number by hand. You type the full number (the URL) every time you call. \"Stress the two jobs: send the request and convert the JSON. The hand-dialling analogy sets up the reason Feign is cleaner.\""
+  },
+  {
+   "id": "T12",
+   "layout": "table",
+   "kicker": "RestTemplate Methods",
+   "title": "One Method Per HTTP Verb",
+   "lead": "Each method maps to one HTTP method",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Method",
+      "icon": "i3d:code",
+      "weight": 1.7
+     },
+     {
+      "label": "HTTP",
+      "icon": "i3d:globe",
+      "weight": 0.6
+     },
+     {
+      "label": "What it does",
+      "icon": "i3d:doc",
+      "weight": 1.5
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:download",
+      "cells": [
+       "`getForObject(url, Type.class)`",
+       "GET",
+       "Get data as a Java object"
+      ]
+     },
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "`postForObject(url, body, Type.class)`",
+       "POST",
+       "Send data, get a Java object back"
+      ]
+     },
+     {
+      "icon": "i3d:refresh",
+      "cells": [
+       "`put(url, body)`",
+       "PUT",
+       "Update data"
+      ]
+     },
+     {
+      "icon": "i3d:ban",
+      "cells": [
+       "`delete(url)`",
+       "DELETE",
+       "Delete data"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500,
+    "highlight": [
+     0
+    ]
+   },
+   "notes": "\"Say the other three exist but are not needed today.\"",
+   "note": {
+    "text": "Today we use only `getForObject()`\norder-service only needs to read a product",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3
+  },
+  {
+   "id": "T13",
+   "layout": "table",
+   "kicker": "What We Will Build",
+   "title": "Two Services, Two Databases",
+   "lead": "Each service has its own port, database and API",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "",
+      "weight": 0.6
+     },
+     {
+      "label": "product-service",
+      "icon": "i3d:package",
+      "weight": 1.3
+     },
+     {
+      "label": "order-service",
+      "icon": "i3d:cart",
+      "weight": 1.6
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:plugin",
+      "cells": [
+       "Port",
+       "8081",
+       "8082"
+      ]
+     },
+     {
+      "icon": "i3d:database",
+      "cells": [
+       "Database",
+       "product_db",
+       "order_db"
+      ]
+     },
+     {
+      "icon": "i3d:api",
+      "cells": [
+       "API",
+       "`GET /products/{id}`",
+       "`POST /orders`"
+      ]
+     },
+     {
+      "icon": "i3d:target",
+      "cells": [
+       "Job",
+       "Returns one product's details",
+       "Places an order; calls product-service for name and price"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Link the Own Data characteristic back to Session 2. Ask students why order-service cannot simply query product_db.\""
+  },
+  {
+   "id": "T13-B",
+   "layout": "points",
+   "kicker": "What We Will Build",
+   "title": "Two Services, Two Databases",
+   "points": [
+    {
+     "text": "order-service never reads product_db directly",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "It must ask product-service (the \"Own Data\" idea)",
+     "icon": "i3d:chat"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 370,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Link the Own Data characteristic back to Session 2. Ask students why order-service cannot simply query product_db.\" TR wording: It must ask product-service (the \"Own Data\" idea from Session 2)."
+  },
+  {
+   "id": "T14",
+   "layout": "table",
+   "kicker": "Code Layers",
+   "title": "Packages By Job",
+   "lead": "Real projects separate classes by job\nEach job is a layer",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Package",
+      "icon": "i3d:package",
+      "weight": 0.9
+     },
+     {
+      "label": "Layer",
+      "icon": "i3d:layers",
+      "weight": 1
+     },
+     {
+      "label": "Job",
+      "icon": "i3d:target",
+      "weight": 2.2
+     },
+     {
+      "label": "Restaurant analogy",
+      "icon": "i3d:cloche",
+      "weight": 1.2
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:api",
+      "cells": [
+       "controller",
+       "Controller",
+       "Receives HTTP requests, sends responses",
+       "Waiter"
+      ]
+     },
+     {
+      "icon": "i3d:gear",
+      "cells": [
+       "service",
+       "Service",
+       "Business logic, calling other services",
+       "Chef"
+      ]
+     },
+     {
+      "icon": "i3d:layers",
+      "cells": [
+       "repository",
+       "Repository",
+       "Reads and writes the database",
+       "Store room keeper"
+      ]
+     },
+     {
+      "icon": "i3d:object",
+      "cells": [
+       "entity",
+       "Entity",
+       "Class mapped to a table",
+       "Ingredients"
+      ]
+     },
+     {
+      "icon": "i3d:doc",
+      "cells": [
+       "dto",
+       "DTO",
+       "Data coming in or going out of the API",
+       "The plate served"
+      ]
+     },
+     {
+      "icon": "i3d:wrench",
+      "cells": [
+       "config",
+       "Configuration",
+       "Creates beans Spring manages",
+       "Kitchen setup"
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Use the restaurant analogy again. DTO means Data Transfer Object. Interview hook: ask the difference between an entity and a DTO.\""
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Request Flow",
+   "title": "Controller To Database",
+   "lead": "A request moves down the layers and the response moves back up",
+   "points": [
+    {
+     "text": "Controller only talks to the service",
+     "icon": "i3d:api"
+    },
+    {
+     "text": "Service does the logic and uses the repository",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "Repository is the only layer that talks to the database",
+     "icon": "i3d:layers"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 408,
+   "pointsW": 380,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Draw the four boxes and say the three rules aloud. Students will refer back to these rules while coding.\""
+  },
+  {
+   "id": "T16",
+   "layout": "points",
+   "kicker": "Package Location Rule",
+   "title": "Stay Under The Main Package",
+   "lead": "Spring Boot only finds classes inside the main class's package\nor its sub-packages",
+   "points": [
+    {
+     "text": "Main class: `com.example.productservice`",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "Correct: `com.example.productservice.entity`",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "Wrong: `com.example.entity` (Spring will not find the classes)",
+     "icon": "i3d:cross"
+    },
+    {
+     "text": "In Eclipse: right-click the main package → New → Package → type the full name → Finish",
+     "icon": "i3d:plus"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "TreeFig",
+    "props": {
+     "steps": 1,
+     "id": "t16",
+     "rows": [
+      {
+       "name": "com.example.productservice",
+       "depth": 0,
+       "kind": "package"
+      },
+      {
+       "name": "ProductServiceApplication.java",
+       "depth": 1,
+       "kind": "java"
+      },
+      {
+       "name": "com.example.productservice.entity",
+       "depth": 0,
+       "kind": "package",
+       "ok": true
+      },
+      {
+       "name": "com.example.productservice.repository",
+       "depth": 0,
+       "kind": "package",
+       "ok": true
+      },
+      {
+       "name": "com.example.entity",
+       "depth": 0,
+       "kind": "package",
+       "ok": false
+      }
+     ],
+     "w": 566,
+     "rh": 50
+    }
+   },
+   "figH": 338,
+   "pointsW": 480,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "notes": "\"Call this out loudly. It is the most common cause of 404 errors in this session.\""
+  },
+  {
+   "id": "T17",
+   "layout": "band",
+   "kicker": "Product Database",
+   "title": "Table With Three Products",
+   "lead": "Open MySQL Workbench → Local instance MySQL84 and run",
+   "points": [
+    {
+     "text": "Expected rows: 1 Laptop 55000, 2 Phone 20000, 3 Headphones 2000",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17",
+    "props": {
+     "steps": 2,
+     "pane": {
+      "title": "MySQL Workbench",
+      "lines": [
+       "CREATE DATABASE product_db;",
+       "USE product_db;",
+       "CREATE TABLE product (",
+       "    id     BIGINT PRIMARY KEY AUTO_INCREMENT,",
+       "    name   VARCHAR(100) NOT NULL,",
+       "    price  DOUBLE NOT NULL",
+       ");",
+       "INSERT INTO product (name, price) VALUES",
+       "    ('Laptop', 55000), ('Phone', 20000), ('Headphones', 2000);",
+       "SELECT * FROM product;"
+      ],
+      "mark": "workbench"
+     },
+     "grid": {
+      "cols": [
+       "id",
+       "name",
+       "price"
+      ],
+      "rows": [
+       [
+        1,
+        "Laptop",
+        55000
+       ],
+       [
+        2,
+        "Phone",
+        20000
+       ],
+       [
+        3,
+        "Headphones",
+        2000
+       ]
+      ]
+     }
+    }
+   },
+   "figH": 298,
+   "buildS": 0.5,
+   "notes": "\"Ask students to confirm they see three rows before moving on.\""
+  },
+  {
+   "id": "T18",
+   "layout": "band",
+   "kicker": "Order Database",
+   "title": "Empty Orders Table",
+   "lead": "The orders table starts empty\norder-service fills it when orders are placed",
+   "points": [
+    {
+     "text": "Why orders and not order? ORDER is a reserved SQL word (as in ORDER BY)",
+     "icon": "i3d:warn"
+    },
+    {
+     "text": "Using it as a table name causes errors",
+     "icon": "i3d:cross"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T18",
+    "props": {
+     "steps": 2,
+     "pane": {
+      "title": "MySQL Workbench",
+      "lines": [
+       "CREATE DATABASE order_db;",
+       "USE order_db;",
+       "CREATE TABLE orders (",
+       "    id            BIGINT PRIMARY KEY AUTO_INCREMENT,",
+       "    product_id    BIGINT NOT NULL,",
+       "    product_name  VARCHAR(100) NOT NULL,",
+       "    quantity      INT NOT NULL,",
+       "    total_price   DOUBLE NOT NULL",
+       ");"
+      ],
+      "mark": "workbench",
+      "size": 14
+     },
+     "cols": [
+      "id",
+      "product_id",
+      "product_name",
+      "quantity",
+      "total_price"
+     ]
+    }
+   },
+   "figH": 277,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Plant the reserved-word warning now. It returns in the common errors slide.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "product-service Setup",
+   "title": "Starter Project Settings",
+   "lead": "Open File → New → Other → Spring Boot → Spring Starter Project → Next",
+   "points": [
+    {
+     "text": "Keep the default Spring Boot version; avoid SNAPSHOT or M versions",
+     "icon": "i3d:stamp"
+    },
+    {
+     "text": "Tick Spring Web, Spring Data JPA and MySQL Driver, then Finish",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T19",
+    "props": {
+     "steps": 1,
+     "fields": [
+      [
+       "Name",
+       "product-service"
+      ],
+      [
+       "Type",
+       "Maven"
+      ],
+      [
+       "Java Version",
+       "21"
+      ],
+      [
+       "Packaging",
+       "Jar"
+      ],
+      [
+       "Group",
+       "com.example"
+      ],
+      [
+       "Artifact",
+       "product-service"
+      ],
+      [
+       "Package",
+       "com.example.productservice"
+      ]
+     ],
+     "ticks": [
+      "Spring Web",
+      "Spring Data JPA",
+      "MySQL Driver"
+     ]
+    }
+   },
+   "figH": 390,
+   "pointsW": 434,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Wait for the dependency download progress bar to finish. Remind students these are the same three dependencies as Session 1: Web for REST and Tomcat, JPA for the repository, MySQL Driver for connectivity.\""
+  },
+  {
+   "id": "T20",
+   "layout": "points",
+   "kicker": "Package Setup",
+   "title": "Five Packages",
+   "lead": "Under com.example.productservice, create five packages one by one",
+   "points": [
+    {
+     "text": "entity",
+     "icon": "i3d:object"
+    },
+    {
+     "text": "repository",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "dto",
+     "icon": "i3d:doc"
+    },
+    {
+     "text": "service",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "controller",
+     "icon": "i3d:api"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "TreeFig",
+    "props": {
+     "steps": 1,
+     "id": "t20",
+     "rows": [
+      {
+       "name": "com.example.productservice",
+       "depth": 0,
+       "kind": "package"
+      },
+      {
+       "name": "entity",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "Product.java",
+       "depth": 2,
+       "kind": "java"
+      },
+      {
+       "name": "repository",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "ProductRepository.java",
+       "depth": 2,
+       "kind": "java"
+      },
+      {
+       "name": "dto",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "ProductResponse.java",
+       "depth": 2,
+       "kind": "java"
+      },
+      {
+       "name": "service",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "ProductService.java",
+       "depth": 2,
+       "kind": "java"
+      },
+      {
+       "name": "controller",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "ProductController.java",
+       "depth": 2,
+       "kind": "java"
+      }
+     ],
+     "w": 606,
+     "rh": 28
+    }
+   },
+   "figH": 396,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 12.5,
+   "notes": "\"Check that every package starts with com.example.productservice. Classes are created slide by slide.\""
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Service Configuration",
+   "title": "Port And Database",
+   "lead": "Open application.properties and add the settings after the first line",
+   "points": [
+    {
+     "text": "Every service needs its own port",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "spring.application.name is used heavily in a later session",
+     "icon": "i3d:stamp"
+    },
+    {
+     "text": "Use your own MySQL password",
+     "icon": "i3d:key"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t21",
+     "w": 672,
+     "panes": [
+      {
+       "title": "src/main/resources/application.properties",
+       "lines": [
+        "spring.application.name=product-service",
+        "server.port=8081",
+        "spring.datasource.url=jdbc:mysql://localhost:3306/product_db",
+        "spring.datasource.username=root",
+        "spring.datasource.password=root",
+        "spring.jpa.hibernate.ddl-auto=none",
+        "spring.jpa.show-sql=true"
+       ],
+       "lang": "props",
+       "size": 17,
+       "w": 672,
+       "marks": {
+        "1": "blue",
+        "2": "blue"
+       }
+      }
+     ],
+     "paneH": 229
+    }
+   },
+   "figH": 245,
+   "pointsW": 414,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "bare": true,
+   "pointsSide": "right",
+   "pointsEven": true,
+   "notes": "\"Explain ddl-auto=none: we created the tables in Workbench. Point out the application name line, which matters later.\" TR wording: Open src/main/resources/application.properties and add the settings after the first line. spring.application.name is used heavily in Session 4."
+  },
+  {
+   "id": "T22",
+   "layout": "band",
+   "kicker": "Product Entity",
+   "title": "Annotation And Fields",
+   "lead": "Create a class Product in the entity package\nType only the annotation and fields",
+   "points": [
+    {
+     "text": "@Entity maps the class to the product table",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "@Id marks id as the primary key",
+     "icon": "i3d:key"
+    },
+    {
+     "text": "Field names match the table columns",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "MapFig",
+    "props": {
+     "steps": 2,
+     "id": "t22",
+     "w": 1000,
+     "lw": 440,
+     "rw": 400,
+     "links": [
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "pane": {
+      "title": "Product.java",
+      "lines": [
+       "@Entity",
+       "public class Product {",
+       "    @Id",
+       "    private Long id;",
+       "    private String name;",
+       "    private double price;",
+       "}"
+      ],
+      "size": 17
+     },
+     "grid": {
+      "title": "product",
+      "cols": [
+       "Column",
+       "Type"
+      ],
+      "rows": [
+       [
+        "id",
+        "BIGINT"
+       ],
+       [
+        "name",
+        "VARCHAR(100)"
+       ],
+       [
+        "price",
+        "DOUBLE"
+       ]
+      ]
+     }
+    }
+   },
+   "figH": 263,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Remind students this is the Session 1 Student entity again, now with a price.\""
+  },
+  {
+   "id": "T23",
+   "layout": "band",
+   "kicker": "Product Final Code",
+   "title": "Generated With Source Menu",
+   "lead": "Generate the boilerplate with Source (Alt+Shift+S), then add imports with Ctrl+Shift+O (choose jakarta.persistence)",
+   "points": [
+    {
+     "text": "Source → Generate Constructors from Superclass → Generate",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "Source → Generate Getters and Setters → Select All → Generate",
+     "icon": "i3d:code"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 2,
+     "id": "t23",
+     "w": 1070,
+     "panes": [
+      {
+       "title": "Product.java",
+       "lines": [
+        "package com.example.productservice.entity;",
+        "import jakarta.persistence.Entity;",
+        "import jakarta.persistence.Id;",
+        "",
+        "@Entity",
+        "public class Product {",
+        "    @Id",
+        "    private Long id;",
+        "    private String name;",
+        "    private double price;"
+       ],
+       "w": 430
+      },
+      {
+       "title": "Product.java",
+       "lines": [
+        "    public Product() { super(); }",
+        "",
+        "    // getters and setters for id, name and price",
+        "    public Long getId() { return id; }",
+        "    public void setId(Long id) { this.id = id; }",
+        "    public String getName() { return name; }",
+        "    public void setName(String name) { this.name = name; }",
+        "    public double getPrice() { return price; }",
+        "    public void setPrice(double price) { this.price = price; }",
+        "}"
+       ],
+       "w": 622,
+       "start": 11,
+       "bands": [
+        {
+         "a": 0,
+         "b": 8,
+         "tone": "blue"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 298,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Generated code is shown compactly here. In class, generate it live with the Source menu instead of typing.\""
+  },
+  {
+   "id": "T24",
+   "layout": "points",
+   "kicker": "Product Repository",
+   "title": "Free Database Methods",
+   "lead": "Create an interface ProductRepository in the repository package",
+   "points": [
+    {
+     "text": "`JpaRepository<Product, Long>`: a repository for Product whose id is Long",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "No methods are written",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "`findById()`, `findAll()` and `save()` come for free",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "RepoFig",
+    "props": {
+     "steps": 2,
+     "id": "t24",
+     "w": 606,
+     "name": "ProductRepository",
+     "methods": [
+      "findById()",
+      "findAll()",
+      "save()"
+     ],
+     "pane": {
+      "title": "ProductRepository.java",
+      "lines": [
+       "package com.example.productservice.repository;",
+       "",
+       "import org.springframework.data.jpa.repository.JpaRepository;",
+       "import com.example.productservice.entity.Product;",
+       "",
+       "public interface ProductRepository",
+       "        extends JpaRepository<Product, Long> {",
+       "}"
+      ]
+     }
+    }
+   },
+   "figH": 422,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Same idea as Session 1, except the id type is Long here.\""
+  },
+  {
+   "id": "T25",
+   "layout": "band",
+   "kicker": "Product DTO",
+   "title": "The API Shape",
+   "lead": "The entity is the database shape\nThe DTO is the API shape: what we send to the caller",
+   "points": [
+    {
+     "text": "We also want to return which port answered",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "Port is not a column in the table, so it cannot live in the entity",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "In a later session, two copies of product-service run (8081 and 8083); port shows which copy answered",
+     "icon": "i3d:replica"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 2,
+     "id": "t25",
+     "w": 800,
+     "panes": [
+      {
+       "title": "Entity",
+       "lines": [
+        "public class Product {",
+        "    private Long id;",
+        "    private String name;",
+        "    private double price;",
+        "}"
+       ],
+       "size": 17
+      },
+      {
+       "title": "DTO",
+       "lines": [
+        "public class ProductResponse {",
+        "    private Long id;",
+        "    private String name;",
+        "    private double price;",
+        "    private String port;",
+        "}"
+       ],
+       "size": 17,
+       "marks": {
+        "4": "blue"
+       }
+      }
+     ],
+     "even": true
+    }
+   },
+   "figH": 238,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Say 'for now, just keep the port field'. It pays off in Session 4 when load balancing is shown.\" TR wording: In Session 4, two copies of product-service run (8081 and 8083); port shows which copy answered."
+  },
+  {
+   "id": "T26",
+   "layout": "points",
+   "kicker": "ProductResponse Final Code",
+   "title": "Three Generate Steps",
+   "lead": "Generate three things with the Source menu",
+   "points": [
+    {
+     "text": "Generate Constructors from Superclass: empty constructor",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "Generate Constructor using Fields: Select All (all four fields)",
+     "icon": "i3d:cubes"
+    },
+    {
+     "text": "Generate Getters and Setters: Select All",
+     "icon": "i3d:code"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t26",
+     "w": 666,
+     "panes": [
+      {
+       "title": "ProductResponse.java",
+       "lines": [
+        "package com.example.productservice.dto;",
+        "",
+        "public class ProductResponse {",
+        "    private Long id;",
+        "    private String name;",
+        "    private double price;",
+        "    private String port;",
+        "    public ProductResponse() { super(); }",
+        "    public ProductResponse(Long id, String name,",
+        "            double price, String port) {",
+        "        this.id = id; this.name = name;",
+        "        this.price = price; this.port = port;",
+        "    }",
+        "    // getters and setters for id, name, price and port",
+        "}"
+       ],
+       "bands": [
+        {
+         "a": 7,
+         "b": 7,
+         "tone": "warm",
+         "label": "Empty Constructor"
+        },
+        {
+         "a": 8,
+         "b": 12,
+         "tone": "blue",
+         "label": "Full Constructor"
+        },
+        {
+         "a": 13,
+         "b": 13,
+         "tone": "green",
+         "label": "Getters And Setters"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 403,
+   "pointsW": 380,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain why two constructors: the empty one is for JSON conversion, the full one is for our own code.\""
+  },
+  {
+   "id": "T27",
+   "layout": "lead",
+   "kicker": "Product Service",
+   "title": "Business Logic Layer",
+   "lead": "Create a class ProductService in the service package\nType the annotation and fields, then generate the constructor (Source → Generate Constructor using Fields → tick only productRepository)",
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 2,
+     "id": "t27",
+     "w": 1070,
+     "panes": [
+      {
+       "title": "ProductService.java",
+       "lines": [
+        "@Service",
+        "public class ProductService {",
+        "    private final ProductRepository productRepository;",
+        "",
+        "    @Value(\"${server.port}\")",
+        "    private String port;",
+        "    public ProductService(",
+        "            ProductRepository productRepository) {",
+        "        this.productRepository = productRepository;",
+        "    }"
+       ],
+       "w": 512
+      },
+      {
+       "title": "ProductService.java",
+       "lines": [
+        "    public ProductResponse getProductById(Long id) {",
+        "        Product product = productRepository.findById(id)",
+        "            .orElseThrow(() -> new RuntimeException(",
+        "                \"Product not found with id: \" + id));",
+        "        return new ProductResponse(product.getId(),",
+        "            product.getName(), product.getPrice(), port);",
+        "    }",
+        "}"
+       ],
+       "w": 540,
+       "start": 11,
+       "bands": [
+        {
+         "a": 0,
+         "b": 6,
+         "tone": "blue"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 298,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "notes": "\"Use Ctrl+Shift+O to add imports. Read the method aloud: find the product, or fail; then copy into the DTO.\""
+  },
+  {
+   "id": "T28",
+   "layout": "band",
+   "kicker": "Service Explained",
+   "title": "Line By Line Meaning",
+   "lead": "Each part of the class has one job",
+   "points": [],
+   "figure": {
+    "type": "custom",
+    "name": "T28",
+    "props": {
+     "steps": 2,
+     "rows": [
+      [
+       "@Service",
+       "Holds business logic; Spring creates one object"
+      ],
+      [
+       "Constructor with ProductRepository",
+       "Constructor injection: Spring passes the repository"
+      ],
+      [
+       "@Value(\"${server.port}\")",
+       "Reads server.port (8081) from application.properties"
+      ],
+      [
+       "findById(id)",
+       "Runs SELECT * FROM product WHERE id = ?"
+      ],
+      [
+       ".orElseThrow(...)",
+       "If no product has this id, stop with an error message"
+      ],
+      [
+       "new ProductResponse(...)",
+       "Copies entity data and port into the DTO"
+      ]
+     ],
+     "pane": {
+      "title": "ProductService.java",
+      "lines": [
+       "@Service",
+       "public class ProductService {",
+       "    private final ProductRepository productRepository;",
+       "    @Value(\"${server.port}\")",
+       "    private String port;",
+       "    public ProductService(",
+       "            ProductRepository productRepository) {",
+       "        this.productRepository = productRepository;",
+       "    }",
+       "    public ProductResponse getProductById(Long id) {",
+       "        Product product = productRepository.findById(id)",
+       "            .orElseThrow(() -> new RuntimeException(",
+       "                \"Product not found with id: \" + id));",
+       "        return new ProductResponse(product.getId(),",
+       "            product.getName(), product.getPrice(), port);",
+       "    }",
+       "}"
+      ],
+      "size": 13
+     }
+    }
+   },
+   "figH": 411,
+   "buildS": 0.5,
+   "notes": "\"Spend the most time on orElseThrow, because the productId 99 test later depends on it.\""
+  },
+  {
+   "id": "T29",
+   "layout": "lead",
+   "kicker": "Product Controller",
+   "title": "GET Products By Id",
+   "lead": "Create a class ProductController in the controller package\nType the annotations and field, generate the constructor (tick productService), then add the method",
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t29",
+     "w": 760,
+     "panes": [
+      {
+       "title": "ProductController.java",
+       "lines": [
+        "@RestController",
+        "@RequestMapping(\"/products\")",
+        "public class ProductController {",
+        "    private final ProductService productService;",
+        "    public ProductController(ProductService productService) {",
+        "        this.productService = productService;",
+        "    }",
+        "    @GetMapping(\"/{id}\")",
+        "    public ProductResponse getProduct(@PathVariable(\"id\") Long id) {",
+        "        return productService.getProductById(id);",
+        "    }",
+        "}"
+       ],
+       "size": 14,
+       "marks": {
+        "1": "blue",
+        "7": "blue"
+       }
+      }
+     ]
+    }
+   },
+   "figW": 800,
+   "figH": 340,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "notes": "\"Imports: GetMapping, PathVariable, RequestMapping, RestController, plus the DTO and service.\""
+  },
+  {
+   "id": "T30",
+   "layout": "table",
+   "kicker": "Controller Explained",
+   "title": "URL To Method Mapping",
+   "lead": "The controller only maps URLs to methods and passes work to the service",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Code",
+      "icon": "i3d:code",
+      "weight": 1.2
+     },
+     {
+      "label": "Meaning",
+      "icon": "i3d:doc",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:api",
+      "cells": [
+       "`@RestController`",
+       "Handles HTTP requests and returns JSON"
+      ]
+     },
+     {
+      "icon": "i3d:folder",
+      "cells": [
+       "`@RequestMapping(\"/products\")`",
+       "All URLs in this class start with /products"
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "`@GetMapping(\"/{id}\")`",
+       "Handles GET /products/1, /products/2, ..."
+      ]
+     },
+     {
+      "icon": "i3d:key",
+      "cells": [
+       "`@PathVariable(\"id\") Long id`",
+       "Takes the 1 from the URL and puts it in id"
+      ]
+     },
+     {
+      "icon": "i3d:gear",
+      "cells": [
+       "`productService.getProductById(id)`",
+       "Controller passes the work to the service"
+      ]
+     }
+    ],
+    "rowMs": 260,
+    "freshMs": 500
+   },
+   "notes": "\"Show the URL being split: /products from the class, /1 from the method, with 1 becoming the id.\""
+  },
+  {
+   "id": "T30-B",
+   "layout": "lead",
+   "kicker": "Controller Explained",
+   "title": "URL To Method Mapping",
+   "figure": {
+    "type": "custom",
+    "name": "T30B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 352,
+   "leadW": 1060,
+   "buildS": 0.45,
+   "notes": "\"Show the URL being split: /products from the class, /1 from the method, with 1 becoming the id.\""
+  },
+  {
+   "id": "T31",
+   "layout": "points",
+   "kicker": "Test product-service",
+   "title": "Port 8081 Check",
+   "lead": "Right-click ProductServiceApplication.java → Run As → Spring Boot App",
+   "points": [
+    {
+     "text": "Console shows Tomcat started on port 8081",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "Open http://localhost:8081/products/1 in the browser",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "Try /products/2 and /products/3 too",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Keep product-service running; order-service will call it",
+     "icon": "i3d:play"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T31",
+    "props": {
+     "steps": 2,
+     "json": [
+      "{",
+      "  \"id\": 1,",
+      "  \"name\": \"Laptop\",",
+      "  \"price\": 55000.0,",
+      "  \"port\": \"8081\"",
+      "}"
+     ]
+    }
+   },
+   "figH": 376,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "notes": "\"Do not move to order-service until every student sees this JSON.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5
+  },
+  {
+   "id": "T32",
+   "layout": "points",
+   "kicker": "order-service Setup",
+   "title": "Same Dependencies",
+   "lead": "Create another Spring Starter Project with these values",
+   "points": [
+    {
+     "text": "Tick the same three dependencies: Spring Web, Spring Data JPA, MySQL Driver",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "No extra dependency is needed for RestTemplate; it is part of Spring Web",
+     "icon": "i3d:package"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T32",
+    "props": {
+     "steps": 2,
+     "fields": [
+      [
+       "Name",
+       "order-service"
+      ],
+      [
+       "Type",
+       "Maven"
+      ],
+      [
+       "Java Version",
+       "21"
+      ],
+      [
+       "Packaging",
+       "Jar"
+      ],
+      [
+       "Group",
+       "com.example"
+      ],
+      [
+       "Artifact",
+       "order-service"
+      ],
+      [
+       "Package",
+       "com.example.orderservice"
+      ]
+     ]
+    }
+   },
+   "figH": 390,
+   "pointsW": 458,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Say that Spring Web gives both the POST /orders API and RestTemplate.\""
+  },
+  {
+   "id": "T33",
+   "layout": "band",
+   "kicker": "order-service Structure",
+   "title": "Six Packages And Settings",
+   "lead": "Under com.example.orderservice, create six packages: entity, repository, dto, config, service and controller",
+   "points": [
+    {
+     "text": "Only three settings differ from product-service: name, port (8082) and database (order_db)",
+     "icon": "i3d:wrench"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T33",
+    "props": {
+     "steps": 2,
+     "rows": [
+      {
+       "name": "com.example.orderservice",
+       "depth": 0,
+       "kind": "package"
+      },
+      {
+       "name": "entity",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "repository",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "dto",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "config",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "service",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "controller",
+       "depth": 1,
+       "kind": "package"
+      }
+     ],
+     "pane": {
+      "title": "application.properties",
+      "lines": [
+       "spring.application.name=order-service",
+       "server.port=8082",
+       "spring.datasource.url=jdbc:mysql://localhost:3306/order_db",
+       "spring.datasource.username=root",
+       "spring.datasource.password=root",
+       "spring.jpa.hibernate.ddl-auto=none",
+       "spring.jpa.show-sql=true"
+      ],
+      "lang": "props",
+      "size": 16,
+      "marks": {
+       "0": "blue",
+       "1": "blue",
+       "2": "blue"
+      }
+     }
+    }
+   },
+   "figH": 284,
+   "buildS": 0.5,
+   "notes": "\"Compare with product-service and ask students to spot the three differences.\""
+  },
+  {
+   "id": "T34",
+   "layout": "band",
+   "kicker": "Order Entity",
+   "title": "Mapped To Orders Table",
+   "lead": "Create a class Order in the entity package\nType the annotations and fields",
+   "points": [
+    {
+     "text": "@Table(name = \"orders\"): the table is orders, not order",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "@GeneratedValue(IDENTITY): MySQL generates the id (AUTO_INCREMENT)",
+     "icon": "i3d:key"
+    },
+    {
+     "text": "productId maps to product_id: camelCase becomes snake_case automatically",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "MapFig",
+    "props": {
+     "steps": 2,
+     "id": "t34",
+     "w": 1040,
+     "lw": 520,
+     "rw": 390,
+     "links": [
+      [
+       5,
+       0
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       4
+      ]
+     ],
+     "pane": {
+      "title": "Order.java",
+      "lines": [
+       "@Entity",
+       "@Table(name = \"orders\")",
+       "public class Order {",
+       "    @Id",
+       "    @GeneratedValue(strategy = GenerationType.IDENTITY)",
+       "    private Long id;",
+       "    private Long productId;",
+       "    private String productName;",
+       "    private int quantity;",
+       "    private double totalPrice;",
+       "}"
+      ],
+      "size": 12.5
+     },
+     "grid": {
+      "title": "orders",
+      "cols": [
+       "Column",
+       "Type"
+      ],
+      "rows": [
+       [
+        "id",
+        "BIGINT"
+       ],
+       [
+        "product_id",
+        "BIGINT"
+       ],
+       [
+        "product_name",
+        "VARCHAR(100)"
+       ],
+       [
+        "quantity",
+        "INT"
+       ],
+       [
+        "total_price",
+        "DOUBLE"
+       ]
+      ]
+     }
+    }
+   },
+   "figH": 286,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"This is the first entity with a generated id, unlike Student and Product, where ids were already set.\""
+  },
+  {
+   "id": "T35",
+   "layout": "points",
+   "kicker": "Order Final Code",
+   "title": "Generated Members",
+   "lead": "Generate with the Source menu, then press Ctrl+Shift+O (choose jakarta.persistence)",
+   "points": [
+    {
+     "text": "Generate Constructors from Superclass: empty constructor",
+     "icon": "i3d:cube"
+    },
+    {
+     "text": "Generate Constructor using Fields: tick all except id (MySQL generates it)",
+     "icon": "i3d:cubes"
+    },
+    {
+     "text": "Generate Getters and Setters: Select All",
+     "icon": "i3d:code"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T35",
+    "props": {
+     "steps": 2,
+     "fields": [
+      "id",
+      "productId",
+      "productName",
+      "quantity",
+      "totalPrice"
+     ],
+     "pane": {
+      "title": "Order.java",
+      "lines": [
+       "@Entity",
+       "@Table(name = \"orders\")",
+       "public class Order {",
+       "    // fields as on the previous slide",
+       "    public Order() { super(); }",
+       "    public Order(Long productId,",
+       "            String productName, int quantity,",
+       "            double totalPrice) {",
+       "        this.productId = productId;",
+       "        this.productName = productName;",
+       "        this.quantity = quantity;",
+       "        this.totalPrice = totalPrice;",
+       "    }",
+       "    // getters and setters for all five fields",
+       "}"
+      ],
+      "size": 13
+     }
+    }
+   },
+   "figH": 373,
+   "pointsW": 447,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Emphasise leaving id out of the constructor.\""
+  },
+  {
+   "id": "T36",
+   "layout": "points",
+   "kicker": "Order Repository",
+   "title": "Saving Orders",
+   "lead": "Create an interface OrderRepository in the repository package",
+   "points": [
+    {
+     "text": "Imports: JpaRepository and the Order entity",
+     "icon": "i3d:download"
+    },
+    {
+     "text": "We use the free `save()` method to insert a new order",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "RepoFig",
+    "props": {
+     "steps": 2,
+     "id": "t36",
+     "w": 606,
+     "name": "OrderRepository",
+     "methods": [
+      "save()"
+     ],
+     "hot": true,
+     "pane": {
+      "title": "OrderRepository.java",
+      "lines": [
+       "public interface OrderRepository",
+       "        extends JpaRepository<Order, Long> {",
+       "}"
+      ],
+      "size": 17
+     }
+    }
+   },
+   "figH": 329,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Keep this quick. It is identical in shape to ProductRepository.\""
+  },
+  {
+   "id": "T37",
+   "layout": "band",
+   "kicker": "Order DTOs",
+   "title": "Data In, From, And Out",
+   "lead": "order-service deals with three kinds of data\nCreate all three in the dto package",
+   "points": [
+    {
+     "text": "OrderRequest: what Postman sends (productId, quantity)",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "ProductResponse: what product-service sends back (id, name, price, port)",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "OrderResponse: what order-service sends to Postman (orderId, productName, quantity, totalPrice, productPort)",
+     "icon": "i3d:receipt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T37",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 212,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Walk the arrows in order. Ask students which DTO each arrow carries.\""
+  },
+  {
+   "id": "T38",
+   "layout": "band",
+   "kicker": "DTO Code",
+   "title": "Fields Per Class",
+   "lead": "For each class, type the fields, then generate the empty constructor, a constructor using all fields, and getters and setters",
+   "points": [
+    {
+     "text": "The package line is package com.example.orderservice.dto; (Eclipse adds it)",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "ProductResponse here has the same code as in product-service",
+     "icon": "i3d:replica"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 3,
+     "id": "t38",
+     "w": 1070,
+     "panes": [
+      {
+       "title": "OrderRequest.java",
+       "lines": [
+        "public class OrderRequest {",
+        "    private Long productId;",
+        "    private int quantity;",
+        "}"
+       ]
+      },
+      {
+       "title": "ProductResponse.java",
+       "lines": [
+        "public class ProductResponse {",
+        "    private Long id;",
+        "    private String name;",
+        "    private double price;",
+        "    private String port;",
+        "}"
+       ]
+      },
+      {
+       "title": "OrderResponse.java",
+       "lines": [
+        "public class OrderResponse {",
+        "    private Long orderId;",
+        "    private String productName;",
+        "    private int quantity;",
+        "    private double totalPrice;",
+        "    private String productPort;",
+        "}"
+       ]
+      }
+     ],
+     "even": true
+    }
+   },
+   "figH": 235,
+   "buildS": 0.45,
+   "pointsCycle": 5.0,
+   "notes": "\"Remind students the three classes are plain data holders.\""
+  },
+  {
+   "id": "T39",
+   "layout": "points",
+   "kicker": "Shared JSON, Not Classes",
+   "title": "Matching Field Names",
+   "lead": "The two services are separate projects\nThey do not share Java classes; they share only the JSON format",
+   "points": [
+    {
+     "text": "Field names must match the JSON: id, name, price, port",
+     "icon": "i3d:list"
+    },
+    {
+     "text": "If names match, Spring converts the JSON into the object",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "If names differ, the field stays null",
+     "icon": "i3d:cross"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "MapFig",
+    "props": {
+     "steps": 2,
+     "id": "t39",
+     "w": 626,
+     "lw": 232,
+     "rw": 314,
+     "links": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       4
+      ]
+     ],
+     "pane": {
+      "title": "JSON",
+      "lines": [
+       "{",
+       "  \"id\": 1,",
+       "  \"name\": \"Laptop\",",
+       "  \"price\": 55000.0,",
+       "  \"port\": \"8081\"",
+       "}"
+      ]
+     },
+     "right": {
+      "title": "ProductResponse.java",
+      "lines": [
+       "public class ProductResponse {",
+       "    private Long id;",
+       "    private String name;",
+       "    private double price;",
+       "    private String port;",
+       "}"
+      ]
+     }
+    }
+   },
+   "figH": 214,
+   "pointsW": 420,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Link this to the null productName error in the troubleshooting slide.\""
+  },
+  {
+   "id": "T39-AN",
+   "layout": "analogy",
+   "label": "Analogy: Two offices with the same form",
+   "kicker": "Shared JSON, Not Classes",
+   "title": "Matching Field Names",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T39Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T39Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: Two offices exchange forms with the same printed field labels, though each prints its own copy. Likewise, each service keeps its own copy of the class, and the JSON field names are the shared form. \"Link this to the null productName error in the troubleshooting slide.\""
+  },
+  {
+   "id": "T40",
+   "layout": "points",
+   "kicker": "RestTemplate Config",
+   "title": "One Shared Bean",
+   "lead": "Create RestTemplateConfig in the config package\nSpring stores the object as a bean and injects it where needed",
+   "points": [
+    {
+     "text": "@Configuration: this class creates objects for Spring",
+     "icon": "i3d:wrench"
+    },
+    {
+     "text": "@Bean: the returned object is stored in Spring and can be injected anywhere",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "It is created once for the whole app, which is faster than creating one per call",
+     "icon": "i3d:bolt"
+    },
+    {
+     "text": "In a later session, one annotation added here makes it smarter",
+     "icon": "i3d:stamp"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T40",
+    "props": {
+     "steps": 3,
+     "pane": {
+      "title": "RestTemplateConfig.java",
+      "lines": [
+       "@Configuration",
+       "public class RestTemplateConfig {",
+       "    @Bean",
+       "    public RestTemplate restTemplate() {",
+       "        return new RestTemplate();",
+       "    }",
+       "}"
+      ]
+     }
+    }
+   },
+   "figH": 391,
+   "pointsW": 460,
+   "buildS": 0.45,
+   "pointsCycle": 10.0,
+   "notes": "\"Define bean in one sentence: an object managed by Spring. Imports: Bean, Configuration, RestTemplate.\" TR wording: In Session 4, one annotation added here makes it smarter."
+  },
+  {
+   "id": "T41",
+   "layout": "lead",
+   "kicker": "Order Service",
+   "title": "The RestTemplate Call",
+   "lead": "Create OrderService in the service package\nType the annotation and two fields, generate the constructor (Select All), then add placeOrder()",
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t41",
+     "w": 760,
+     "panes": [
+      {
+       "title": "OrderService.java",
+       "lines": [
+        "@Service",
+        "public class OrderService {",
+        "    private final OrderRepository orderRepository;",
+        "    private final RestTemplate restTemplate;",
+        "",
+        "    public OrderService(OrderRepository orderRepository,",
+        "                        RestTemplate restTemplate) {",
+        "        this.orderRepository = orderRepository;",
+        "        this.restTemplate = restTemplate;",
+        "    }"
+       ],
+       "size": 17
+      }
+     ]
+    }
+   },
+   "figW": 760,
+   "figH": 298,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Read the four comments first, then show the code.\""
+  },
+  {
+   "id": "T41-B",
+   "layout": "lead",
+   "kicker": "Order Service",
+   "title": "The RestTemplate Call",
+   "figure": {
+    "type": "custom",
+    "name": "T41B",
+    "props": {
+     "steps": 4,
+     "head": "public OrderResponse placeOrder(OrderRequest request) {",
+     "items": [
+      {
+       "title": "// 1. Call product-service",
+       "lines": [
+        "String url = \"http://localhost:8081/products/\"",
+        "    + request.getProductId();",
+        "ProductResponse product =",
+        "    restTemplate.getForObject(url, ProductResponse.class);"
+       ],
+       "ico": "link"
+      },
+      {
+       "title": "// 2. Calculate the total price",
+       "lines": [
+        "double totalPrice = product.getPrice()",
+        "    * request.getQuantity();"
+       ],
+       "ico": "coin"
+      },
+      {
+       "title": "// 3. Save the order in order_db",
+       "lines": [
+        "Order order = new Order(product.getId(),",
+        "    product.getName(), request.getQuantity(), totalPrice);",
+        "Order savedOrder = orderRepository.save(order);"
+       ],
+       "ico": "database"
+      },
+      {
+       "title": "// 4. Build the response",
+       "lines": [
+        "return new OrderResponse(savedOrder.getId(),",
+        "    product.getName(), request.getQuantity(),",
+        "    totalPrice, product.getPort());"
+       ],
+       "ico": "receipt"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 432,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "notes": "\"Read the four comments first, then show the code.\""
+  },
+  {
+   "id": "T42",
+   "layout": "table",
+   "kicker": "The Key Two Lines",
+   "title": "Inside getForObject",
+   "lead": "These are the most important two lines of the session",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Part",
+      "icon": "i3d:code",
+      "weight": 1.1
+     },
+     {
+      "label": "Meaning",
+      "icon": "i3d:doc",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "`\"http://localhost:8081/products/\"`",
+       "Address of product-service plus its API path"
+      ]
+     },
+     {
+      "icon": "i3d:plus",
+      "cells": [
+       "`+ request.getProductId()`",
+       "Adds the id; for product 1 the URL ends in /products/1"
+      ]
+     },
+     {
+      "icon": "i3d:upload",
+      "cells": [
+       "`restTemplate.getForObject(...)`",
+       "Sends HTTP GET and waits for the reply"
+      ]
+     },
+     {
+      "icon": "i3d:object",
+      "cells": [
+       "`ProductResponse.class`",
+       "Convert the JSON reply into a ProductResponse"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Say this is exactly what Postman does, but now Java code does it. Interview hook: what does getForObject return?\""
+  },
+  {
+   "id": "T42-B",
+   "layout": "lead",
+   "kicker": "The Key Two Lines",
+   "title": "Inside getForObject",
+   "figure": {
+    "type": "custom",
+    "name": "T42",
+    "props": {
+     "steps": 4,
+     "pane": {
+      "title": "OrderService.java",
+      "lines": [
+       "String url = \"http://localhost:8081/products/\" + request.getProductId();",
+       "ProductResponse product = restTemplate.getForObject(url, ProductResponse.class);"
+      ],
+      "size": 15
+     },
+     "items": [
+      {
+       "text": "Send GET",
+       "ico": "upload"
+      },
+      {
+       "text": "product-service Replies With JSON",
+       "ico": "package"
+      },
+      {
+       "text": "JSON Converts To Object",
+       "ico": "object"
+      },
+      {
+       "text": "getName() Returns \"Laptop\"",
+       "ico": "laptop"
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 300,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "notes": "\"Say this is exactly what Postman does, but now Java code does it. Interview hook: what does getForObject return?\""
+  },
+  {
+   "id": "T43",
+   "layout": "points",
+   "kicker": "Order Controller",
+   "title": "POST Orders",
+   "lead": "Create OrderController in the controller package",
+   "points": [
+    {
+     "text": "@PostMapping handles POST /orders (we create a new order, so POST)",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "@RequestBody converts the JSON body from Postman into an OrderRequest",
+     "icon": "i3d:object"
+    },
+    {
+     "text": "The controller passes the work to the service",
+     "icon": "i3d:gear"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T43",
+    "props": {
+     "steps": 3,
+     "json": [
+      "\"productId\": 1",
+      "\"quantity\": 2"
+     ],
+     "pane": {
+      "title": "OrderController.java",
+      "lines": [
+       "@RestController",
+       "@RequestMapping(\"/orders\")",
+       "public class OrderController {",
+       "    private final OrderService orderService;",
+       "    public OrderController(OrderService orderService) {",
+       "        this.orderService = orderService;",
+       "    }",
+       "    @PostMapping",
+       "    public OrderResponse placeOrder(",
+       "            @RequestBody OrderRequest request) {",
+       "        return orderService.placeOrder(request);",
+       "    }",
+       "}"
+      ],
+      "size": 13
+     }
+    }
+   },
+   "figH": 431,
+   "pointsW": 440,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Ask why POST and not GET: because this call creates data.\""
+  },
+  {
+   "id": "D6",
+   "layout": "breaker",
+   "index": 6,
+   "title": "Run, Test & Troubleshoot"
+  },
+  {
+   "id": "T44",
+   "layout": "table",
+   "kicker": "Run Both Services",
+   "title": "Two Consoles",
+   "lead": "Both services must run at the same time",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Order",
+      "icon": "i3d:list",
+      "weight": 0.5
+     },
+     {
+      "label": "Service",
+      "icon": "i3d:server",
+      "weight": 0.9
+     },
+     {
+      "label": "Port",
+      "icon": "i3d:plugin",
+      "weight": 0.5
+     },
+     {
+      "label": "How",
+      "icon": "i3d:play",
+      "weight": 2.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "1",
+       "product-service",
+       "8081",
+       "Already running; if not, Run As → Spring Boot App"
+      ]
+     },
+     {
+      "icon": "i3d:cart",
+      "cells": [
+       "2",
+       "order-service",
+       "8082",
+       "Right-click OrderServiceApplication.java → Run As → Spring Boot App"
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"Start product-service first. Order-service does not need it at startup, but needs it at request time.\""
+  },
+  {
+   "id": "T44-B",
+   "layout": "lead",
+   "kicker": "Run Both Services",
+   "title": "Two Consoles",
+   "lead": "Use the Console dropdown (monitor icon) to switch between the two consoles",
+   "figure": {
+    "type": "custom",
+    "name": "T44B",
+    "props": {
+     "steps": 1
+    }
+   },
+   "figW": 646,
+   "figH": 300,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Start product-service first. Order-service does not need it at startup, but needs it at request time.\""
+  },
+  {
+   "id": "T45",
+   "layout": "band",
+   "kicker": "Place An Order",
+   "title": "POST To Port 8082",
+   "lead": "In Postman: method POST, URL `http://localhost:8082/orders`, Body → raw → JSON",
+   "points": [
+    {
+     "text": "We called order-service (8082); the name and price came from product-service (8081)",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T45",
+    "props": {
+     "steps": 2,
+     "req": [
+      "{ \"productId\": 1, \"quantity\": 2 }"
+     ],
+     "res": [
+      "{",
+      "  \"orderId\": 1,",
+      "  \"productName\": \"Laptop\",",
+      "  \"quantity\": 2,",
+      "  \"totalPrice\": 110000.0,",
+      "  \"productPort\": \"8081\"",
+      "}"
+     ]
+    }
+   },
+   "figH": 324,
+   "buildS": 0.5,
+   "notes": "\"Pause and point at productPort 8081. That value proves the call crossed services.\""
+  },
+  {
+   "id": "T46",
+   "layout": "points",
+   "kicker": "Verify Data",
+   "title": "Each Service, Own Database",
+   "lead": "Check the saved order in Workbench",
+   "points": [
+    {
+     "text": "Expected row: id 1, product_id 1, Laptop, quantity 2, total_price 110000",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "product-service Console shows a select on the product table",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "order-service Console shows an insert into orders",
+     "icon": "i3d:download"
+    },
+    {
+     "text": "Each service used only its own database",
+     "icon": "i3d:database"
+    },
+    {
+     "text": "Place two more orders (product 2 qty 1, product 3 qty 5) and check again",
+     "icon": "i3d:cart"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T46",
+    "props": {
+     "steps": 3,
+     "pane": {
+      "title": "MySQL Workbench",
+      "lines": [
+       "SELECT * FROM order_db.orders;"
+      ],
+      "mark": "workbench",
+      "size": 16
+     },
+     "grid": {
+      "cols": [
+       "id",
+       "product_id",
+       "product_name",
+       "quantity",
+       "total_price"
+      ],
+      "rows": [
+       [
+        1,
+        1,
+        "Laptop",
+        2,
+        110000
+       ]
+      ]
+     }
+    }
+   },
+   "figH": 406,
+   "pointsW": 440,
+   "buildS": 0.45,
+   "pointsCycle": 12.5,
+   "notes": "\"Match each console to its database.\""
+  },
+  {
+   "id": "T47",
+   "layout": "band",
+   "kicker": "End-To-End Flow",
+   "title": "Nine Steps",
+   "lead": "One order follows nine steps across both services",
+   "points": [],
+   "figure": {
+    "type": "custom",
+    "name": "T47",
+    "props": {
+     "steps": 9,
+     "items": [
+      "Postman sends POST /orders with productId 1 and quantity 2",
+      "OrderController passes the request to OrderService",
+      "OrderService calls restTemplate.getForObject for /products/1",
+      "ProductController hands it to ProductService",
+      "ProductService calls findById(1) on product_db",
+      "product-service returns the product as JSON",
+      "OrderService calculates total = 55000 × 2 = 110000",
+      "OrderService saves the order in order_db",
+      "Postman receives the order response"
+     ]
+    }
+   },
+   "figH": 422,
+   "buildS": 0.11,
+   "pointsLoop": 2.5,
+   "notes": "\"Trace the diagram slowly. Ask a student to narrate it back.\""
+  },
+  {
+   "id": "T48",
+   "layout": "points",
+   "kicker": "Failure Test",
+   "title": "When The Other Service Is Down",
+   "lead": "Stop product-service with the red Terminate button, then send the same POST again",
+   "points": [
+    {
+     "text": "Postman shows 500 Internal Server Error",
+     "icon": "i3d:warn"
+    },
+    {
+     "text": "order-service Console shows an I/O error: Connection refused on GET http://localhost:8081/products/1",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "Also try productId 99: product-service throws \"Product not found\" and order-service returns an error",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "No order is saved in either case",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "Start product-service again before moving on",
+     "icon": "i3d:play"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T48",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 370,
+   "pointsW": 546,
+   "buildS": 0.45,
+   "pointsCycle": 12.5,
+   "notes": "\"Link to the Session 2 trade-off: network calls can fail. This is the cliffhanger for fault tolerance.\""
+  },
+  {
+   "id": "T49",
+   "layout": "table",
+   "kicker": "Setup Troubleshooting",
+   "title": "Ports, Databases, SQL",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Error",
+      "icon": "i3d:warn",
+      "weight": 1.1
+     },
+     {
+      "label": "Cause",
+      "icon": "i3d:search",
+      "weight": 1.2
+     },
+     {
+      "label": "Fix",
+      "icon": "i3d:wrench",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:plugin",
+      "cells": [
+       "Port 8081 already in use",
+       "product-service already running",
+       "Terminate the old run"
+      ]
+     },
+     {
+      "icon": "i3d:database",
+      "cells": [
+       "Unknown database 'product_db'",
+       "Database not created",
+       "Run the SQL from the Product Database slide"
+      ]
+     },
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "SQL syntax error near 'order'",
+       "`@Table(name = \"orders\")` missing",
+       "Add @Table to the Order entity"
+      ]
+     },
+     {
+      "icon": "i3d:doc",
+      "cells": [
+       "415 Unsupported Media Type",
+       "Postman body not JSON",
+       "Body → raw → JSON"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Use as a reference slide. Cover only errors students actually hit.\" TR wording: Run the SQL from slide 17"
+  },
+  {
+   "id": "T50",
+   "layout": "table",
+   "kicker": "Call Troubleshooting",
+   "title": "Beans, Packages, JSON Names",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Error",
+      "icon": "i3d:warn",
+      "weight": 1.1
+     },
+     {
+      "label": "Cause",
+      "icon": "i3d:search",
+      "weight": 1.2
+     },
+     {
+      "label": "Fix",
+      "icon": "i3d:wrench",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "Connection refused in order-service",
+       "product-service not running",
+       "Start product-service first"
+      ]
+     },
+     {
+      "icon": "i3d:wrench",
+      "cells": [
+       "No qualifying bean of type 'RestTemplate'",
+       "RestTemplateConfig missing or outside main package",
+       "Check @Configuration, @Bean and package com.example.orderservice.config"
+      ]
+     },
+     {
+      "icon": "i3d:search",
+      "cells": [
+       "404 for every URL",
+       "Packages created outside the main package",
+       "Packages must start with com.example.orderservice"
+      ]
+     },
+     {
+      "icon": "i3d:object",
+      "cells": [
+       "productName is null in response",
+       "ProductResponse field names differ from JSON",
+       "Use exactly id, name, price, port"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Ask students which of the four they think is hardest to spot, and why. The null field one is silent.\""
+  },
+  {
+   "id": "T51",
+   "layout": "points",
+   "kicker": "Limits Of RestTemplate",
+   "title": "What We Wrote By Hand",
+   "lead": "Look at the RestTemplate code again",
+   "points": [
+    {
+     "text": "We build the URL by hand with +",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "We need an extra config class for the RestTemplate bean",
+     "icon": "i3d:wrench"
+    },
+    {
+     "text": "If product-service had 10 APIs, we would repeat this code 10 times",
+     "icon": "i3d:replica"
+    },
+    {
+     "text": "Is there a cleaner way? Yes: Feign Client in Part 2",
+     "icon": "i3d:plugin"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T51",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "text": "URL By Hand",
+       "ico": "link"
+      },
+      {
+       "text": "Extra Config Class",
+       "ico": "wrench"
+      },
+      {
+       "text": "Repeat This Code",
+       "ico": "replica"
+      }
+     ],
+     "pane": {
+      "title": "OrderService.java",
+      "lines": [
+       "String url = \"http://localhost:8081/products/\"",
+       "    + request.getProductId();",
+       "ProductResponse product =",
+       "    restTemplate.getForObject(url, ProductResponse.class);"
+      ],
+      "size": 15,
+      "marks": {
+       "0": "warm",
+       "1": "warm"
+      }
+     }
+    }
+   },
+   "figH": 344,
+   "pointsW": 440,
+   "buildS": 0.45,
+   "pointsCycle": 10.0,
+   "notes": "\"Close by saying: this works, but it is verbose. Feign will turn it into a single method call.\""
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "1. Service-to-Service Communication: One microservice calls another over HTTP, like a waiter asking the kitchen 2. Calling Another Service in Spring: RestTemplate, Feign, WebClient and RestClient; today we use RestTemplate and getForObject() 3. Project Design & Databases: Layers controller → service → repository → entity, with dto and config; each service owns its database 4. Building product-service: Entity, repository, DTO, service and controller expose GET /products/{id} on 8081 5. Building order-service & Calling with RestTemplate: A RestTemplate bean and getForObject() let order-service fetch product data; if product-service is down, the call fails"
+  },
+  {
+   "id": "S-FEEDBACK",
+   "layout": "custom",
+   "component": "FeedbackCard",
+   "label": "Feedback",
+   "transition": "zoom"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Service Communication with Feign",
+   "size": 64
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}

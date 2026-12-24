@@ -6,7 +6,9 @@ import * as a from './a'
 import * as b from './b'
 import * as c from './c'
 import * as h from './h'
+import { FeedbackCard } from '@/decks/figures/variants'
 
 export const figures = { ...a.figures, ...b.figures, ...c.figures, ...h.figures }
 export const css = [icons3dCss, figkitCss, kitCss()].join('\n')
-export const slides = {}
+/** The standard feedback frame (content rule 41), after the takeaways. */
+export const slides = { FeedbackCard }
