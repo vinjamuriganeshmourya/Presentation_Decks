@@ -2721,6 +2721,13 @@
    "notes": "Key Takeaways\n1. Tools & IDE Basics: An IDE brings editing, running, debugging and building together\n2. Java & Eclipse Setup: JDK 21, Eclipse and Spring Tools form the development environment\n3. MySQL Setup: MySQL stores data permanently; Workbench runs SQL\n4. Building the Spring Boot API: Entity, repository and controller connect the API to the table\n5. Run, Test & Troubleshoot: GET /students returns database rows as JSON"
   },
   {
+   "id": "S-FEEDBACK",
+   "layout": "custom",
+   "component": "FeedbackCard",
+   "label": "Feedback",
+   "transition": "zoom"
+  },
+  {
    "id": "S-NEXT",
    "layout": "next",
    "title": "Microservices Concepts",
