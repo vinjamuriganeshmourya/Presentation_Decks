@@ -21,6 +21,13 @@
    "Metric Types & Collection",
    "SLI, SLO & SLA"
   ],
+  "agendaLabels": [
+   "Monitoring vs Observability",
+   "The Three\nPillars",
+   "Native Monitoring Services",
+   "Metric Types & Collection",
+   "SLI, SLO &\nSLA"
+  ],
   "next": "Monitoring & AIOps"
  },
  "slides": [
