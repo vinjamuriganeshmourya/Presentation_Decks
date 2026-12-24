@@ -10,7 +10,7 @@
           "at": 1798020253237
         }
       },
-      "resolved": false,
+      "resolved": true,
       "slide": "T08",
       "author": "Pallavi",
       "text": "Each major cloud provider bundles a monitoring service directly into its platform, collecting metrics and logs without any separate agent for native resources.\n\n\nthis is missing check the Tr doc once",
