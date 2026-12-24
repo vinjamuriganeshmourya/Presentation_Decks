@@ -1,0 +1,1208 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Monitoring & AIOps",
+  "course": "Cloud Computing",
+  "htmlName": "monitoring-and-aiops",
+  "previous": {
+   "title": "Cloud Monitoring & Observability",
+   "items": [
+    "Monitoring vs Observability",
+    "The Three Pillars",
+    "Native Monitoring Services",
+    "Metric Types & Collection",
+    "SLI, SLO & SLA"
+   ]
+  },
+  "agenda": [
+   "Native Cloud Monitoring in Practice",
+   "Metrics & Dashboards",
+   "Log Aggregation & Alerting",
+   "Statistical Anomaly Detection",
+   "LLM-Assisted Analysis"
+  ],
+  "agendaLabels": [
+   "Native Cloud Monitoring in Practice",
+   "Metrics &\nDashboards",
+   "Log Aggregation & Alerting",
+   "Statistical Anomaly Detection",
+   "LLM-Assisted\nAnalysis"
+  ],
+  "next": "Autoscaling & Performance"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "Session 29 : Monitoring & AIOps"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 28 : Cloud Monitoring & Observability\n1. Monitoring vs Observability: Known unknowns vs unknown unknowns\n2. The Three Pillars: Metrics; logs: structured vs unstructured & aggregation; traces: distributed request tracing\n3. Native Monitoring Services: CloudWatch, Azure Monitor & Cloud Monitoring; capabilities & limits\n4. Metric Types & Collection: Counters, gauges & histograms; push vs pull collection\n5. SLI, SLO & SLA: Service level indicators & objectives; error budgets; scope of an SLA"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Native Cloud Monitoring in Practice: Building dashboards & alerts on CloudWatch; the same conceptual model in Azure Monitor & Google Cloud Operations Suite\n2. Metrics & Dashboards: Time-series metrics; choosing what actually matters; dashboard design principles\n3. Log Aggregation & Alerting: Centralized logging & querying; retention & cost; alert rules, thresholds & alert fatigue\n4. Statistical Anomaly Detection: Limits of static thresholds on seasonal data; anomaly detection over time series\n5. LLM-Assisted Analysis: Log summarization; root-cause suggestion; capabilities, limitations & human oversight"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Native Cloud Monitoring in Practice: Building dashboards & alerts on CloudWatch; the same conceptual model in Azure Monitor & Google Cloud Operations Suite"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "CloudWatch Metrics",
+   "title": "Finding The Numbers",
+   "lead": "Before building a dashboard or an alert, you need to find the right metric\nAmazon CloudWatch identifies every metric by where it comes from, what it measures and which resource it belongs to",
+   "points": [
+    {
+     "text": "Namespace: the group a metric belongs to, such as AWS/EC2",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "Metric name: what is measured, such as CPUUtilization",
+     "icon": "i3d:gauge"
+    },
+    {
+     "text": "Dimension: a name-value pair that picks the resource, such as InstanceId",
+     "icon": "i3d:tag"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 340,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Show one metric in the CloudWatch console and read its namespace, name and dimension aloud. Point out that memory usage is missing until the CloudWatch agent is installed. Ask: which three details identify a metric?\""
+  },
+  {
+   "id": "T01-B",
+   "layout": "points",
+   "kicker": "CloudWatch Metrics",
+   "title": "Finding The Numbers",
+   "points": [
+    {
+     "text": "EC2 sends metrics every 5 minutes by default, or every 1 minute with detailed monitoring",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "EC2 memory and disk space usage need the CloudWatch agent",
+     "icon": "i3d:bot"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Show one metric in the CloudWatch console and read its namespace, name and dimension aloud. Point out that memory usage is missing until the CloudWatch agent is installed. Ask: which three details identify a metric?\""
+  },
+  {
+   "id": "T01-AN",
+   "layout": "analogy",
+   "label": "Analogy: A courier address",
+   "kicker": "CloudWatch Metrics",
+   "title": "Finding The Numbers",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T01Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T01Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A courier address needs the city, the street and the house number, just as a metric needs a namespace, a name and a dimension to be found. \"Show one metric in the CloudWatch console and read its namespace, name and dimension aloud. Point out that memory usage is missing until the CloudWatch agent is installed. Ask: which three details identify a metric?\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "CloudWatch Dashboards",
+   "title": "One Screen View",
+   "lead": "A CloudWatch dashboard is a customizable page that shows selected metrics together, so a team can check the health of a system from one screen",
+   "points": [
+    {
+     "text": "Create a dashboard and give it a clear name",
+     "icon": "i3d:dashboard"
+    },
+    {
+     "text": "Add a widget, such as a line graph, number or gauge",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "Pick the metric by namespace, dimension and name",
+     "icon": "i3d:target"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T02",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Demonstrate creating a dashboard and adding one line widget for EC2 CPU. Remind students to save the dashboard after adding widgets. Ask: why is one shared screen useful during an incident?\"",
+   "bare": true
+  },
+  {
+   "id": "T02-B",
+   "layout": "points",
+   "kicker": "CloudWatch Dashboards",
+   "title": "One Screen View",
+   "points": [
+    {
+     "text": "Set the statistic, period and time range, then save the dashboard",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "One dashboard can show metrics from more than one Region",
+     "icon": "i3d:globe"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T02B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Demonstrate creating a dashboard and adding one line widget for EC2 CPU. Remind students to save the dashboard after adding widgets. Ask: why is one shared screen useful during an incident?\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "CloudWatch Alarms",
+   "title": "Metric To Notification",
+   "lead": "A dashboard helps only while someone is looking at it\nA CloudWatch alarm watches one metric and takes an action when a condition is met",
+   "points": [
+    {
+     "text": "Select the metric, statistic and period",
+     "icon": "i3d:gauge"
+    },
+    {
+     "text": "Set the condition, such as CPU greater than 80%",
+     "icon": "i3d:cpu"
+    },
+    {
+     "text": "Choose how many evaluation periods must breach",
+     "icon": "i3d:clock"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 360,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Create one alarm on EC2 CPU and attach an SNS email topic. Mention that the email subscription must be confirmed before messages arrive. Ask: what does INSUFFICIENT_DATA tell us?\"",
+   "bare": true
+  },
+  {
+   "id": "T03-B",
+   "layout": "points",
+   "kicker": "CloudWatch Alarms",
+   "title": "Metric To Notification",
+   "points": [
+    {
+     "text": "Add an action, such as an SNS topic that sends an email",
+     "icon": "img:images/aws-sns.svg"
+    },
+    {
+     "text": "Alarm states: OK, ALARM and INSUFFICIENT_DATA",
+     "icon": "img:images/cloudwatch-alarm.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Create one alarm on EC2 CPU and attach an SNS email topic. Mention that the email subscription must be confirmed before messages arrive. Ask: what does INSUFFICIENT_DATA tell us?\""
+  },
+  {
+   "id": "T04",
+   "layout": "lead",
+   "kicker": "Other Cloud Providers",
+   "title": "Same Idea, Different Names",
+   "lead": "Azure and Google Cloud follow the same model as CloudWatch: collect metrics, show them on dashboards and send alerts when a condition is met",
+   "figure": {
+    "type": "custom",
+    "name": "T04",
+    "props": {
+     "steps": 3,
+     "points": [
+      "AWS CloudWatch",
+      "Azure Monitor",
+      "Google Cloud Operations Suite"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 344,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Walk through the table row by row and stress that a student who understands one provider can find the matching feature in the others. Mention that Google Cloud Operations Suite is now called Google Cloud Observability.\""
+  },
+  {
+   "id": "T04-B",
+   "layout": "table",
+   "kicker": "Other Cloud Providers",
+   "title": "Same Idea, Different Names",
+   "lead": "Mainly the names and consoles differ",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Concept",
+      "icon": "i3d:list",
+      "weight": 0.8
+     },
+     {
+      "label": "AWS CloudWatch",
+      "icon": "img:images/aws-cloudwatch.svg",
+      "weight": 1.1
+     },
+     {
+      "label": "Azure Monitor",
+      "icon": "img:images/az-monitor.svg",
+      "weight": 1.2
+     },
+     {
+      "label": "Google Cloud Operations Suite",
+      "icon": "img:images/gc.svg",
+      "weight": 1.25
+     }
+    ],
+    "rowMs": 180,
+    "rows": [
+     {
+      "icon": "i3d:chart",
+      "cells": [
+       "Metrics",
+       "CloudWatch Metrics",
+       "Azure Monitor Metrics",
+       "Cloud Monitoring metrics"
+      ]
+     },
+     {
+      "icon": "i3d:dashboard",
+      "cells": [
+       "Dashboards",
+       "CloudWatch Dashboards",
+       "Azure dashboards and workbooks",
+       "Cloud Monitoring dashboards"
+      ]
+     },
+     {
+      "icon": "i3d:alert",
+      "cells": [
+       "Alerts",
+       "CloudWatch Alarms",
+       "Alert rules",
+       "Alerting policies"
+      ]
+     },
+     {
+      "icon": "i3d:bell",
+      "cells": [
+       "Notifications",
+       "Amazon SNS",
+       "Action groups",
+       "Notification channels"
+      ]
+     },
+     {
+      "icon": "i3d:log",
+      "cells": [
+       "Logs",
+       "CloudWatch Logs",
+       "Log Analytics",
+       "Cloud Logging"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Walk through the table row by row and stress that a student who understands one provider can find the matching feature in the others. Mention that Google Cloud Operations Suite is now called Google Cloud Observability.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "Metrics & Dashboards: Time-series metrics; choosing what actually matters; dashboard design principles"
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Time-Series Metrics",
+   "title": "Values Over Time",
+   "lead": "A metric is a time series: a list of values, each with a timestamp\nCloudWatch groups these values into time windows so that trends can be read",
+   "points": [
+    {
+     "text": "Data point: one value recorded at one time",
+     "icon": "i3d:pin"
+    },
+    {
+     "text": "Period: the time window used to group data points, such as 5 minutes",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Statistic: how the window is summarised, such as Average, Sum or Maximum",
+     "icon": "i3d:counter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 360,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Change the statistic on one graph from Average to Maximum and ask students what changed. Stress that the period and statistic decide what the graph shows.\""
+  },
+  {
+   "id": "T06-B",
+   "layout": "points",
+   "kicker": "Time-Series Metrics",
+   "title": "Values Over Time",
+   "points": [
+    {
+     "text": "Percentile: p99 is the value that 99% of data points fall at or below",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "An average can hide short spikes that Maximum or p99 reveal",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Change the statistic on one graph from Average to Maximum and ask students what changed. Stress that the period and statistic decide what the graph shows.\""
+  },
+  {
+   "id": "T07",
+   "layout": "lead",
+   "kicker": "Choosing Metrics",
+   "title": "Four Golden Signals",
+   "lead": "Not every available metric deserves attention\nStart with the signals that show whether users are being served well, known as the four golden signals",
+   "figure": {
+    "type": "custom",
+    "name": "T07",
+    "props": {
+     "steps": 4,
+     "points": [
+      "Latency",
+      "Traffic",
+      "Errors",
+      "Saturation"
+     ],
+     "what": [
+      "Time taken to serve a request",
+      "Demand on the system",
+      "Requests that fail",
+      "How full a resource is"
+     ],
+     "aws": [
+      "TargetResponseTime",
+      "RequestCount",
+      "HTTPCode_Target_5XX_Count",
+      "CPUUtilization"
+     ],
+     "of": [
+      "load balancer",
+      "load balancer",
+      "load balancer",
+      "EC2"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 332,
+   "buildS": 0.3,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Explain each signal with the AWS example in the table. Stress that high CPU alone may not hurt users, while rising errors or latency usually does. Ask: which signal would a user notice first?\"",
+   "leadW": 1080
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Dashboard Design",
+   "title": "Principles That Matter",
+   "lead": "A dashboard with every available metric crammed onto it fails at the one job it has: letting someone spot a problem fast",
+   "points": [
+    {
+     "text": "Lead with the few metrics that indicate real health",
+     "icon": "i3d:heartbeat"
+    },
+    {
+     "text": "Group related widgets by service or layer",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "Keep one consistent time range across all widgets",
+     "icon": "i3d:clock"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Contrast the two mock dashboards and ask which one would catch a problem faster during an outage. Stress that clear grouping matters more than the number of widgets.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "points",
+   "kicker": "Dashboard Design",
+   "title": "Principles That Matter",
+   "points": [
+    {
+     "text": "Use clear titles, units and threshold lines",
+     "icon": "i3d:tag"
+    },
+    {
+     "text": "Use dashboard variables to reuse one dashboard for many resources",
+     "icon": "i3d:toggle"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 330,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Contrast the two mock dashboards and ask which one would catch a problem faster during an outage. Stress that clear grouping matters more than the number of widgets.\"",
+   "note": {
+    "text": "A well-designed dashboard gives the first signal; centralized logs and alert rules take over from that signal next",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "Log Aggregation & Alerting: Centralized logging & querying; retention & cost; alert rules, thresholds & alert fatigue"
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Centralized Logging Overview",
+   "title": "Collect Store Query",
+   "lead": "Servers, containers and services each generate separate log files, making a single incident investigation span dozens of machines\nCentralized logging collects every log into one searchable store",
+   "points": [
+    {
+     "text": "The CloudWatch agent and AWS services send logs into centralized log groups",
+     "icon": "img:images/cloudwatch-logs.svg"
+    },
+    {
+     "text": "Log streams group entries from each source within a log group",
+     "icon": "i3d:log"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain that without a central store, debugging means logging into ten machines one by one. Point out CloudWatch Logs groups and streams as the concrete answer. Interview angle: ask why structured logging matters for querying at scale.\""
+  },
+  {
+   "id": "T10-B",
+   "layout": "points",
+   "kicker": "Centralized Logging Overview",
+   "title": "Collect Store Query",
+   "points": [
+    {
+     "text": "Logs Insights queries scan across many log groups at once",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Structured fields let filtering by service, error code or request ID",
+     "icon": "i3d:filter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain that without a central store, debugging means logging into ten machines one by one. Point out CloudWatch Logs groups and streams as the concrete answer. Interview angle: ask why structured logging matters for querying at scale.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Querying Logs",
+   "title": "CloudWatch Insights",
+   "lead": "Centralized storage alone does not help without a way to search it\nA structured query language scans and aggregates fields across sources instead of grep on one host",
+   "points": [
+    {
+     "text": "Logs Insights auto-parses fields like timestamp and error code",
+     "icon": "i3d:form"
+    },
+    {
+     "text": "`stats count() by bin(5m)` buckets matching entries into time windows",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Query results can be added to a dashboard as a widget",
+     "icon": "i3d:dashboard"
+    },
+    {
+     "text": "Each query scopes to chosen log groups, avoiding full-account scans",
+     "icon": "img:images/cloudwatch-logs.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 356,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Walk through how Logs Insights syntax differs from plain text search, emphasising the stats and filter clauses. Mention that query scope must name specific log groups. Exam hook: contrast this with reading a metric graph on a dashboard.\"",
+   "bare": true
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Retention And Cost",
+   "title": "Balancing Visibility Spend",
+   "lead": "Keeping every log line forever grows storage spend indefinitely, so retention policy sets how long logs stay searchable before archiving or deletion",
+   "points": [
+    {
+     "text": "CloudWatch Logs retention policy ranges from one day to indefinite",
+     "icon": "i3d:calendar"
+    },
+    {
+     "text": "Export logs to S3 before expiry; use S3 lifecycle rules for Glacier",
+     "icon": "img:images/aws-s3.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Stress that cost is driven mainly by ingestion volume, not retention days alone. Mention S3 and Glacier as the usual cold tier for old logs. Exam hook: ask what forces longer retention despite the extra cost, citing compliance.\""
+  },
+  {
+   "id": "T12-B",
+   "layout": "points",
+   "kicker": "Retention And Cost",
+   "title": "Balancing Visibility Spend",
+   "points": [
+    {
+     "text": "Ingestion cost depends on usage, mainly log volume",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Compliance audit trails often force longer mandatory retention periods",
+     "icon": "i3d:certificate"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Stress that cost is driven mainly by ingestion volume, not retention days alone. Mention S3 and Glacier as the usual cold tier for old logs. Exam hook: ask what forces longer retention despite the extra cost, citing compliance.\""
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "Alert Rules Thresholds",
+   "title": "From Metric To Alarm",
+   "lead": "A CloudWatch Alarm monitors a metric against a threshold over specified periods and triggers an action when the configured condition is met",
+   "points": [
+    {
+     "text": "A threshold defines the value crossed, such as five percent errors",
+     "icon": "i3d:minus"
+    },
+    {
+     "text": "Evaluation periods and datapoints to alarm decide when it fires",
+     "icon": "i3d:clock"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Use the smoke detector analogy to make threshold crossing concrete before naming CloudWatch Alarms. Point out that an evaluation period, not a single breach, decides the alarm state. Exam hook: ask how a metric filter turns raw log lines into something alarmable.\""
+  },
+  {
+   "id": "T13-B",
+   "layout": "points",
+   "kicker": "Alert Rules Thresholds",
+   "title": "From Metric To Alarm",
+   "points": [
+    {
+     "text": "Alarm state change invokes an SNS topic for\non-call alerts",
+     "icon": "img:images/aws-sns.svg"
+    },
+    {
+     "text": "Metric filters convert matching log patterns into countable metrics",
+     "icon": "i3d:filter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Use the smoke detector analogy to make threshold crossing concrete before naming CloudWatch Alarms. Point out that an evaluation period, not a single breach, decides the alarm state. Exam hook: ask how a metric filter turns raw log lines into something alarmable.\""
+  },
+  {
+   "id": "T13-AN",
+   "layout": "analogy",
+   "label": "Analogy: A smoke detector",
+   "kicker": "Alert Rules Thresholds",
+   "title": "From Metric To Alarm",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T13Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T13Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A smoke detector stays silent until smoke density crosses its set point, then sounds immediately — just as a CloudWatch Alarm stays green until the metric crosses its threshold. \"Use the smoke detector analogy to make threshold crossing concrete before naming CloudWatch Alarms. Point out that an evaluation period, not a single breach, decides the alarm state. Exam hook: ask how a metric filter turns raw log lines into something alarmable.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "Statistical Anomaly Detection: Limits of static thresholds on seasonal data; anomaly detection over time series"
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Static Thresholds Fail",
+   "title": "Seasonal Data Problem",
+   "lead": "A fixed alert line, such as CPU above 80%, assumes traffic stays the same at every hour. Statistical anomaly detection instead learns the normal rise and fall of a metric over time, called its seasonal pattern, and flags only genuine deviations from that learned curve",
+   "points": [
+    {
+     "text": "Static threshold: one fixed value triggers regardless of time of day",
+     "icon": "i3d:minus"
+    },
+    {
+     "text": "Expected daily or weekly peaks get wrongly flagged as alerts",
+     "icon": "i3d:warn"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 300,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain that cloud traffic is rarely flat, so one fixed number cannot separate normal peaks from real problems. Point to how a shopping site's Monday traffic looks abnormal only against Sunday, not against a fixed line. Interview hook: ask why static thresholds cause both false alarms and missed incidents.\"",
+   "bare": true
+  },
+  {
+   "id": "T15-B",
+   "layout": "points",
+   "kicker": "Static Thresholds Fail",
+   "title": "Seasonal Data Problem",
+   "points": [
+    {
+     "text": "Genuinely low off-peak activity can hide a real failure below the line",
+     "icon": "i3d:eye"
+    },
+    {
+     "text": "Seasonal pattern: the metric's repeating normal shape across a day or week",
+     "icon": "i3d:wave"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain that cloud traffic is rarely flat, so one fixed number cannot separate normal peaks from real problems. Point to how a shopping site's Monday traffic looks abnormal only against Sunday, not against a fixed line. Interview hook: ask why static thresholds cause both false alarms and missed incidents.\""
+  },
+  {
+   "id": "T15-AN",
+   "layout": "analogy",
+   "label": "Analogy: A fixed daily sales target",
+   "kicker": "Static Thresholds Fail",
+   "title": "Seasonal Data Problem",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T15Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T15Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A fixed daily sales target ignores that weekends naturally draw more customers than weekdays — just as a static CPU threshold treats expected weekend load as an anomaly instead of learning the normal weekly pattern. \"Explain that cloud traffic is rarely flat, so one fixed number cannot separate normal peaks from real problems. Point to how a shopping site's Monday traffic looks abnormal only against Sunday, not against a fixed line. Interview hook: ask why static thresholds cause both false alarms and missed incidents.\""
+  },
+  {
+   "id": "T16",
+   "layout": "points",
+   "kicker": "Detecting Time-Series Anomalies",
+   "title": "Statistical Methods",
+   "lead": "Because normal behaviour itself moves with time, detection first models what a metric should look like at each moment, then measures how far the actual value strays from that expectation",
+   "points": [
+    {
+     "text": "Baseline modelling: learns typical level and seasonal shape per time slot",
+     "icon": "i3d:book"
+    },
+    {
+     "text": "Moving average smooths short-term noise to reveal the underlying trend",
+     "icon": "i3d:chart"
+    },
+    {
+     "text": "Standard deviation bands flag large deviations from the baseline",
+     "icon": "i3d:flag"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T16",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 360,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Walk through how the band around the expected curve widens during naturally variable hours and narrows during stable ones. Say the residual is simply what is left after subtracting the known pattern from the real value. Interview hook: ask how seasonal decomposition differs from a simple fixed standard-deviation rule.\"",
+   "bare": true
+  },
+  {
+   "id": "T16-B",
+   "layout": "points",
+   "kicker": "Detecting Time-Series Anomalies",
+   "title": "Statistical Methods",
+   "points": [
+    {
+     "text": "Seasonal decomposition splits a metric into trend, seasonal and residual parts",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "Large residual left after removing trend and season marks an anomaly",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T16B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through how the band around the expected curve widens during naturally variable hours and narrows during stable ones. Say the residual is simply what is left after subtracting the known pattern from the real value. Interview hook: ask how seasonal decomposition differs from a simple fixed standard-deviation rule.\""
+  },
+  {
+   "id": "T17",
+   "layout": "points",
+   "kicker": "Anomaly Detection Service",
+   "title": "CloudWatch In Practice",
+   "lead": "Amazon CloudWatch Anomaly Detection applies these statistical models directly to a chosen metric, drawing a dynamic expected band instead of one static line",
+   "points": [
+    {
+     "text": "CloudWatch first trains on up to two weeks of data, then keeps learning",
+     "icon": "i3d:calendar"
+    },
+    {
+     "text": "The expected band automatically widens or narrows with observed seasonality",
+     "icon": "i3d:wave"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 360,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to the shaded band on a CloudWatch anomaly detection graph and the red breach marker as the alarm trigger. Mention that this still needs a human or tool to explain the cause. Interview hook: ask when a team should prefer a dynamic band over a plain static alarm.\"",
+   "bare": true
+  },
+  {
+   "id": "T17-B",
+   "layout": "points",
+   "kicker": "Anomaly Detection Service",
+   "title": "CloudWatch In Practice",
+   "points": [
+    {
+     "text": "The alarm fires when enough datapoints breach the band, not always on one",
+     "icon": "img:images/cloudwatch-alarm.svg"
+    },
+    {
+     "text": "Static alarms still suit simple, non-seasonal metrics like disk full",
+     "icon": "i3d:disk"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 330,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to the shaded band on a CloudWatch anomaly detection graph and the red breach marker as the alarm trigger. Mention that this still needs a human or tool to explain the cause. Interview hook: ask when a team should prefer a dynamic band over a plain static alarm.\"",
+   "note": {
+    "text": "Flagging an anomaly only confirms something changed; working out why it changed is the task large language models take on next",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "LLM-Assisted Analysis: Log summarization; root-cause suggestion; capabilities, limitations & human oversight"
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "AI-Assisted Analysis",
+   "title": "LLMs Read Logs",
+   "lead": "Reading logs during an incident is slow\nA Large Language Model (LLM) can summarize them quickly in plain English, but large log sets must be filtered or split first",
+   "points": [
+    {
+     "text": "Log summarization: compress large log windows into key events",
+     "icon": "i3d:log"
+    },
+    {
+     "text": "Root-cause suggestion: propose likely causes from logs and metrics",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "CloudWatch investigations: AWS's generative-AI assistant for investigating incidents",
+     "icon": "img:images/aws-cloudwatch.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T18",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 360,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Introduce this as a fast-reading assistant, not a replacement for the engineer, and name CloudWatch investigations as the real tool. Ask: how does this differ from fixed-threshold alerting — stress language understanding over numeric rules.\""
+  },
+  {
+   "id": "T18-AN",
+   "layout": "analogy",
+   "label": "Analogy: A senior doctor's morning briefing",
+   "kicker": "AI-Assisted Analysis",
+   "title": "LLMs Read Logs",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T18Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T18Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A senior doctor skimming a night's patient charts each morning and briefing the team in two lines — just as an LLM condenses a night of logs into one summary for the on-call engineer. \"Introduce this as a fast-reading assistant, not a replacement for the engineer, and name CloudWatch investigations as the real tool. Ask: how does this differ from fixed-threshold alerting — stress language understanding over numeric rules.\""
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "Log Summarization",
+   "title": "How It Works",
+   "lead": "Summarization turns a flood of raw log lines from an incident window into a short narrative an engineer can read in seconds, cutting investigation time before any fix begins",
+   "points": [
+    {
+     "text": "Relevant log window selected by time range or service tag",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Prompt instructs the model to extract errors and anomalies",
+     "icon": "i3d:chat"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T19",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through the flow as filter, prompt, condense, link-back. Mention that summarization does not replace structured log queries, it shortens the reading step. Ask why the summary keeps links to raw lines — for verifiability.\""
+  },
+  {
+   "id": "T19-B",
+   "layout": "points",
+   "kicker": "Log Summarization",
+   "title": "How It Works",
+   "points": [
+    {
+     "text": "Summary groups repeated errors instead of listing each line",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "Links summary lines back to original log entries for proof",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T19B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Walk through the flow as filter, prompt, condense, link-back. Mention that summarization does not replace structured log queries, it shortens the reading step. Ask why the summary keeps links to raw lines — for verifiability.\""
+  },
+  {
+   "id": "T20",
+   "layout": "points",
+   "kicker": "Root-Cause Suggestion",
+   "title": "Correlating Signals",
+   "lead": "Beyond summarizing what happened, the same model compares an incident's logs against metric spikes and recent deployments to suggest which change most likely triggered the failure",
+   "points": [
+    {
+     "text": "Correlates error timestamps with deployment and config-change events",
+     "icon": "i3d:rocket"
+    },
+    {
+     "text": "Ranks candidate causes by likelihood not a single verdict",
+     "icon": "i3d:list"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T20",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Emphasise correlation, not certainty: the model proposes a shortlist for the engineer to confirm. Point to how the deployment marker lines up with the metric spike on the timeline. This is pattern correlation, not a guaranteed diagnosis.\""
+  },
+  {
+   "id": "T20-B",
+   "layout": "points",
+   "kicker": "Root-Cause Suggestion",
+   "title": "Correlating Signals",
+   "points": [
+    {
+     "text": "Cites the specific log lines and metrics behind each suggestion",
+     "icon": "i3d:doc"
+    },
+    {
+     "text": "Narrows an investigation from hours of logs to a shortlist",
+     "icon": "i3d:filter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T20B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Emphasise correlation, not certainty: the model proposes a shortlist for the engineer to confirm. Point to how the deployment marker lines up with the metric spike on the timeline. This is pattern correlation, not a guaranteed diagnosis.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Monitoring & AIOps. Q1. Which three details identify a CloudWatch metric? Answer: Its namespace, its name and its dimension. Q2. Which two EC2 readings need the CloudWatch agent? Answer: Memory and disk space usage. Q3. Name the three alarm states. Answer: OK, ALARM and INSUFFICIENT_DATA. Q4. Which statistics reveal a spike that an average hides? Answer: Maximum or p99. Q5. Name the four golden signals. Answer: Latency, traffic, errors and saturation. Q6. What turns matching log patterns into a countable metric? Answer: A metric filter. Q7. Why does a fixed threshold fail on seasonal data? Answer: Expected peaks are flagged, and a real failure below the line is missed. Q8. Why does an LLM log summary link back to the raw lines? Answer: So an engineer can check it against the original log entries."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "section": "Closing",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Native Cloud Monitoring in Practice: Building dashboards & alerts on CloudWatch; the same conceptual model in Azure Monitor & Google Cloud Operations Suite\n2. Metrics & Dashboards: Time-series metrics; choosing what actually matters; dashboard design principles\n3. Log Aggregation & Alerting: Centralized logging & querying; retention & cost; alert rules, thresholds & alert fatigue\n4. Statistical Anomaly Detection: Limits of static thresholds on seasonal data; anomaly detection over time series\n5. LLM-Assisted Analysis: Log summarization; root-cause suggestion; capabilities, limitations & human oversight"
+  },
+  {
+   "id": "S-NEXT",
+   "section": "Closing",
+   "layout": "next",
+   "title": "Autoscaling & Performance",
+   "notes": "Upcoming Session : Autoscaling & Performance"
+  },
+  {
+   "id": "S-THANKS",
+   "section": "Closing",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "section": "Closing",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}

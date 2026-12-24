@@ -51,32 +51,12 @@
   },
   {
    "id": "T01",
-   "layout": "points",
+   "layout": "lead",
+   "leadAlign": "left",
+   "bare": true,
    "kicker": "Deployment Strategies",
    "title": "Four Rollout Methods",
    "lead": "Releasing a new version always risks breaking something for every user at once; four deployment strategies choose how much risk, cost and downtime that release accepts",
-   "points": [
-    {
-     "text": "Recreate: stop the old version, then start the new one",
-     "icon": "i3d:power",
-     "at": 1
-    },
-    {
-     "text": "Rolling: replace instances in small batches, old and new coexist",
-     "icon": "i3d:refresh",
-     "at": 2
-    },
-    {
-     "text": "Blue-green: run two full environments, switch traffic instantly",
-     "icon": "i3d:layers",
-     "at": 3
-    },
-    {
-     "text": "Canary: send a small traffic slice to the new version first",
-     "icon": "i3d:filter",
-     "at": 4
-    }
-   ],
    "figure": {
     "type": "kit",
     "name": "ig-share-multiples",
@@ -211,14 +191,14 @@
        ]
       }
      ],
+     "wide": true,
      "steps": 4,
      "variant": "T01"
     }
    },
-   "figH": 380,
-   "pointsW": 520,
+   "figH": 370,
+   "buildS": 0.45,
    "pointsLoop": 2.5,
-   "firstHold": 2.5,
    "notes": "\"Open by asking what could go wrong if a new build replaced the old one for every user simultaneously. Name all four strategies here as the map before going deeper into each. Interviewers commonly ask to name and contrast these four in one breath.\""
   },
   {
@@ -587,29 +567,6 @@
    "pointsLoop": 2.5,
    "firstHold": 2.5,
    "notes": "\"Emphasise that capacity never drops to zero, unlike recreate, because only a batch is replaced at any moment. Ask how a larger batch size changes risk versus speed. Note the cost stays low since no duplicate environment is created.\""
-  },
-  {
-   "id": "T03-AN",
-   "layout": "analogy",
-   "label": "Analogy: an office replacing its computers one group at a time",
-   "kicker": "Rolling Deployment",
-   "title": "Gradual Instance Swap",
-   "h": 390,
-   "everyday": {
-    "type": "custom",
-    "name": "H_T03Everyday",
-    "props": {
-     "steps": 0
-    }
-   },
-   "concept": {
-    "type": "custom",
-    "name": "H_T03Concept",
-    "props": {
-     "steps": 0
-    }
-   },
-   "notes": "Analogy: Replacing old computers with new computers one group at a time in an office, while the remaining computers continue working — just as a rolling deployment updates instances in batches while others continue serving requests. \"Emphasise that capacity never drops to zero, unlike recreate, because only a batch is replaced at any moment. Ask how a larger batch size changes risk versus speed. Note the cost stays low since no duplicate environment is created.\""
   },
   {
    "id": "D2",
@@ -1217,120 +1174,28 @@
   },
   {
    "id": "T11",
-   "layout": "points",
+   "layout": "lead",
+   "leadAlign": "left",
+   "bare": true,
    "kicker": "Progressive Delivery",
    "title": "Canary And Flags",
    "lead": "Blue-green switches all traffic to the new version in one move, so a bad release reaches every user at once\nProgressive delivery shifts traffic gradually and uses live data to decide whether to continue",
-   "points": [
-    {
-     "text": "Canary deployment: new version released to a small user slice first",
-     "icon": "i3d:filter",
-     "at": 1
-    },
-    {
-     "text": "Gradual traffic shift: percentage sent to canary increases in phases",
-     "icon": "i3d:chart",
-     "at": 2
-    }
-   ],
    "figure": {
-    "type": "kit",
-    "name": "ig-share-strips",
+    "type": "custom",
+    "name": "J_T11",
     "props": {
-     "shares": [
-      0.08,
-      0.35,
-      0.65,
-      1
-     ],
-     "oldTag": "Old",
-     "newTag": "New",
-     "oldIcon": "i3d:server",
-     "newIcon": "i3d:package",
-     "sliceTag": "Canary",
-     "rowsAt": [
-      1,
-      2,
-      2,
-      2
-     ],
-     "linksAt": 2,
-     "lits": [
-      "slice",
-      "rows"
-     ],
-     "steps": 2,
-     "variant": "T11"
+     "steps": 4,
+     "names": [
+      "Canary Deployment",
+      "Gradual Traffic Shift",
+      "Metrics-Based Promotion",
+      "Feature Flags"
+     ]
     }
    },
-   "figH": 380,
-   "pointsW": 520,
+   "figH": 340,
+   "buildS": 0.45,
    "pointsLoop": 2.5,
-   "firstHold": 2.5,
-   "notes": "\"Introduce progressive delivery as the family that includes canary releases and feature flags. Point out that it trades blue-green's instant switch for tighter blast-radius control. Note this builds on rolling and blue-green, now adding a data-driven gate.\""
-  },
-  {
-   "id": "T11-B",
-   "layout": "points",
-   "kicker": "Progressive Delivery",
-   "title": "Canary And Flags",
-   "points": [
-    {
-     "text": "Metrics-based promotion: error rate and latency gate each phase",
-     "icon": "i3d:gauge",
-     "at": 1
-    },
-    {
-     "text": "Feature flags: toggle features on or off without a new deployment",
-     "icon": "i3d:toggle",
-     "at": 2
-    }
-   ],
-   "figure": {
-    "type": "kit",
-    "name": "ig-share-strips",
-    "props": {
-     "shares": [
-      0.08,
-      0.35,
-      0.65,
-      1
-     ],
-     "oldTag": "Old",
-     "newTag": "New",
-     "oldIcon": "i3d:server",
-     "newIcon": "i3d:package",
-     "sliceTag": "Canary",
-     "rowsAt": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "linksAt": 0,
-     "gate": {
-      "icon": "i3d:gauge",
-      "over": "i3d:stopwatch",
-      "at": 1
-     },
-     "flag": {
-      "icon": "i3d:toggle",
-      "feature": "i3d:flag",
-      "row": 3,
-      "at": 2
-     },
-     "lits": [
-      "gates",
-      "flag"
-     ],
-     "steps": 2,
-     "variant": "T11-B"
-    }
-   },
-   "figH": 380,
-   "pointsW": 520,
-   "pointsLoop": 2.5,
-   "firstHold": 2.5,
    "notes": "\"Introduce progressive delivery as the family that includes canary releases and feature flags. Point out that it trades blue-green's instant switch for tighter blast-radius control. Note this builds on rolling and blue-green, now adding a data-driven gate.\""
   },
   {
@@ -1663,161 +1528,6 @@
    "pointsLoop": 2.5,
    "firstHold": 2.5,
    "notes": "\"Stress that a feature flag is a runtime switch, not a deployment — this is the key interview distinction from a canary rollout. Point to the toggle panel and note each switch can target one group of users. Mention AWS AppConfig as the managed way to store and push flag values.\""
-  },
-  {
-   "id": "T13-AN",
-   "layout": "analogy",
-   "label": "Analogy: switches on an electrical panel",
-   "kicker": "Feature Flags",
-   "title": "Decoupling Deploy Release",
-   "h": 390,
-   "everyday": {
-    "type": "custom",
-    "name": "I_T13Everyday",
-    "props": {
-     "steps": 0
-    }
-   },
-   "concept": {
-    "type": "custom",
-    "name": "I_T13Concept",
-    "props": {
-     "steps": 0
-    }
-   },
-   "notes": "Analogy: An electrical panel has separate switches that turn power to one room on or off without rewiring the house — just as a feature flag turns one feature on or off without redeploying the application. \"Stress that a feature flag is a runtime switch, not a deployment — this is the key interview distinction from a canary rollout. Point to the toggle panel and note each switch can target one group of users. Mention AWS AppConfig as the managed way to store and push flag values.\""
-  },
-  {
-   "id": "T04",
-   "layout": "table",
-   "kicker": "Strategy Trade-Offs",
-   "title": "Risk Cost Complexity",
-   "lead": "Recreate, rolling, blue-green and canary each spend risk, cost, complexity and rollback speed differently, and no strategy wins on every dimension",
-   "table": {
-    "type": "table",
-    "heat": true,
-    "freshMs": 2500,
-    "compact": true,
-    "size": 15,
-    "columns": [
-     {
-      "label": "Strategy",
-      "icon": "i3d:list",
-      "weight": 0.8
-     },
-     {
-      "label": "Risk",
-      "icon": "i3d:warn",
-      "weight": 1
-     },
-     {
-      "label": "Cost",
-      "icon": "i3d:coin",
-      "weight": 1.2
-     },
-     {
-      "label": "Complexity",
-      "icon": "i3d:gear",
-      "weight": 1
-     },
-     {
-      "label": "Rollback Speed",
-      "icon": "i3d:stopwatch",
-      "weight": 1
-     }
-    ],
-    "rows": [
-     {
-      "icon": "i3d:power",
-      "cells": [
-       "Recreate",
-       {
-        "text": "Highest, full outage during switch",
-        "tone": "worst"
-       },
-       {
-        "text": "Low infrastructure cost, but downtime may increase business impact",
-        "tone": "best"
-       },
-       {
-        "text": "Lowest, single pass",
-        "tone": "best"
-       },
-       {
-        "text": "Slow, full redeploy needed",
-        "tone": "worst"
-       }
-      ]
-     },
-     {
-      "icon": "i3d:refresh",
-      "cells": [
-       "Rolling",
-       {
-        "text": "Moderate, partial exposure mid-rollout",
-        "tone": "good"
-       },
-       {
-        "text": "Low, no doubled capacity",
-        "tone": "best"
-       },
-       {
-        "text": "Moderate, batch tuning needed",
-        "tone": "good"
-       },
-       {
-        "text": "Moderate, another rolling pass",
-        "tone": "good"
-       }
-      ]
-     },
-     {
-      "icon": "i3d:layers",
-      "cells": [
-       "Blue-Green",
-       {
-        "text": "Low, new environment fully isolated",
-        "tone": "best"
-       },
-       {
-        "text": "High, two environments running",
-        "tone": "fair"
-       },
-       {
-        "text": "Moderate, needs environment duplication",
-        "tone": "good"
-       },
-       {
-        "text": "Fast, switch traffic back to the previous environment",
-        "tone": "best"
-       }
-      ]
-     },
-     {
-      "icon": "i3d:filter",
-      "cells": [
-       "Canary",
-       {
-        "text": "Low, limits initial exposure to a small portion of users",
-        "tone": "best"
-       },
-       {
-        "text": "Moderate, partial duplicate capacity",
-        "tone": "good"
-       },
-       {
-        "text": "High, needs metrics and gating",
-        "tone": "fair"
-       },
-       {
-        "text": "Fast, route traffic back quickly",
-        "tone": "best"
-       }
-      ]
-     }
-    ]
-   },
-   "notes": "\"Walk the table column by column rather than row by row, since each column is one decision variable a team actually argues over. Point out that blue-green and canary trade cost for rollback speed. Flag this table as a frequent interview whiteboard question.\""
   },
   {
    "id": "D4",
@@ -2328,185 +2038,29 @@
   },
   {
    "id": "T18",
-   "layout": "points",
+   "layout": "lead",
+   "leadAlign": "left",
+   "bare": true,
    "kicker": "Environment Pipeline",
    "title": "Dev To Production",
    "lead": "Software moves through a sequence of environments before reaching live users, each stage catching problems a fast dev build would miss",
-   "points": [
-    {
-     "text": "Development: individual testing on a developer's own build",
-     "icon": "i3d:laptop",
-     "at": 1
-    },
-    {
-     "text": "Staging: a production-like copy for final validation",
-     "icon": "i3d:flask",
-     "at": 2
-    },
-    {
-     "text": "Promote to production only after staging validation and required approvals",
-     "icon": "i3d:gate",
-     "at": 3
-    }
-   ],
    "figure": {
-    "type": "kit",
-    "name": "ig-chain",
+    "type": "custom",
+    "name": "J_T18",
     "props": {
-     "mode": "road",
-     "stages": [
-      {
-       "id": "st0",
-       "label": "Dev",
-       "icon": "i3d:laptop"
-      },
-      {
-       "id": "st1",
-       "label": "Staging",
-       "icon": "i3d:flask"
-      },
-      {
-       "id": "st2",
-       "label": "Production",
-       "icon": "i3d:server",
-       "over": "i3d:users"
-      },
-      {
-       "id": "st3",
-       "label": "Decommission",
-       "icon": "i3d:trash"
-      }
+     "steps": 5,
+     "names": [
+      "Development",
+      "Staging",
+      "Production",
+      "Decommissioning"
      ],
-     "gates": [
-      {
-       "id": "g0",
-       "label": "Gate"
-      },
-      {
-       "id": "g1",
-       "label": "Gate",
-       "stampAt": 3
-      },
-      {
-       "id": "g2",
-       "label": "Gate"
-      }
-     ],
-     "lit": [
-      [
-       "st0"
-      ],
-      [
-       "st1"
-      ],
-      [
-       "g1"
-      ]
-     ],
-     "steps": 3,
-     "variant": "T18"
+     "caution": "Promote to production only after staging validation and required approvals"
     }
    },
-   "figH": 380,
-   "pointsW": 520,
+   "figH": 368,
+   "buildS": 0.45,
    "pointsLoop": 2.5,
-   "firstHold": 2.5,
-   "notes": "\"Name the four stages as one map before going into each; AWS CodePipeline models the first three as pipeline stages. Interview hook: ask the difference between staging and production readiness.\""
-  },
-  {
-   "id": "T18-B",
-   "layout": "points",
-   "kicker": "Environment Pipeline",
-   "title": "Dev To Production",
-   "points": [
-    {
-     "text": "Production: live traffic, so changes here cost the most if wrong",
-     "icon": "i3d:users",
-     "at": 1
-    },
-    {
-     "text": "Decommissioning: planned retirement of an environment or its resources",
-     "icon": "i3d:trash",
-     "at": 2
-    }
-   ],
-   "figure": {
-    "type": "kit",
-    "name": "ig-chain",
-    "props": {
-     "mode": "road",
-     "stages": [
-      {
-       "id": "st0",
-       "label": "Dev",
-       "icon": "i3d:laptop"
-      },
-      {
-       "id": "st1",
-       "label": "Staging",
-       "icon": "i3d:flask"
-      },
-      {
-       "id": "st2",
-       "label": "Production",
-       "icon": "i3d:server",
-       "over": "i3d:users"
-      },
-      {
-       "id": "st3",
-       "label": "Decommission",
-       "icon": "i3d:trash"
-      }
-     ],
-     "gates": [
-      {
-       "id": "g0",
-       "label": "Gate"
-      },
-      {
-       "id": "g1",
-       "label": "Gate",
-       "stampAt": 0
-      },
-      {
-       "id": "g2",
-       "label": "Gate"
-      }
-     ],
-     "above": [
-      {
-       "id": "cost",
-       "station": 2,
-       "icon": "i3d:coin",
-       "at": 1,
-       "kind": "badge"
-      },
-      {
-       "id": "fold",
-       "station": 3,
-       "icon": "i3d:server",
-       "at": 2,
-       "kind": "fold"
-      }
-     ],
-     "lit": [
-      [
-       "st2",
-       "cost"
-      ],
-      [
-       "st3",
-       "fold"
-      ]
-     ],
-     "steps": 2,
-     "variant": "T18-B"
-    }
-   },
-   "figH": 380,
-   "pointsW": 520,
-   "pointsLoop": 2.5,
-   "firstHold": 2.5,
    "notes": "\"Name the four stages as one map before going into each; AWS CodePipeline models the first three as pipeline stages. Interview hook: ask the difference between staging and production readiness.\""
   },
   {
