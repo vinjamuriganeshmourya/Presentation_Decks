@@ -24,7 +24,7 @@
           "at": 1798020268014
         }
       },
-      "resolved": false,
+      "resolved": true,
       "slide": "T01",
       "author": "Pallavi",
       "text": "add the bracket terms for the points\n\nKnown unknowns\t(expected issues)\n\nUnknown unknowns\t(surprise issues)\n\nObservability needs rich, high-cardinality (many unique values) telemetry (system data) collected upfront",
