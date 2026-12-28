@@ -1,0 +1,1541 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Service Discovery with Eureka",
+  "course": "Java Microservices",
+  "htmlName": "service-discovery-with-eureka",
+  "previous": {
+   "title": "Service-to-Service Communication (Feign Client)",
+   "items": [
+    "Recap & Why Feign",
+    "Feign Client Concepts",
+    "Setting Up Feign",
+    "Creating & Using the Feign Client",
+    "The Hardcoded URL Problem & Wrap⁠-⁠up"
+   ]
+  },
+  "agenda": [
+   "Recap & the Hardcoded Address Problem",
+   "Service Discovery & Eureka Concepts",
+   "Creating the Eureka Server",
+   "Registering the Services",
+   "Dashboard, Testing & Wrap⁠-⁠up"
+  ],
+  "next": "Load Balancing"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 5 : Service Discovery with Eureka"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 3 Part 2 : Service-to-Service Communication (Feign Client). 1. Recap & Why Feign: RestTemplate works but needs hand-built URLs, a config bean and repeated code 2. Feign Client Concepts: Feign lets you call another service by writing only an interface; Spring generates the HTTP code 3. Setting Up Feign: Add the OpenFeign dependency, add @EnableFeignClients and create a client package 4. Creating & Using the Feign Client: A @FeignClient interface mirrors the called API; OrderService injects it and calls a normal method 5. The Hardcoded URL Problem & Wrap-up: localhost:8081 is still fixed; it breaks when ports change or copies multiply"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "1. Recap & the Hardcoded Address Problem: Where we stopped; why fixed URLs break in real life 2. Service Discovery & Eureka Concepts: Directory analogy; register, discover & heartbeat; Eureka roles 3. Creating the Eureka Server: New project; @EnableEurekaServer; properties; dashboard 4. Registering the Services: Eureka Discovery Client in product-service and order-service 5. Dashboard, Testing & Wrap-up: Both services listed; stopping a service; start order; common errors"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1
+  },
+  {
+   "id": "T01",
+   "layout": "band",
+   "kicker": "Session Overview",
+   "title": "Finding Services By Name",
+   "lead": "Today we learn how services find each other by name, not by address, and we register both services in a Eureka Server\nAt the end of last session, order⁠-⁠service called product⁠-⁠service with Feign",
+   "points": [
+    {
+     "text": "It works, but the address `http://localhost:8081` is hardcoded in the code",
+     "icon": "i3d:lock"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t01",
+     "w": 840,
+     "panes": [
+      {
+       "title": "ProductClient.java",
+       "lines": [
+        "@FeignClient(name = \"product-service\", url = \"http://localhost:8081\")",
+        "public interface ProductClient {",
+        "",
+        "    @GetMapping(\"/products/{id}\")",
+        "    ProductResponse getProduct(@PathVariable(\"id\") Long id);",
+        "}"
+       ],
+       "size": 18,
+       "rh": 32,
+       "rings": {
+        "0": [
+         "url = \"http://localhost:8081\"",
+         "red"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "figH": 256,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Recap Part 2 of Session 3 in one minute. Point at the url attribute and say today we start removing it. Session 4, Part 1.\" TR wording: At the end of Session 3, order-service called product-service with Feign."
+  },
+  {
+   "id": "T02",
+   "layout": "table",
+   "kicker": "Hardcoded Address Problem",
+   "title": "Four Failure Situations",
+   "lead": "Every change in the address needs a code change and a restart of order⁠-⁠service",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Situation",
+      "icon": "i3d:warn",
+      "weight": 1
+     },
+     {
+      "label": "What happens with a hardcoded URL",
+      "icon": "i3d:link",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:plugin",
+      "cells": [
+       "product⁠-⁠service moves to port 9090",
+       "order⁠-⁠service still calls 8081 and fails"
+      ]
+     },
+     {
+      "icon": "i3d:server",
+      "cells": [
+       "product⁠-⁠service moves to another machine",
+       "order⁠-⁠service still calls localhost and fails"
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       "We run 3 copies of product⁠-⁠service",
+       "Only one address is known; the other 2 copies are never used"
+      ]
+     },
+     {
+      "icon": "i3d:alert",
+      "cells": [
+       "One copy crashes",
+       "order⁠-⁠service keeps calling the dead address and fails"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500
+   },
+   "notes": "\"Ask students to pick the situation most likely in a real company (all of them). Stress the final line: someone must change code and restart.\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Changing Addresses",
+   "title": "Cloud Reality",
+   "lead": "In the cloud (AWS, Azure, Google Cloud), service addresses change all the time\nNo developer can update URLs in code every few minutes",
+   "points": [
+    {
+     "text": "Swiggy / Zomato at dinner time: extra copies start at 8 PM and are removed at 11 PM",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Flipkart Big Billion Days: hundreds of new Product Service copies start during the sale",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "Any crash: a broken copy is replaced by a new one with a new address",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "We need services to find each other automatically",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 370,
+   "pointsW": 490,
+   "buildS": 0.45,
+   "pointsCycle": 10.0,
+   "notes": "\"Use the food-delivery example because every student knows the dinner-time rush.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2
+  },
+  {
+   "id": "T04",
+   "layout": "points",
+   "kicker": "Discovery Analogy",
+   "title": "Phone Contacts",
+   "lead": "Think of the contacts app on your phone",
+   "points": [
+    {
+     "text": "You save a friend's name and number once",
+     "icon": "i3d:user-plus"
+    },
+    {
+     "text": "To call, you search by name and never remember the number",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "If the number changes, the contact is updated; you search by the same name",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T04",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 386,
+   "pointsW": 546,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Link to the phone-contacts analogy from Feign in Session 3. This time the contacts update themselves.\""
+  },
+  {
+   "id": "T04-B",
+   "layout": "lead",
+   "kicker": "Discovery Analogy",
+   "title": "Phone Contacts",
+   "figure": {
+    "type": "custom",
+    "name": "T04B",
+    "props": {
+     "steps": 4,
+     "rows": [
+      {
+       "a": "Contacts app",
+       "b": "Service Registry (Eureka Server)",
+       "ia": "phone",
+       "ib": "book"
+      },
+      {
+       "a": "Friend saves their number",
+       "b": "Service registers its address",
+       "ia": "user-plus",
+       "ib": "pen"
+      },
+      {
+       "a": "You search by name",
+       "b": "A service looks up another service by name",
+       "ia": "search",
+       "ib": "search"
+      },
+      {
+       "a": "Number changes, contact updated",
+       "b": "Address changes, registry updated",
+       "ia": "refresh",
+       "ib": "refresh"
+      }
+     ]
+    }
+   },
+   "bare": true,
+   "figW": 1086,
+   "figH": 352,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "pointsLoop": 2.5,
+   "notes": "\"Link to the phone-contacts analogy from Feign in Session 3. This time the contacts update themselves.\""
+  },
+  {
+   "id": "T04-AN",
+   "layout": "analogy",
+   "label": "Analogy: contacts that update themselves",
+   "kicker": "Discovery Analogy",
+   "title": "Phone Contacts",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T04Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T04Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A contacts app lets you call anyone by name without knowing the number. In the same way, a service registry lets one service call another by name without knowing its address. \"Link to the phone-contacts analogy from Feign in Session 3. This time the contacts update themselves.\""
+  },
+  {
+   "id": "T05",
+   "layout": "lead",
+   "kicker": "Service Discovery Defined",
+   "title": "Register, Discover, Heartbeat",
+   "lead": "Service Discovery is a system where services find each other by name using a central registry\nIt has three steps",
+   "figure": {
+    "type": "custom",
+    "name": "T05",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "name": "Register",
+       "what": "A starting service tells the registry its name and address",
+       "eg": "\"I am product⁠-⁠service at localhost:8081\"",
+       "ico": "pen"
+      },
+      {
+       "name": "Discover",
+       "what": "A service asks the registry for another service by name",
+       "eg": "\"Where is product⁠-⁠service?\" → \"localhost:8081\"",
+       "ico": "search"
+      },
+      {
+       "name": "Heartbeat",
+       "what": "Every service says \"I am alive\" every 30 seconds",
+       "eg": "No heartbeat: registry removes the service",
+       "ico": "health"
+      }
+     ]
+    }
+   },
+   "bare": true,
+   "figW": 1086,
+   "figH": 328,
+   "leadW": 1060,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "notes": "\"Stress the heartbeat. It is why dead services disappear from the list. Interview hook: ask what happens when a service stops sending heartbeats.\""
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Discovery Architecture",
+   "title": "Registry Between Services",
+   "lead": "A Eureka Server sits in the middle, and both services connect to it",
+   "points": [
+    {
+     "text": "Both services register with Eureka when they start",
+     "icon": "i3d:pen"
+    },
+    {
+     "text": "order⁠-⁠service asks Eureka where product⁠-⁠service is",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "order⁠-⁠service then calls product⁠-⁠service directly at that address",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "Today (Part 1): step 1, register, and seeing it in the dashboard",
+     "icon": "i3d:dashboard"
+    },
+    {
+     "text": "Part 2: step 2, discover, to remove the hardcoded URL",
+     "icon": "i3d:unlink"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 406,
+   "pointsW": 460,
+   "buildS": 0.3,
+   "pointsCycle": 12.5,
+   "notes": "\"Draw the triangle slowly and number the arrows 1, 2 and 3. Make clear that Eureka is only a directory; the actual call still goes service to service.\""
+  },
+  {
+   "id": "T07",
+   "layout": "table",
+   "kicker": "Eureka Registry",
+   "title": "Server And Client Roles",
+   "lead": "Eureka is a service registry created by Netflix and available in Spring Cloud as Spring Cloud Netflix Eureka\nIt has two roles",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Role",
+      "icon": "i3d:users",
+      "weight": 0.8
+     },
+     {
+      "label": "Who",
+      "icon": "i3d:server",
+      "weight": 1.1
+     },
+     {
+      "label": "What it does",
+      "icon": "i3d:gear",
+      "weight": 1.5
+     },
+     {
+      "label": "Dependency",
+      "icon": "i3d:package",
+      "weight": 0.9
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:book",
+      "cells": [
+       {
+        "text": "Eureka Server",
+        "tone": "customer"
+       },
+       {
+        "text": "A new, separate Spring Boot app on port 8761",
+        "tone": "customer"
+       },
+       {
+        "text": "Keeps the list of services and addresses; shows a dashboard",
+        "tone": "customer"
+       },
+       {
+        "text": "Eureka Server",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:plugin",
+      "cells": [
+       {
+        "text": "Eureka Client",
+        "tone": "safe"
+       },
+       {
+        "text": "product⁠-⁠service, order⁠-⁠service",
+        "tone": "safe"
+       },
+       {
+        "text": "Registers, sends heartbeats, looks up other services",
+        "tone": "safe"
+       },
+       {
+        "text": "Eureka Discovery Client",
+        "tone": "safe"
+       }
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"Say clearly: one server, many clients. Our existing services become clients by adding a dependency.\""
+  },
+  {
+   "id": "T08",
+   "layout": "table",
+   "kicker": "Registry Options",
+   "title": "Same Problem, Different Tools",
+   "lead": "Several tools solve the same problem of finding services by name",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Tool",
+      "icon": "i3d:wrench",
+      "weight": 1
+     },
+     {
+      "label": "By",
+      "icon": "i3d:building",
+      "weight": 1
+     },
+     {
+      "label": "Note",
+      "icon": "i3d:doc",
+      "weight": 1.6
+     }
+    ],
+    "rows": [
+     {
+      "icon": "img:images/netflix.png",
+      "cells": [
+       "Eureka",
+       "Netflix / Spring Cloud",
+       "Easy with Spring Boot; we use this"
+      ]
+     },
+     {
+      "icon": "img:images/consul.svg",
+      "cells": [
+       "Consul",
+       "HashiCorp",
+       "Also does health checks and configuration"
+      ]
+     },
+     {
+      "icon": "img:images/zookeeper.svg",
+      "cells": [
+       "Zookeeper",
+       "Apache",
+       "Used with Kafka and Hadoop"
+      ]
+     },
+     {
+      "icon": "img:images/kubernetes.svg",
+      "cells": [
+       "Kubernetes Service",
+       "Kubernetes",
+       "Built in; used with containers"
+      ]
+     }
+    ],
+    "rowMs": 325,
+    "freshMs": 500,
+    "logo": true,
+    "highlight": [
+     0
+    ]
+   },
+   "notes": "\"Mention this list for interview awareness. We choose Eureka because Spring Boot support is simplest.\""
+  },
+  {
+   "id": "T09",
+   "layout": "lead",
+   "kicker": "Today's Plan",
+   "title": "Four Steps",
+   "lead": "We make one new project and two small changes",
+   "figure": {
+    "type": "custom",
+    "name": "T09",
+    "props": {
+     "steps": 4,
+     "items": [
+      {
+       "name": "eureka⁠-⁠server (new)",
+       "change": "Create with the Eureka Server dependency",
+       "ico": "book"
+      },
+      {
+       "name": "product⁠-⁠service",
+       "change": "Add Eureka Discovery Client dependency and one property",
+       "ico": "package"
+      },
+      {
+       "name": "order⁠-⁠service",
+       "change": "Add Eureka Discovery Client dependency and one property",
+       "ico": "cart"
+      },
+      {
+       "name": "Browser",
+       "change": "Open the dashboard and see both services",
+       "ico": "webpage"
+      }
+     ]
+    }
+   },
+   "bare": true,
+   "figW": 1086,
+   "figH": 346,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "pointsLoop": 2.5,
+   "notes": "\"Use this slide as the progress tracker. Return to it after each section.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Eureka Server Setup",
+   "title": "One Dependency Only",
+   "lead": "Open File → New → Other → Spring Boot → Spring Starter Project → Next",
+   "points": [
+    {
+     "text": "Keep the default Spring Boot version",
+     "icon": "i3d:version"
+    },
+    {
+     "text": "Tick only Eureka Server",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "Do not add Spring Web, Spring Data JPA or MySQL Driver",
+     "icon": "i3d:ban"
+    },
+    {
+     "text": "Eureka Server brings its own web server and has no database",
+     "icon": "i3d:server"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 2,
+     "fields": [
+      [
+       "Name",
+       "eureka-server"
+      ],
+      [
+       "Type",
+       "Maven"
+      ],
+      [
+       "Java Version",
+       "21"
+      ],
+      [
+       "Packaging",
+       "Jar"
+      ],
+      [
+       "Group",
+       "com.example"
+      ],
+      [
+       "Artifact",
+       "eureka-server"
+      ],
+      [
+       "Package",
+       "com.example.eurekaserver"
+      ]
+     ],
+     "ticks": [
+      "Eureka Server",
+      "Spring Web",
+      "Spring Data JPA",
+      "MySQL Driver"
+     ]
+    }
+   },
+   "figH": 366,
+   "pointsW": 474,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "bare": true,
+   "notes": "\"Warn students not to tick extra dependencies out of habit. A MySQL Driver here would break startup because there is no datasource.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Server Structure",
+   "title": "One Class Only",
+   "lead": "The Eureka Server has no business logic\nIt only keeps the list of services",
+   "points": [
+    {
+     "text": "EurekaServerApplication.java is the only class",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "application.properties holds the configuration",
+     "icon": "i3d:wrench"
+    },
+    {
+     "text": "No entity, service or controller packages are needed",
+     "icon": "i3d:ban"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "TreeFig",
+    "props": {
+     "steps": 1,
+     "id": "t11",
+     "w": 560,
+     "rh": 46,
+     "size": 17,
+     "rows": [
+      {
+       "name": "eureka⁠-⁠server",
+       "depth": 0,
+       "kind": "project"
+      },
+      {
+       "name": "com.example.eurekaserver",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "EurekaServerApplication.java",
+       "depth": 2,
+       "kind": "java"
+      },
+      {
+       "name": "application.properties",
+       "depth": 1,
+       "kind": "props"
+      }
+     ]
+    }
+   },
+   "figH": 248,
+   "pointsW": 526,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "bare": true,
+   "notes": "\"Contrast with product-service, which had five packages. This project is deliberately tiny.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Enable Eureka Server",
+   "title": "One Annotation",
+   "lead": "Open EurekaServerApplication.java and add @EnableEurekaServer",
+   "points": [
+    {
+     "text": "Import: org.springframework.​cloud.netflix.​eureka.server.​EnableEurekaServer",
+     "icon": "i3d:download"
+    },
+    {
+     "text": "The annotation turns a normal Spring Boot app into the phone directory",
+     "icon": "i3d:book"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t12",
+     "w": 560,
+     "panes": [
+      {
+       "title": "EurekaServerApplication.java",
+       "lines": [
+        "@SpringBootApplication",
+        "@EnableEurekaServer",
+        "public class EurekaServerApplication {",
+        "",
+        "    public static void main(String[] args) {",
+        "        SpringApplication.run(",
+        "            EurekaServerApplication.class, args);",
+        "    }",
+        "}"
+       ],
+       "size": 16.5,
+       "rh": 30,
+       "rings": {
+        "1": [
+         "@EnableEurekaServer",
+         "orange"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "figH": 334,
+   "pointsW": 526,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "bare": true,
+   "notes": "\"Compare to @EnableFeignClients from last session: one annotation switches the feature on.\""
+  },
+  {
+   "id": "T13",
+   "layout": "band",
+   "kicker": "Server Configuration",
+   "title": "Port And Self-Registration",
+   "lead": "Add these properties to eureka⁠-⁠server",
+   "points": [
+    {
+     "text": "Every Eureka Server is also a client by default",
+     "icon": "i3d:plugin"
+    },
+    {
+     "text": "Without these lines, it tries to register with itself and prints errors",
+     "icon": "i3d:warn"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13",
+    "props": {
+     "steps": 3,
+     "rows": [
+      [
+       "server.port=8761",
+       "The standard port for Eureka"
+      ],
+      [
+       "register-with-eureka=false",
+       "Server does not add itself to its own list"
+      ],
+      [
+       "fetch-registry=false",
+       "Server does not download the list; it is the list"
+      ]
+     ],
+     "pane": {
+      "title": "application.properties",
+      "lines": [
+       "spring.application.name=eureka-server",
+       "server.port=8761",
+       "eureka.client.register-with-eureka=false",
+       "eureka.client.fetch-registry=false"
+      ],
+      "lang": "props",
+      "size": 16,
+      "rh": 34,
+      "marks": {
+       "2": "warm",
+       "3": "warm"
+      }
+     }
+    }
+   },
+   "figH": 262,
+   "buildS": 0.45,
+   "bare": true,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain the logic: a directory does not need to look itself up.\""
+  },
+  {
+   "id": "T14",
+   "layout": "points",
+   "kicker": "Eureka Dashboard",
+   "title": "An Empty Directory",
+   "lead": "Right-click EurekaServerApplication.java → Run As → Spring Boot App",
+   "points": [
+    {
+     "text": "Console shows Tomcat started on port 8761",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "Open `http://localhost:8761` in the browser",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "Under \"Instances currently registered with Eureka\" you see \"No instances available\"",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "The directory is empty because no service has registered yet",
+     "icon": "i3d:book"
+    },
+    {
+     "text": "Keep eureka⁠-⁠server running for the rest of the session",
+     "icon": "i3d:play"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T14",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 356,
+   "pointsW": 510,
+   "buildS": 0.5,
+   "pointsCycle": 12.5,
+   "bare": true,
+   "notes": "\"Pause on the empty list. It sets up the satisfying moment when names appear.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "Eureka Client Dependency",
+   "title": "Add Starters Steps",
+   "lead": "Add the Eureka Discovery Client to product⁠-⁠service",
+   "points": [
+    {
+     "text": "Right-click product⁠-⁠service → Spring → Add Starters",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "Search Eureka and tick Eureka Discovery Client",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Click Next, review the pom.xml changes, then Finish",
+     "icon": "i3d:version"
+    },
+    {
+     "text": "The dependency is `spring-cloud-starter-netflix-eureka-client`",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "It lets product⁠-⁠service register and send heartbeats",
+     "icon": "i3d:health"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "Starters",
+    "props": {
+     "steps": 2,
+     "id": "t15",
+     "ticks": [
+      "Eureka Discovery Client"
+     ],
+     "pane": {
+      "title": "pom.xml",
+      "lines": [
+       "<dependency>",
+       "  <groupId>org.springframework.cloud</groupId>",
+       "  <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>",
+       "</dependency>"
+      ],
+      "lang": "xml",
+      "size": 12.5,
+      "marks": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      }
+     }
+    }
+   },
+   "figH": 368,
+   "pointsW": 514,
+   "buildS": 0.5,
+   "pointsCycle": 12.5,
+   "bare": true,
+   "notes": "\"Same menu as OpenFeign last session. Remind students that Add Starters is under the Spring Tools plugin.\""
+  },
+  {
+   "id": "T16",
+   "layout": "band",
+   "kicker": "pom.xml Changes",
+   "title": "Three Parts Added",
+   "lead": "product⁠-⁠service did not use Spring Cloud before\nLike OpenFeign last session, Eclipse adds three parts",
+   "points": [
+    {
+     "text": "For red errors: right-click product⁠-⁠service → Maven → Update Project (Alt+F5)",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 2,
+     "id": "t16",
+     "w": 1070,
+     "panes": [
+      {
+       "title": "pom.xml",
+       "lines": [
+        "<!-- inside <properties> -->",
+        "<spring-cloud.version>2025.x.x</spring-cloud.version>",
+        "",
+        "<!-- inside <dependencies> -->",
+        "<dependency>",
+        "  <groupId>org.springframework.cloud</groupId>",
+        "  <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>",
+        "</dependency>"
+       ],
+       "lang": "xml",
+       "size": 12.5,
+       "w": 576,
+       "rh": 30,
+       "bands": [
+        {
+         "a": 0,
+         "b": 1,
+         "tone": "blue",
+         "label": "A"
+        },
+        {
+         "a": 3,
+         "b": 7,
+         "tone": "green",
+         "label": "B"
+        }
+       ]
+      },
+      {
+       "title": "pom.xml",
+       "lines": [
+        "<!-- after </dependencies> -->",
+        "<dependencyManagement>",
+        "  <dependencies>",
+        "    <dependency>",
+        "      <groupId>org.springframework.cloud</groupId>",
+        "      <artifactId>spring-cloud-dependencies</artifactId>",
+        "      <version>${spring-cloud.version}</version>",
+        "      <type>pom</type>",
+        "      <scope>import</scope>",
+        "    </dependency>",
+        "  </dependencies>",
+        "</dependencyManagement>"
+       ],
+       "lang": "xml",
+       "size": 12.5,
+       "w": 476,
+       "rh": 20,
+       "bands": [
+        {
+         "a": 0,
+         "b": 11,
+         "tone": "purple",
+         "label": "C"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 304,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Ask students to verify all three parts exist. Missing dependencyManagement is the usual cause of version errors.\" TR wording: Like OpenFeign in Session 3, Eclipse adds three parts."
+  },
+  {
+   "id": "T17",
+   "layout": "lead",
+   "kicker": "Client Configuration",
+   "title": "Name And Server Address",
+   "lead": "Open application.properties of product⁠-⁠service and add the last line",
+   "figure": {
+    "type": "custom",
+    "name": "T17",
+    "props": {
+     "steps": 3,
+     "rows": [
+      [
+       "spring.application.name=product-service",
+       "The name written in the directory; others find it by this name"
+      ],
+      [
+       "eureka.client.service-url.defaultZone",
+       "Address of the Eureka Server"
+      ]
+     ],
+     "pane": {
+      "title": "application.properties",
+      "lines": [
+       "spring.application.name=product-service",
+       "server.port=8081",
+       "# ... datasource and JPA properties unchanged ...",
+       "eureka.client.service-url.defaultZone=http://localhost:8761/eureka"
+      ],
+      "lang": "props",
+      "size": 16,
+      "rh": 30,
+      "marks": {
+       "3": "blue"
+      }
+     }
+    }
+   },
+   "bare": true,
+   "figW": 1086,
+   "figH": 352,
+   "leadW": 1060,
+   "buildS": 0.45,
+   "notes": "\"Look back at Session 3 where we said the name matters in Session 4. This is that moment.\""
+  },
+  {
+   "id": "T17-B",
+   "layout": "points",
+   "kicker": "Client Configuration",
+   "title": "Name And Server Address",
+   "points": [
+    {
+     "text": "No annotation is needed on the main class; the dependency is enough",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "The service registers automatically when it starts",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "This is why `spring.application.name` existed from the start",
+     "icon": "i3d:tag"
+    },
+    {
+     "text": "It is the service's name in the directory",
+     "icon": "i3d:book"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 340,
+   "pointsW": 490,
+   "buildS": 0.45,
+   "pointsCycle": 10.0,
+   "notes": "\"Look back at Session 3 where we said the name matters in Session 4. This is that moment.\""
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "Register product⁠-⁠service",
+   "title": "Check The Console",
+   "lead": "Restart product⁠-⁠service: Terminate, then Run As → Spring Boot App",
+   "points": [
+    {
+     "text": "The Console shows: Registering application PRODUCT-SERVICE with eureka with status UP",
+     "icon": "i3d:terminal"
+    },
+    {
+     "text": "Refresh `http://localhost:8761`",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "PRODUCT-SERVICE appears in the list",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T18",
+    "props": {
+     "steps": 2,
+     "line": "Registering application PRODUCT-SERVICE with eureka with status UP",
+     "rows": [
+      [
+       "PRODUCT-SERVICE",
+       "UP (1) – product⁠-⁠service:8081"
+      ]
+     ]
+    }
+   },
+   "figH": 336,
+   "pointsW": 480,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "bare": true,
+   "notes": "\"Celebrate the first registration. Let students refresh and see their own service listed.\""
+  },
+  {
+   "id": "T19",
+   "layout": "points",
+   "kicker": "order⁠-⁠service Dependency",
+   "title": "One New Dependency",
+   "lead": "Add the same client dependency to order⁠-⁠service",
+   "points": [
+    {
+     "text": "Right-click order⁠-⁠service → Spring → Add Starters",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "Tick Eureka Discovery Client; keep OpenFeign ticked",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "Click Next, then Finish",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "order⁠-⁠service already has the Spring Cloud version and dependencyManagement from last session",
+     "icon": "i3d:version"
+    },
+    {
+     "text": "So only one new dependency is added",
+     "icon": "i3d:package"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "Starters",
+    "props": {
+     "steps": 2,
+     "id": "t19",
+     "ticks": [
+      "OpenFeign",
+      "Eureka Discovery Client"
+     ],
+     "pane": {
+      "title": "pom.xml",
+      "lines": [
+       "<dependency>",
+       "  <groupId>org.springframework.cloud</groupId>",
+       "  <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>",
+       "</dependency>"
+      ],
+      "lang": "xml",
+      "size": 12.5,
+      "marks": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      }
+     }
+    }
+   },
+   "figH": 372,
+   "pointsW": 514,
+   "buildS": 0.5,
+   "pointsCycle": 12.5,
+   "bare": true,
+   "notes": "\"Contrast with product-service, where three parts were added. Here only one is, because Spring Cloud was already set up.\" TR wording: order-service already has the Spring Cloud version and dependencyManagement from Session 3, so only one new dependency is added."
+  },
+  {
+   "id": "T20",
+   "layout": "band",
+   "kicker": "order⁠-⁠service Configuration",
+   "title": "Same Last Line",
+   "lead": "Add the same last line to application.properties of order⁠-⁠service",
+   "points": [
+    {
+     "text": "Restart order⁠-⁠service",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Console shows: Registering application ORDER-SERVICE with eureka with status UP",
+     "icon": "i3d:terminal"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T20",
+    "props": {
+     "steps": 2,
+     "line": "Registering application ORDER-SERVICE with eureka with status UP",
+     "pane": {
+      "title": "application.properties",
+      "lines": [
+       "spring.application.name=order-service",
+       "server.port=8082",
+       "# ... datasource and JPA properties unchanged ...",
+       "eureka.client.service-url.defaultZone=http://localhost:8761/eureka"
+      ],
+      "lang": "props",
+      "size": 17,
+      "rh": 32,
+      "marks": {
+       "3": "blue"
+      }
+     }
+    }
+   },
+   "figH": 288,
+   "buildS": 0.5,
+   "bare": true,
+   "pointsCycle": 5.0,
+   "notes": "\"Emphasise that the configuration is identical in both services. Only the name and port differ.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Registered Services",
+   "title": "Both Names In The Directory",
+   "lead": "Refresh http://localhost:8761\nUnder \"Instances currently registered with Eureka\" you see both services",
+   "points": [
+    {
+     "text": "Both services wrote their names and addresses in the directory",
+     "icon": "i3d:pen"
+    },
+    {
+     "text": "If a service is missing, wait 30 seconds and refresh; registration is not instant",
+     "icon": "i3d:hourglass"
+    },
+    {
+     "text": "Eureka shows names in capital letters; the real name is still product⁠-⁠service",
+     "icon": "i3d:tag"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T21",
+    "props": {
+     "steps": 2,
+     "rows": [
+      [
+       "ORDER-SERVICE",
+       "UP (1) – order⁠-⁠service:8082"
+      ],
+      [
+       "PRODUCT-SERVICE",
+       "UP (1) – product⁠-⁠service:8081"
+      ]
+     ]
+    }
+   },
+   "figH": 308,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "bare": true,
+   "notes": "\"Ask students to read the address in each row aloud. Reassure them the capitals are only a display choice.\""
+  },
+  {
+   "id": "T22",
+   "layout": "points",
+   "kicker": "Order API Check",
+   "title": "Same Result, Same URL",
+   "lead": "Send POST http://localhost:8082/orders with the body { \"productId\": 1, \"quantity\": 1 }",
+   "points": [
+    {
+     "text": "It works exactly as before",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "Why? The Feign client still has `url = \"http://localhost:8081\"`",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "order⁠-⁠service is registered in Eureka but is not yet using Eureka to find product⁠-⁠service",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "We fix that in next session",
+     "icon": "i3d:calendar"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T22",
+    "props": {
+     "steps": 2,
+     "req": [
+      "{ \"productId\": 1, \"quantity\": 1 }"
+     ]
+    }
+   },
+   "figH": 352,
+   "pointsW": 520,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "bare": true,
+   "notes": "\"Many students expect the call to change already. Clarify that registering is only step 1.\""
+  },
+  {
+   "id": "T23",
+   "layout": "points",
+   "kicker": "Heartbeat Test",
+   "title": "Service Disappears",
+   "lead": "Stop product⁠-⁠service and watch the dashboard",
+   "points": [
+    {
+     "text": "Wait about 60 to 90 seconds and refresh",
+     "icon": "i3d:hourglass"
+    },
+    {
+     "text": "PRODUCT-SERVICE disappears because heartbeats stopped",
+     "icon": "i3d:health"
+    },
+    {
+     "text": "A red message may appear: \"EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP...\"",
+     "icon": "i3d:alert"
+    },
+    {
+     "text": "This is self-preservation mode, a safety feature that is normal on a laptop; ignore it for now",
+     "icon": "i3d:shield"
+    },
+    {
+     "text": "Start product⁠-⁠service again",
+     "icon": "i3d:play"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T23",
+    "props": {
+     "steps": 2,
+     "rows": [
+      [
+       "ORDER-SERVICE",
+       "UP (1) – order⁠-⁠service:8082"
+      ],
+      [
+       "PRODUCT-SERVICE",
+       "UP (1) – product⁠-⁠service:8081"
+      ]
+     ],
+     "message": "EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP..."
+    }
+   },
+   "figH": 408,
+   "pointsW": 546,
+   "buildS": 0.5,
+   "pointsCycle": 12.5,
+   "bare": true,
+   "notes": "\"Tie back to the third step of discovery: heartbeat. This is the proof it works.\""
+  },
+  {
+   "id": "T24",
+   "layout": "band",
+   "kicker": "Start Order",
+   "title": "Directory First",
+   "lead": "From now on, start the services in this order",
+   "points": [
+    {
+     "text": "Tip: use the Boot Dashboard (Window → Show View → Other → Spring → Boot Dashboard) to start and stop all apps in one place",
+     "icon": "i3d:dashboard"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T24",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "name": "eureka⁠-⁠server",
+       "port": "8761",
+       "why": "The directory must be ready first",
+       "ico": "book"
+      },
+      {
+       "name": "product⁠-⁠service",
+       "port": "8081",
+       "why": "Registers itself",
+       "ico": "package"
+      },
+      {
+       "name": "order⁠-⁠service",
+       "port": "8082",
+       "why": "Registers itself and, from Part 2, looks up product⁠-⁠service",
+       "ico": "cart"
+      }
+     ]
+    }
+   },
+   "figH": 278,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Show the Boot Dashboard live if time permits. It saves several minutes during the later sessions.\""
+  },
+  {
+   "id": "T25",
+   "layout": "table",
+   "kicker": "Troubleshooting Eureka",
+   "title": "Six Frequent Errors",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Error",
+      "icon": "i3d:warn",
+      "weight": 1.15
+     },
+     {
+      "label": "What happens",
+      "icon": "i3d:search",
+      "weight": 1.2
+     },
+     {
+      "label": "Fix",
+      "icon": "i3d:wrench",
+      "weight": 1.4
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:tag",
+      "cells": [
+       "`spring.application.name` missing",
+       "Service shows as UNKNOWN",
+       "Add the name in application.properties"
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "Wrong defaultZone URL",
+       "\"Cannot execute request on any known server\"",
+       "Use exactly `http://localhost:8761/eureka`"
+      ]
+     },
+     {
+      "icon": "i3d:server",
+      "cells": [
+       "eureka⁠-⁠server not running",
+       "Same error as above",
+       "Start eureka⁠-⁠server first"
+      ]
+     },
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "`@EnableEurekaServer` cannot be resolved",
+       "Eureka Server dependency missing",
+       "Create the project with the Eureka Server dependency"
+      ]
+     },
+     {
+      "icon": "i3d:dashboard",
+      "cells": [
+       "Service not in dashboard",
+       "Registration takes time",
+       "Wait 30 seconds and refresh"
+      ]
+     },
+     {
+      "icon": "i3d:doc",
+      "cells": [
+       "Red errors in pom.xml after Add Starters",
+       "Dependencies not downloaded",
+       "Maven → Update Project (Alt+F5)"
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Use as a reference. The first two account for most student problems.\""
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "1. Recap & the Hardcoded Address Problem: Fixed URLs break when ports, machines or copies change 2. Service Discovery & Eureka Concepts: A registry works like a phone directory with three steps: register, discover, heartbeat 3. Creating the Eureka Server: A separate Spring Boot app on port 8761 with @EnableEurekaServer and a dashboard 4. Registering the Services: Add the Eureka Discovery Client and the defaultZone property; services register by spring.application.name 5. Dashboard, Testing & Wrap-up: Start order is eureka-server, product-service, order-service; the Feign call still uses the hardcoded URL"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Load Balancing",
+   "size": 64
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
