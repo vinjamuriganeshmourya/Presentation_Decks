@@ -1,0 +1,1817 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Service Communication with Feign",
+  "course": "Java Microservices",
+  "htmlName": "service-communication-with-feign",
+  "previous": {
+   "title": "Service-to-Service Communication (RestTemplate)",
+   "items": [
+    "Service-to-Service Communication",
+    "Calling Another Service in Spring",
+    "Project Design & Databases",
+    "Building product-service",
+    "Building order-service & Calling with RestTemplate"
+   ]
+  },
+  "agenda": [
+   "Recap & Why Feign",
+   "Feign Client Concepts",
+   "Setting Up Feign",
+   "Creating & Using the Feign Client",
+   "The Hardcoded URL Problem & Wrap-up"
+  ],
+  "next": "Service Discovery with Eureka"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "TR title line: Session 4 : Service Communication with Feign"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 3 Part 1 : Service-to-Service Communication (RestTemplate). 1. Service-to-Service Communication: One microservice calls another over HTTP, like a waiter asking the kitchen 2. Calling Another Service in Spring: RestTemplate, Feign, WebClient and RestClient; getForObject() 3. Project Design & Databases: Layers controller → service → repository → entity; product_db and order_db 4. Building product-service: Entity, repository, DTO, service and controller expose GET /products/{id} on 8081 5. Building order-service & Calling with RestTemplate: A RestTemplate bean and getForObject() fetch product data; a stopped service makes the call fail"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "1. Recap & Why Feign: Where we stopped; drawbacks of RestTemplate 2. Feign Client Concepts: Definition; how Feign works; RestTemplate vs Feign 3. Setting Up Feign: OpenFeign dependency; pom.xml changes; @EnableFeignClients; client package 4. Creating & Using the Feign Client: ProductClient interface; updating OrderService; run & test 5. The Hardcoded URL Problem & Wrap-up: Why a fixed URL breaks; common errors; what's next"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1
+  },
+  {
+   "id": "T01",
+   "layout": "table",
+   "kicker": "Session Overview",
+   "title": "Replace RestTemplate With Feign",
+   "lead": "In Part 1, we built two services and connected them using RestTemplate\nToday we replace RestTemplate in order-service with Feign Client\nThe result is the same, with much cleaner code",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Service",
+      "icon": "i3d:server",
+      "weight": 1
+     },
+     {
+      "label": "Port",
+      "icon": "i3d:plugin",
+      "weight": 0.5
+     },
+     {
+      "label": "Database",
+      "icon": "i3d:database",
+      "weight": 0.9
+     },
+     {
+      "label": "API",
+      "icon": "i3d:api",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "product-service",
+       "8081",
+       "product_db",
+       "`GET /products/{id}`"
+      ]
+     },
+     {
+      "icon": "i3d:cart",
+      "cells": [
+       "order-service",
+       "8082",
+       "order_db",
+       "`POST /orders`"
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"Recap Part 1 in one minute. Show the two RestTemplate lines and tell students we will replace them with a single line today. Session 3, Part 2.\""
+  },
+  {
+   "id": "T01-B",
+   "layout": "lead",
+   "kicker": "Session Overview",
+   "title": "Replace RestTemplate With Feign",
+   "figure": {
+    "type": "custom",
+    "name": "T01B",
+    "props": {
+     "steps": 2,
+     "pane": {
+      "title": "OrderService.java",
+      "lines": [
+       "String url = \"http://localhost:8081/products/\" + request.getProductId();",
+       "ProductResponse product = restTemplate.getForObject(url, ProductResponse.class);"
+      ],
+      "size": 16
+     }
+    }
+   },
+   "figW": 1110,
+   "figH": 370,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "notes": "\"Recap Part 1 in one minute. Show the two RestTemplate lines and tell students we will replace them with a single line today. Session 3, Part 2.\""
+  },
+  {
+   "id": "T02",
+   "layout": "table",
+   "kicker": "RestTemplate Drawbacks",
+   "title": "Five Pain Points",
+   "lead": "RestTemplate works, but it adds repetitive and error-prone code",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Problem",
+      "icon": "i3d:warn",
+      "weight": 1
+     },
+     {
+      "label": "Why it matters",
+      "icon": "i3d:target",
+      "weight": 1.2
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "URL built by hand with +",
+       "Easy to make mistakes; a missing / breaks the call"
+      ]
+     },
+     {
+      "icon": "i3d:object",
+      "cells": [
+       "`ProductResponse.class` passed every time",
+       "Extra code in every call"
+      ]
+     },
+     {
+      "icon": "i3d:wrench",
+      "cells": [
+       "Separate RestTemplateConfig class",
+       "One more class to maintain"
+      ]
+     },
+     {
+      "icon": "i3d:merge",
+      "cells": [
+       "HTTP details mixed with business logic",
+       "OrderService should focus on orders, not URLs"
+      ]
+     },
+     {
+      "icon": "i3d:replica",
+      "cells": [
+       "10 APIs in product-service",
+       "Similar code written 10 times"
+      ]
+     }
+    ],
+    "rowMs": 260,
+    "freshMs": 500
+   },
+   "notes": "\"Ask students which of these they noticed while coding Part 1. End with: today we solve all five with Feign Client.\""
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Feign Client Defined",
+   "title": "Call Services With An Interface",
+   "lead": "Feign Client (Spring Cloud OpenFeign) lets you call another service by writing only a Java interface",
+   "points": [
+    {
+     "text": "You write an interface with a few annotations: `@FeignClient` and `@GetMapping`",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "At runtime, Spring creates the implementing class and writes the HTTP code",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "Calling another service then looks like a normal Java method call",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "Feign was first made by Netflix; Spring Cloud adopted it as OpenFeign",
+     "icon": "i3d:stamp"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 3,
+     "pane": {
+      "title": "OrderService.java",
+      "lines": [
+       "ProductResponse product = productClient.getProduct(1L);"
+      ],
+      "size": 14.5
+     }
+    }
+   },
+   "figH": 370,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 10.0,
+   "notes": "\"Say the key phrase: describe the API, do not call it. Interview hook: ask what Feign generates at runtime.\""
+  },
+  {
+   "id": "T04",
+   "layout": "lead",
+   "kicker": "Feign Analogy",
+   "title": "Saved Contact Vs Manual Dialling",
+   "lead": "Compare the two tools using a phone",
+   "figure": {
+    "type": "custom",
+    "name": "T04",
+    "props": {
+     "steps": 4,
+     "items": [
+      {
+       "name": "RestTemplate",
+       "says": [
+        "Dial the full number by hand every time you call",
+        "You must remember and type the whole number; one wrong digit means a wrong call"
+       ]
+      },
+      {
+       "name": "Feign Client",
+       "says": [
+        "Save the number in contacts once, then tap \"Product Service\"",
+        "The phone remembers it for you; no typing, no mistakes"
+       ]
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 386,
+   "leadW": 1060,
+   "buildS": 0.3,
+   "pointsLoop": 2.5,
+   "notes": "\"Link back to the hand-dialling analogy for RestTemplate from Part 1.\""
+  },
+  {
+   "id": "T04-AN",
+   "layout": "analogy",
+   "label": "Analogy: A saved contact, tapped",
+   "kicker": "Feign Analogy",
+   "title": "Saved Contact Vs Manual Dialling",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T04Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T04Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: Saving a friend's number in your contacts means you never type the digits again. In the same way, Feign stores the service address and API path once in the interface, so you only call a method. \"Link back to the hand-dialling analogy for RestTemplate from Part 1.\""
+  },
+  {
+   "id": "T05",
+   "layout": "points",
+   "kicker": "Feign Mechanism",
+   "title": "Interface To Generated Class",
+   "lead": "Spring turns the interface into a working client in three steps",
+   "points": [
+    {
+     "text": "You describe the other service's API in an interface",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Spring generates the implementation at runtime; you never see or write it",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "You inject the interface and call its method",
+     "icon": "i3d:play"
+    },
+    {
+     "text": "Behind the call, the generated class sends GET http://localhost:8081/products/{id}",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "It converts the JSON reply into a ProductResponse and returns it",
+     "icon": "i3d:object"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 392,
+   "pointsW": 460,
+   "buildS": 0.45,
+   "pointsCycle": 12.5,
+   "notes": "\"Emphasise that students write only the left side. Feign builds the dotted box on the right.\""
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Feign In Practice",
+   "title": "Why Teams Choose It",
+   "lead": "Feign is very popular in Spring microservice projects",
+   "points": [
+    {
+     "text": "Netflix created it to make thousands of service calls simple",
+     "icon": "i3d:bolt"
+    },
+    {
+     "text": "Banking, e-commerce and food delivery companies use it",
+     "icon": "i3d:bank"
+    },
+    {
+     "text": "A service may call 5 to 10 others, and Feign keeps that code short",
+     "icon": "i3d:doc"
+    },
+    {
+     "text": "It works smoothly with Eureka and Load Balancing in a later session",
+     "icon": "i3d:link"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 5
+    }
+   },
+   "figH": 406,
+   "pointsW": 420,
+   "buildS": 0.23,
+   "pointsCycle": 10.0,
+   "notes": "\"Say that Feign becomes more valuable as services grow. Mention Session 4 as the reason it pairs well with Spring Cloud.\" TR wording: It works smoothly with Eureka and Load Balancing in Session 4."
+  },
+  {
+   "id": "T07",
+   "layout": "band",
+   "kicker": "Code Comparison",
+   "title": "RestTemplate Vs Feign",
+   "lead": "The same task written both ways",
+   "points": [
+    {
+     "text": "Two lines become one",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "No URL building and no .class argument",
+     "icon": "i3d:ban"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T07",
+    "props": {
+     "steps": 2,
+     "a": {
+      "title": "OrderService.java",
+      "lines": [
+       "// RestTemplate (Part 1)",
+       "String url = \"http://localhost:8081/products/\" + request.getProductId();",
+       "ProductResponse product = restTemplate.getForObject(url, ProductResponse.class);"
+      ],
+      "size": 15.5
+     },
+     "b": {
+      "title": "OrderService.java",
+      "lines": [
+       "// Feign Client (today)",
+       "ProductResponse product = productClient.getProduct(request.getProductId());"
+      ],
+      "size": 15.5,
+      "marks": {
+       "1": "blue"
+      }
+     }
+    }
+   },
+   "figH": 276,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Let the size difference speak for itself. Pause for a few seconds before moving on.\""
+  },
+  {
+   "id": "T08",
+   "layout": "table",
+   "kicker": "RestTemplate Vs Feign",
+   "title": "Eight Differences",
+   "lead": "The tools differ in how you write calls, what you configure and what you add",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Point",
+      "icon": "i3d:list",
+      "weight": 1
+     },
+     {
+      "label": "RestTemplate",
+      "icon": "i3d:phone",
+      "weight": 1.3
+     },
+     {
+      "label": "Feign Client",
+      "icon": "i3d:plugin",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "How you write it",
+       "HTTP call by hand",
+       {
+        "text": "Interface only",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "URL",
+       "Built with + in every call",
+       {
+        "text": "Written once in the interface",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:object",
+      "cells": [
+       "Response type",
+       "Pass ProductResponse.class every time",
+       {
+        "text": "Method return type is enough",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:wrench",
+      "cells": [
+       "Config class",
+       "Needed (@Bean RestTemplate)",
+       {
+        "text": "Not needed",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "Extra dependency",
+       "No (part of Spring Web)",
+       {
+        "text": "Yes: OpenFeign (Spring Cloud)",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:tag",
+      "cells": [
+       "Main class annotation",
+       "No",
+       {
+        "text": "Yes: @EnableFeignClients",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:eye",
+      "cells": [
+       "Code looks like",
+       "An HTTP request",
+       {
+        "text": "A normal method call",
+        "tone": "customer"
+       }
+      ]
+     },
+     {
+      "icon": "i3d:target",
+      "cells": [
+       "Best for",
+       "Simple or older projects, few calls",
+       {
+        "text": "Microservices with many calls",
+        "tone": "customer"
+       }
+      ]
+     }
+    ],
+    "rowMs": 162,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Note the two things Feign adds (a dependency and an annotation) versus what it removes (config bean, URL building). Interview hook: ask when RestTemplate is still fine.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "OpenFeign Dependency",
+   "title": "Part Of Spring Cloud",
+   "lead": "Feign is not part of Spring Web\nIt belongs to Spring Cloud, a set of tools built for microservices",
+   "points": [
+    {
+     "text": "Dependency: OpenFeign (spring-cloud-starter-openfeign)",
+     "icon": "i3d:package"
+    },
+    {
+     "text": "Gives us `@FeignClient` and `@EnableFeignClients`",
+     "icon": "i3d:tag"
+    },
+    {
+     "text": "Add it only to order-service, because it is the service that calls another",
+     "icon": "i3d:cart"
+    },
+    {
+     "text": "product-service does not change today",
+     "icon": "i3d:check"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 360,
+   "pointsW": 460,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "notes": "\"Ask students which of the two services needs the dependency and why.\""
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Add Starters",
+   "title": "Eclipse Steps",
+   "lead": "Add OpenFeign using the Spring Tools menu",
+   "points": [
+    {
+     "text": "Right-click the order-service project in Package Explorer",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "Click Spring → Add Starters",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "Search for OpenFeign and tick it",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Click Next to compare the old and new pom.xml",
+     "icon": "i3d:version"
+    },
+    {
+     "text": "Click Finish and wait for the download to complete",
+     "icon": "i3d:download"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 2,
+     "new": {
+      "title": "New pom.xml",
+      "lines": [
+       "<dependency>",
+       "  <groupId>org.springframework.cloud</groupId>",
+       "  <artifactId>spring-cloud-starter-openfeign</artifactId>",
+       "</dependency>"
+      ],
+      "lang": "xml",
+      "size": 12.5
+     }
+    }
+   },
+   "figH": 404,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 12.5,
+   "notes": "\"Wait for the bottom-right progress bar to finish before the next step.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "pom.xml Changes",
+   "title": "Version And Dependency",
+   "lead": "Eclipse adds three parts to pom.xml\nThe first two are shown here",
+   "points": [
+    {
+     "text": "Part A: the Spring Cloud version inside properties",
+     "icon": "i3d:version"
+    },
+    {
+     "text": "Part B: the OpenFeign dependency inside dependencies",
+     "icon": "i3d:package"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t11",
+     "w": 666,
+     "panes": [
+      {
+       "title": "pom.xml",
+       "lines": [
+        "<!-- Part A: inside <properties> -->",
+        "<spring-cloud.version>2025.x.x</spring-cloud.version>",
+        "",
+        "<!-- Part B: inside <dependencies> -->",
+        "<dependency>",
+        "  <groupId>org.springframework.cloud</groupId>",
+        "  <artifactId>spring-cloud-starter-openfeign</artifactId>",
+        "</dependency>"
+       ],
+       "lang": "xml",
+       "size": 17,
+       "bands": [
+        {
+         "a": 0,
+         "b": 1,
+         "tone": "blue",
+         "label": "Part A"
+        },
+        {
+         "a": 3,
+         "b": 7,
+         "tone": "green",
+         "label": "Part B"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 264,
+   "pointsW": 420,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "bare": true,
+   "notes": "\"Do not ask students to type this. Eclipse writes it. We only read it.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Spring Cloud BOM",
+   "title": "Matching Versions",
+   "lead": "Part C is a version manager placed after the dependencies block",
+   "points": [
+    {
+     "text": "Each Spring Boot version works with one matching Spring Cloud version",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "Eclipse picks the correct one; do not change it by hand",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "Red errors: right-click order-service → Maven → Update Project (Alt+F5) → OK",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "No Add Starters option? Check that the Spring Tools plugin is installed",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12",
+    "props": {
+     "steps": 2,
+     "a": {
+      "title": "pom.xml",
+      "lines": [
+       "<spring-cloud.version>2025.x.x</spring-cloud.version>"
+      ],
+      "lang": "xml",
+      "size": 13.5,
+      "marks": {
+       "0": "blue"
+      }
+     },
+     "c": {
+      "title": "pom.xml",
+      "lines": [
+       "<dependencyManagement>",
+       "  <dependencies>",
+       "    <dependency>",
+       "      <groupId>org.springframework.cloud</groupId>",
+       "      <artifactId>spring-cloud-dependencies</artifactId>",
+       "      <version>${spring-cloud.version}</version>",
+       "      <type>pom</type>",
+       "      <scope>import</scope>",
+       "    </dependency>",
+       "  </dependencies>",
+       "</dependencyManagement>"
+      ],
+      "lang": "xml",
+      "size": 13.5,
+      "marks": {
+       "5": "blue"
+      }
+     }
+    }
+   },
+   "figH": 410,
+   "pointsW": 440,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "notes": "\"Explain BOM simply: a list that keeps all Spring Cloud versions in step. Fallback if Add Starters is missing: create a temporary starter project with OpenFeign and copy these three parts.\" TR wording: No Add Starters option? Check that the Spring Tools plugin from Session 1 is installed."
+  },
+  {
+   "id": "T13",
+   "layout": "points",
+   "kicker": "Enable Feign",
+   "title": "One Annotation",
+   "lead": "Open OrderServiceApplication.java and add @EnableFeignClients",
+   "points": [
+    {
+     "text": "It tells Spring to look for interfaces marked `@FeignClient` and create their implementations",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Without it, Spring ignores the Feign interfaces and the app fails to start",
+     "icon": "i3d:warn"
+    },
+    {
+     "text": "Import: org.springframework.​cloud.openfeign.​EnableFeignClients",
+     "icon": "i3d:download"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t13",
+     "w": 560,
+     "panes": [
+      {
+       "title": "OrderServiceApplication.java",
+       "lines": [
+        "@SpringBootApplication",
+        "@EnableFeignClients",
+        "public class OrderServiceApplication {",
+        "",
+        "    public static void main(String[] args) {",
+        "        SpringApplication.run(",
+        "            OrderServiceApplication.class, args);",
+        "    }",
+        "}"
+       ],
+       "size": 16.5,
+       "rh": 30,
+       "rings": {
+        "1": [
+         "@EnableFeignClients",
+         "orange"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "figH": 334,
+   "pointsW": 526,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "bare": true,
+   "notes": "\"Say this is the on-switch. Interview hook: ask what happens if it is missing (No qualifying bean of type ProductClient).\""
+  },
+  {
+   "id": "T14",
+   "layout": "points",
+   "kicker": "Client Package",
+   "title": "Where Feign Interfaces Live",
+   "lead": "Feign clients get their own package because they are the classes that talk to other services",
+   "points": [
+    {
+     "text": "Create `com.example.orderservice.client`",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "ProductClient.java is new (Feign interface)",
+     "icon": "i3d:plus"
+    },
+    {
+     "text": "RestTemplateConfig.java in config will be deleted",
+     "icon": "i3d:trash"
+    },
+    {
+     "text": "OrderService.java in service will be updated",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "TreeFig",
+    "props": {
+     "steps": 1,
+     "id": "t14",
+     "w": 626,
+     "rh": 31,
+     "rows": [
+      {
+       "name": "com.example.orderservice",
+       "depth": 0,
+       "kind": "package"
+      },
+      {
+       "name": "client",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "ProductClient.java",
+       "depth": 2,
+       "kind": "java",
+       "tag": [
+        "NEW",
+        "green"
+       ]
+      },
+      {
+       "name": "config",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "RestTemplateConfig.java",
+       "depth": 2,
+       "kind": "java",
+       "tag": [
+        "DELETED",
+        "red"
+       ]
+      },
+      {
+       "name": "controller",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "dto",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "entity",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "repository",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "service",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "OrderService.java",
+       "depth": 2,
+       "kind": "java",
+       "tag": [
+        "UPDATED",
+        "blue"
+       ]
+      }
+     ]
+    }
+   },
+   "figH": 405,
+   "pointsW": 460,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "bare": true,
+   "notes": "\"Show the tree with the three changes marked. Everything else stays the same.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4
+  },
+  {
+   "id": "T15",
+   "layout": "band",
+   "kicker": "ProductClient",
+   "title": "The Feign Interface",
+   "lead": "Right-click the client package → New → Interface → Name: ProductClient",
+   "points": [
+    {
+     "text": "Imports: FeignClient, GetMapping, PathVariable and ProductResponse",
+     "icon": "i3d:download"
+    },
+    {
+     "text": "Use Ctrl+Shift+O to add them",
+     "icon": "i3d:bolt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t15",
+     "w": 840,
+     "panes": [
+      {
+       "title": "ProductClient.java",
+       "lines": [
+        "@FeignClient(name = \"product-service\", url = \"http://localhost:8081\")",
+        "public interface ProductClient {",
+        "",
+        "    @GetMapping(\"/products/{id}\")",
+        "    ProductResponse getProduct(@PathVariable(\"id\") Long id);",
+        "}"
+       ],
+       "size": 18,
+       "marks": {
+        "0": "blue",
+        "3": "blue",
+        "4": "blue"
+       }
+      }
+     ]
+    }
+   },
+   "figH": 244,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Type this live with students. There is no method body, which is the surprising part.\""
+  },
+  {
+   "id": "T16",
+   "layout": "band",
+   "kicker": "Feign Client Explained",
+   "title": "Annotation Meanings",
+   "lead": "Each part of the interface has one job",
+   "points": [],
+   "figure": {
+    "type": "custom",
+    "name": "T16",
+    "props": {
+     "steps": 2,
+     "rows": [
+      [
+       "@FeignClient",
+       "This interface is a client for another service"
+      ],
+      [
+       "name = \"product-service\"",
+       "Name of the client; same as product-service's spring.application.name (important in a later session)"
+      ],
+      [
+       "url = \"http://localhost:8081\"",
+       "Where product-service is running"
+      ],
+      [
+       "@GetMapping(\"/products/{id}\")",
+       "Send a GET request to /products/{id}"
+      ],
+      [
+       "@PathVariable(\"id\") Long id",
+       "Put the value of id into {id} in the URL"
+      ],
+      [
+       "Return type ProductResponse",
+       "Feign converts the JSON reply into this object"
+      ],
+      [
+       "No method body",
+       "Spring creates the code"
+      ]
+     ],
+     "pane": {
+      "title": "ProductClient.java",
+      "lines": [
+       "@FeignClient(",
+       "    name = \"product-service\",",
+       "    url = \"http://localhost:8081\")",
+       "public interface ProductClient {",
+       "    @GetMapping(\"/products/{id}\")",
+       "    ProductResponse getProduct(",
+       "        @PathVariable(\"id\") Long id);",
+       "}"
+      ],
+      "size": 16,
+      "rh": 41,
+      "nums": {
+       "0": [
+        1
+       ],
+       "1": [
+        2
+       ],
+       "2": [
+        3
+       ],
+       "4": [
+        4
+       ],
+       "5": [
+        6
+       ],
+       "6": [
+        5,
+        7
+       ]
+      }
+     }
+    }
+   },
+   "figH": 416,
+   "buildS": 0.5,
+   "notes": "\"Mention that name will matter in Session 4. Tip: always write the name inside @PathVariable(\"id\"); otherwise the app can fail with 'PathVariable annotation was empty'.\" TR wording: Name of the client; same as product-service's spring.application.name (important in Session 4)"
+  },
+  {
+   "id": "T17",
+   "layout": "lead",
+   "kicker": "Mirror Of The API",
+   "title": "Controller Vs Client",
+   "lead": "The Feign client is a mirror of the API it calls\nIf you can read the controller, you can write the client",
+   "figure": {
+    "type": "custom",
+    "name": "T17",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "a": [
+        "@RequestMapping(\"/products\")",
+        "@GetMapping(\"/{id}\")"
+       ],
+       "b": [
+        "@GetMapping(\"/products/{id}\")"
+       ]
+      },
+      {
+       "a": [
+        "public ProductResponse"
+       ],
+       "b": [
+        "ProductResponse"
+       ]
+      },
+      {
+       "a": [
+        "getProduct(@PathVariable(\"id\") Long id) { ... }"
+       ],
+       "b": [
+        "getProduct(@PathVariable(\"id\") Long id);"
+       ]
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 302,
+   "leadW": 1060,
+   "buildS": 0.45,
+   "notes": "\"Ask students to match each controller line with its client line. This builds the mental model for later sessions.\""
+  },
+  {
+   "id": "T18",
+   "layout": "points",
+   "kicker": "Update OrderService",
+   "title": "Three Changes",
+   "lead": "Open service/OrderService.java and make three changes",
+   "points": [
+    {
+     "text": "Replace the field RestTemplate restTemplate with ProductClient productClient",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Delete the old constructor and use Source → Generate Constructor using Fields → Select All",
+     "icon": "i3d:cubes"
+    },
+    {
+     "text": "Replace the two RestTemplate lines with one Feign line",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "Press Ctrl+Shift+O to remove the unused RestTemplate import",
+     "icon": "i3d:trash"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 1,
+     "id": "t18",
+     "w": 566,
+     "panes": [
+      {
+       "title": "OrderService.java",
+       "lines": [
+        "private final RestTemplate restTemplate;",
+        "",
+        "public OrderService(OrderRepository orderRepository,",
+        "                    RestTemplate restTemplate) {",
+        "    this.orderRepository = orderRepository;",
+        "    this.restTemplate = restTemplate;",
+        "}",
+        "",
+        "    String url = \"http://localhost:8081/products/\"",
+        "        + request.getProductId();",
+        "    ProductResponse product =",
+        "        restTemplate.getForObject(url, ProductResponse.class);"
+       ],
+       "size": 13.5,
+       "marks": {
+        "0": "blue",
+        "2": "blue",
+        "3": "blue",
+        "4": "blue",
+        "5": "blue",
+        "6": "blue",
+        "8": "blue",
+        "9": "blue",
+        "10": "blue",
+        "11": "blue"
+       },
+       "nums": {
+        "0": [
+         1
+        ],
+        "2": [
+         2
+        ],
+        "8": [
+         3
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "figH": 340,
+   "pointsW": 480,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "notes": "\"Do the three edits live in order. Stress that only the call changes; the rest of the method stays.\""
+  },
+  {
+   "id": "T19",
+   "layout": "band",
+   "kicker": "OrderService Final Code",
+   "title": "Feign Version",
+   "lead": "The completed class uses ProductClient",
+   "points": [],
+   "figure": {
+    "type": "custom",
+    "name": "CodeFig",
+    "props": {
+     "steps": 2,
+     "id": "t19",
+     "w": 1070,
+     "panes": [
+      {
+       "title": "OrderService.java",
+       "lines": [
+        "@Service",
+        "public class OrderService {",
+        "",
+        "    private final OrderRepository orderRepository;",
+        "    private final ProductClient productClient;",
+        "",
+        "    public OrderService(",
+        "            OrderRepository orderRepository,",
+        "            ProductClient productClient) {",
+        "        this.orderRepository = orderRepository;",
+        "        this.productClient = productClient;",
+        "    }"
+       ],
+       "w": 440,
+       "size": 13
+      },
+      {
+       "title": "OrderService.java",
+       "lines": [
+        "    public OrderResponse placeOrder(OrderRequest request) {",
+        "        // 1. Call product-service using Feign",
+        "        ProductResponse product =",
+        "            productClient.getProduct(request.getProductId());",
+        "        // 2. Calculate the total price",
+        "        double totalPrice = product.getPrice() * request.getQuantity();",
+        "        // 3. Save the order in order_db",
+        "        Order order = new Order(product.getId(), product.getName(),",
+        "            request.getQuantity(), totalPrice);",
+        "        Order savedOrder = orderRepository.save(order);",
+        "        // 4. Build the response for the client",
+        "        return new OrderResponse(savedOrder.getId(),",
+        "            product.getName(), request.getQuantity(),",
+        "            totalPrice, product.getPort());",
+        "    }",
+        "}"
+       ],
+       "w": 618,
+       "start": 13,
+       "size": 13,
+       "marks": {
+        "1": "blue",
+        "2": "blue",
+        "3": "blue"
+       }
+      }
+     ],
+     "even": true,
+     "gap": 12
+    }
+   },
+   "figH": 408,
+   "buildS": 0.5,
+   "notes": "\"Highlight comment 1 only. Steps 2 to 4 are exactly the same as Part 1.\""
+  },
+  {
+   "id": "T20",
+   "layout": "lead",
+   "kicker": "Before And After",
+   "title": "Code Removed And Added",
+   "lead": "Three lines of RestTemplate code turn into two lines of Feign code\nThe rest of the method (total price, save, response) did not change",
+   "figure": {
+    "type": "custom",
+    "name": "T20",
+    "props": {
+     "steps": 3,
+     "items": [
+      {
+       "a": [
+        "private final RestTemplate restTemplate;"
+       ],
+       "b": [
+        "private final ProductClient productClient;"
+       ]
+      },
+      {
+       "a": [
+        "String url = \".../products/\" + request.getProductId();"
+       ],
+       "b": [
+        ""
+       ]
+      },
+      {
+       "a": [
+        "ProductResponse product =",
+        "    restTemplate.getForObject(url, ProductResponse.class);"
+       ],
+       "b": [
+        "ProductResponse product =",
+        "    productClient.getProduct(request.getProductId());"
+       ]
+      }
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 302,
+   "leadW": 1060,
+   "buildS": 0.45,
+   "notes": "\"Say this table is the whole difference between the two projects.\""
+  },
+  {
+   "id": "T21",
+   "layout": "points",
+   "kicker": "Clean Up",
+   "title": "Remove RestTemplateConfig",
+   "lead": "The RestTemplate bean is no longer needed",
+   "points": [
+    {
+     "text": "Right-click config/RestTemplateConfig.java → Delete → OK",
+     "icon": "i3d:trash"
+    },
+    {
+     "text": "Right-click the empty config package → Delete → OK",
+     "icon": "i3d:folder"
+    },
+    {
+     "text": "OrderController, DTOs, entity, repository and application.properties stay the same",
+     "icon": "i3d:check"
+    },
+    {
+     "text": "All of product-service stays the same",
+     "icon": "i3d:package"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "TreeFig",
+    "props": {
+     "steps": 1,
+     "id": "t21",
+     "w": 586,
+     "rh": 29,
+     "rows": [
+      {
+       "name": "com.example.orderservice",
+       "depth": 0,
+       "kind": "package"
+      },
+      {
+       "name": "client",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "ProductClient.java",
+       "depth": 2,
+       "kind": "java"
+      },
+      {
+       "name": "config",
+       "depth": 1,
+       "kind": "package",
+       "strike": true
+      },
+      {
+       "name": "RestTemplateConfig.java",
+       "depth": 2,
+       "kind": "java",
+       "strike": true
+      },
+      {
+       "name": "controller",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "dto",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "entity",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "repository",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "service",
+       "depth": 1,
+       "kind": "package"
+      },
+      {
+       "name": "OrderService.java",
+       "depth": 2,
+       "kind": "java"
+      }
+     ]
+    }
+   },
+   "figH": 407,
+   "pointsW": 460,
+   "buildS": 0.5,
+   "pointsCycle": 10.0,
+   "notes": "\"Remind students to delete the file, otherwise the unused bean stays and confuses later sessions.\""
+  },
+  {
+   "id": "T22",
+   "layout": "table",
+   "kicker": "Run Both Services",
+   "title": "Restart Order Service",
+   "lead": "Both services must be running",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Order",
+      "icon": "i3d:list",
+      "weight": 0.5
+     },
+     {
+      "label": "Service",
+      "icon": "i3d:server",
+      "weight": 1
+     },
+     {
+      "label": "Port",
+      "icon": "i3d:plugin",
+      "weight": 0.6
+     },
+     {
+      "label": "Action",
+      "icon": "i3d:play",
+      "weight": 1.5
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "1",
+       "product-service",
+       "8081",
+       "Start it (no changes)"
+      ]
+     },
+     {
+      "icon": "i3d:cart",
+      "cells": [
+       "2",
+       "order-service",
+       "8082",
+       "Restart it (code changed)"
+      ]
+     }
+    ],
+    "rowMs": 650,
+    "freshMs": 500
+   },
+   "notes": "\"A common mistake is forgetting to restart order-service. The old code keeps running otherwise.\""
+  },
+  {
+   "id": "T22-B",
+   "layout": "lead",
+   "kicker": "Run Both Services",
+   "title": "Restart Order Service",
+   "figure": {
+    "type": "custom",
+    "name": "T22B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1070,
+   "figH": 250,
+   "leadW": 1060,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"A common mistake is forgetting to restart order-service. The old code keeps running otherwise.\""
+  },
+  {
+   "id": "T23",
+   "layout": "band",
+   "kicker": "Test The Order API",
+   "title": "Same Result, Cleaner Code",
+   "lead": "In Postman: POST `http://localhost:8082/orders`, Body → raw → JSON",
+   "points": [
+    {
+     "text": "Your orderId may differ; it continues from Part 1 orders",
+     "icon": "i3d:counter"
+    },
+    {
+     "text": "Check `SELECT * FROM order_db.orders`; the new order is saved",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T23",
+    "props": {
+     "steps": 2,
+     "req": [
+      "{ \"productId\": 2, \"quantity\": 3 }"
+     ],
+     "res": [
+      "{",
+      "  \"orderId\": 4,",
+      "  \"productName\": \"Phone\",",
+      "  \"quantity\": 3,",
+      "  \"totalPrice\": 60000.0,",
+      "  \"productPort\": \"8081\"",
+      "}"
+     ]
+    }
+   },
+   "figH": 324,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Compare with the Part 1 response. The format is identical, which proves the refactor kept behaviour.\""
+  },
+  {
+   "id": "T24",
+   "layout": "band",
+   "kicker": "Feign Request Flow",
+   "title": "Eight Steps",
+   "lead": "One order passes through eight steps; step 4 is where Feign works",
+   "points": [],
+   "figure": {
+    "type": "custom",
+    "name": "T24",
+    "props": {
+     "steps": 8,
+     "items": [
+      "Postman sends POST /orders with productId 2 and quantity 3",
+      "OrderController calls orderService.placeOrder(request)",
+      "OrderService calls productClient.getProduct(2)",
+      "Feign builds and sends GET http://localhost:8081/products/2",
+      "product-service returns the Phone details as JSON",
+      "Feign converts the JSON into a ProductResponse",
+      "OrderService calculates the total (20000 × 3 = 60000) and saves the order",
+      "Postman receives the order response"
+     ]
+    }
+   },
+   "figH": 416,
+   "buildS": 0.13,
+   "pointsLoop": 2.5,
+   "notes": "\"Point out that step 4 is what our RestTemplate code did by hand before. Now Feign does it.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5
+  },
+  {
+   "id": "T25",
+   "layout": "band",
+   "kicker": "Hardcoded URL",
+   "title": "A Fixed Address",
+   "lead": "Look closely at the annotation",
+   "points": [
+    {
+     "text": "The address localhost:8081 is hardcoded: fixed in the code",
+     "icon": "i3d:lock"
+    },
+    {
+     "text": "The same was true for RestTemplate",
+     "icon": "i3d:phone"
+    },
+    {
+     "text": "Feign made the code cleaner but did not remove this problem",
+     "icon": "i3d:warn"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T25",
+    "props": {
+     "steps": 2,
+     "pane": {
+      "title": "ProductClient.java",
+      "lines": [
+       "@FeignClient(name = \"product-service\", url = \"http://localhost:8081\")"
+      ],
+      "size": 20,
+      "rh": 52,
+      "rings": {
+       "0": [
+        "url = \"http://localhost:8081\"",
+        "red"
+       ]
+      }
+     }
+    }
+   },
+   "figH": 272,
+   "buildS": 0.5,
+   "pointsCycle": 7.5,
+   "notes": "\"Pause here and ask students what could go wrong with this line.\""
+  },
+  {
+   "id": "T26",
+   "layout": "points",
+   "kicker": "Two Problems",
+   "title": "Moving And Multiplying",
+   "lead": "A fixed URL cannot handle change or growth",
+   "points": [
+    {
+     "text": "Question 1: what if product-service moves to port 9090 or another machine?",
+     "icon": "i3d:chat"
+    },
+    {
+     "text": "We must change order-service code and restart it",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "Question 2: during a big sale, we run three copies of product-service (8081, 8083, 8084)",
+     "icon": "i3d:replica"
+    },
+    {
+     "text": "A hardcoded URL points to only one copy; how does order-service know about the others?",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "How does it share requests among them?",
+     "icon": "i3d:branch"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T26",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 404,
+   "pointsW": 490,
+   "buildS": 0.45,
+   "pointsCycle": 12.5,
+   "notes": "\"Real-time example: on Swiggy at 8 PM extra copies of services start automatically and disappear after the rush. Addresses keep changing, so no one can edit URLs in code every hour.\""
+  },
+  {
+   "id": "T26-AN",
+   "layout": "analogy",
+   "label": "Analogy: A number on paper, a shared directory",
+   "kicker": "Two Problems",
+   "title": "Moving And Multiplying",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T26Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T26Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: If a friend keeps changing their phone number and you write it on paper once, you must keep editing the paper. A shared phone directory that updates itself avoids that. Services need such a directory too. \"Real-time example: on Swiggy at 8 PM extra copies of services start automatically and disappear after the rush. Addresses keep changing, so no one can edit URLs in code every hour.\""
+  },
+  {
+   "id": "T27",
+   "layout": "table",
+   "kicker": "Troubleshooting Feign",
+   "title": "Six Frequent Errors",
+   "table": {
+    "type": "table",
+    "columns": [
+     {
+      "label": "Error",
+      "icon": "i3d:warn",
+      "weight": 1.25
+     },
+     {
+      "label": "Cause",
+      "icon": "i3d:search",
+      "weight": 1.2
+     },
+     {
+      "label": "Fix",
+      "icon": "i3d:wrench",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:code",
+      "cells": [
+       "No qualifying bean of type 'ProductClient'",
+       "`@EnableFeignClients` missing",
+       "Add it to OrderServiceApplication"
+      ]
+     },
+     {
+      "icon": "i3d:key",
+      "cells": [
+       "PathVariable annotation was empty on param 0",
+       "@PathVariable without a name",
+       "Write `@PathVariable(\"id\")`"
+      ]
+     },
+     {
+      "icon": "i3d:package",
+      "cells": [
+       "@FeignClient shows a red error",
+       "OpenFeign dependency missing",
+       "Spring → Add Starters → OpenFeign, then Maven → Update Project"
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "Connection refused",
+       "product-service is not running",
+       "Start product-service"
+      ]
+     },
+     {
+      "icon": "i3d:wrench",
+      "cells": [
+       "No qualifying bean of type 'RestTemplate'",
+       "OrderService still uses RestTemplate after config deletion",
+       "Replace it with ProductClient"
+      ]
+     },
+     {
+      "icon": "i3d:search",
+      "cells": [
+       "FeignException$InternalServerError",
+       "product-service returned an error, e.g. missing product",
+       "Use a valid productId (1, 2 or 3)"
+      ]
+     }
+    ],
+    "rowMs": 217,
+    "freshMs": 500,
+    "compact": true
+   },
+   "notes": "\"Use as a reference. The first two are the most common in class.\" TR wording: Replace it with ProductClient (slide 19)"
+  },
+  {
+   "id": "T28",
+   "layout": "band",
+   "kicker": "Road Ahead",
+   "title": "Two Needs",
+   "lead": "Fixing the hardcoded URL needs two new ideas",
+   "points": [
+    {
+     "text": "A phone directory where every service registers its address, so others find it by name: Service Discovery (Eureka)",
+     "icon": "i3d:book"
+    },
+    {
+     "text": "A way to spread requests across many copies of a service: Load Balancing",
+     "icon": "i3d:branch"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T28",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 296,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Connect back to the name attribute in @FeignClient. In Session 4 it becomes the key used to look up the address.\" TR wording: Two Needs For Session 4"
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "layout": "takeaways",
+   "notes": "1. Recap & Why Feign: RestTemplate works but needs hand-built URLs, a config bean and repeated code 2. Feign Client Concepts: Feign lets you call another service by writing only an interface; Spring generates the HTTP code 3. Setting Up Feign: Add the OpenFeign dependency, add @EnableFeignClients and create a client package 4. Creating & Using the Feign Client: A @FeignClient interface mirrors the called API; OrderService injects it and calls a normal method 5. The Hardcoded URL Problem & Wrap-up: localhost:8081 is still fixed; it breaks when ports change or copies multiply"
+  },
+  {
+   "id": "S-NEXT",
+   "layout": "next",
+   "title": "Service Discovery with Eureka",
+   "size": 64
+  },
+  {
+   "id": "S-THANKS",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}

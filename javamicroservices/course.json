@@ -3,6 +3,7 @@
   "sessions": [
     { "title": "Eclipse & MySQL Setup", "folder": "eclipse_mysql_setup" },
     { "title": "Concepts of Microservices", "folder": "concepts_of_microservices" },
-    { "title": "Service Communication with RestTemplate", "folder": "service_communication_with_resttemplate" }
+    { "title": "Service Communication with RestTemplate", "folder": "service_communication_with_resttemplate" },
+    { "title": "Service Communication with Feign", "folder": "service_communication_with_feign" }
   ]
 }
