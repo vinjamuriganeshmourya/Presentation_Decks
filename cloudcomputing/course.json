@@ -43,7 +43,7 @@
     { "title": "Cloud Monitoring & Observability", "folder": "cloud_monitoring_and_observability" },
     { "title": "Monitoring & AIOps", "folder": "monitoring_and_aiops" },
     { "title": "Autoscaling & Performance", "folder": null },
-    { "title": "Cloud Cost Optimization", "folder": null },
+    { "title": "Cloud Cost Optimization", "folder": "cloud_cost_optimization" },
     { "title": "Emerging Cloud Trends", "folder": null },
     { "title": "AI Workloads & GPU Economics", "folder": null },
     { "title": "Deploying AI Services", "folder": null },

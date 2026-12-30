@@ -1,0 +1,1420 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Cloud Cost Optimization",
+  "course": "Cloud Computing",
+  "htmlName": "cloud-cost-optimization",
+  "previous": {
+   "title": "Autoscaling & Performance",
+   "items": [
+    "Performance Bottlenecks",
+    "Vertical vs Horizontal Scaling",
+    "Auto Scaling Mechanics",
+    "Kubernetes Autoscaling",
+    "Caching & Right-Sizing"
+   ]
+  },
+  "agenda": [
+   "Cloud Billing Basics",
+   "Instance Purchase Options & Break-Even",
+   "Resource Tagging",
+   "Budgets & Waste Elimination",
+   "FinOps as a Discipline"
+  ],
+  "agendaLabels": [
+   "Cloud Billing\nBasics",
+   "Instance Purchase Options & Break-Even",
+   "Resource\nTagging",
+   "Budgets & Waste Elimination",
+   "FinOps as a Discipline"
+  ],
+  "next": "Emerging Cloud Trends"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "Session 31 : Cloud Cost Optimization"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 30 : Autoscaling & Performance Tuning\n1. Performance Bottlenecks: CPU, memory, disk I/O, network & external dependencies; measurement before optimization\n2. Vertical vs Horizontal Scaling: Scale up vs scale out; limits of each\n3. Auto Scaling Mechanics: Target tracking, step & scheduled policies; cooldown periods & scaling lag\n4. Kubernetes Autoscaling: Horizontal Pod Autoscaler; Vertical Pod Autoscaler; Cluster Autoscaler\n5. Caching & Right-Sizing: Application cache, CDN & database cache; cache invalidation; identifying over-provisioning"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Cloud Billing Basics: Metered resources; the bill as a data source\n2. Instance Purchase Options & Break-Even: On-demand, reserved & spot instances, savings plans; break-even utilization\n3. Resource Tagging: Tagging strategy; mandatory tags & enforcement; cost allocation by team, project & environment\n4. Budgets & Waste Elimination: Budgets & spend alerts; cost anomaly detection; idle resources, orphaned volumes & over-provisioning\n5. FinOps as a Discipline: Inform, optimize & operate; showback & chargeback; FinOps for AI: cost per token"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Cloud Billing Basics: Metered resources; the bill as a data source"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Billing As Data",
+   "title": "What Gets Metered",
+   "lead": "Cloud providers meter every resource you use and turn that record into a bill. A monthly total cannot show which team or service caused a spike, but the itemised bill can, because it is structured, queryable data",
+   "points": [
+    {
+     "text": "Each service meters its own unit: compute per second or hour, storage per GB-month",
+     "icon": "i3d:meter"
+    },
+    {
+     "text": "Requests per million, data transferred out per GB",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "Line items record the service, resource ID, usage type, Region and cost",
+     "icon": "i3d:receipt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Ask students what is metered for a virtual machine, a disk, an API call and a file download; each has a different unit. Stress that the bill is queryable data, not a one-line statement, and that data transfer out is the charge teams most often forget.\""
+  },
+  {
+   "id": "T01-B",
+   "layout": "points",
+   "kicker": "Billing As Data",
+   "title": "What Gets Metered",
+   "points": [
+    {
+     "text": "Data transfer out and forgotten storage are common hidden charges",
+     "icon": "i3d:eye"
+    },
+    {
+     "text": "Hourly or daily detail exposes patterns a monthly total hides",
+     "icon": "i3d:chart"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Ask students what is metered for a virtual machine, a disk, an API call and a file download; each has a different unit. Stress that the bill is queryable data, not a one-line statement, and that data transfer out is the charge teams most often forget.\""
+  },
+  {
+   "id": "T01-AN",
+   "layout": "analogy",
+   "label": "Analogy: A bank statement",
+   "kicker": "Billing As Data",
+   "title": "What Gets Metered",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T01Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T01Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A bank statement lists every transaction, not just the closing balance — just as the cloud bill itemises every resource and unit so spend can be traced, not merely totalled. \"Ask students what is metered for a virtual machine, a disk, an API call and a file download; each has a different unit. Stress that the bill is queryable data, not a one-line statement, and that data transfer out is the charge teams most often forget.\""
+  },
+  {
+   "id": "T02",
+   "layout": "points",
+   "kicker": "Reading The Bill",
+   "title": "AWS Billing Tools",
+   "lead": "AWS exposes the bill through tools that trade depth for ease of use, so a team can start at the summary and drill down",
+   "points": [
+    {
+     "text": "Billing and Cost Management home",
+     "icon": "i3d:dashboard"
+    },
+    {
+     "text": "Current month total by service, with a month-end forecast",
+     "icon": "i3d:calendar"
+    },
+    {
+     "text": "Cost Explorer: filters and groups cost by service, Region, account, date or activated tag",
+     "icon": "img:images/aws-cost-explorer.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T02",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Present the home page as the quick daily check, Cost Explorer as the drill-down tool and the CUR as the raw data behind both. Note that tags only appear in Cost Explorer after activation, which the tagging section covers.\""
+  },
+  {
+   "id": "T02-B",
+   "layout": "points",
+   "kicker": "Reading The Bill",
+   "title": "AWS Billing Tools",
+   "points": [
+    {
+     "text": "Cost and Usage Report (CUR 2.0): resource-level line items delivered to an S3 bucket",
+     "icon": "img:images/aws-cost-and-usage-report.svg"
+    },
+    {
+     "text": "Created through AWS Data Exports",
+     "icon": "i3d:upload"
+    },
+    {
+     "text": "Start broad in Cost Explorer; use the CUR only when resource-level detail is needed",
+     "icon": "i3d:search"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T02B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 330,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Present the home page as the quick daily check, Cost Explorer as the drill-down tool and the CUR as the raw data behind both. Note that tags only appear in Cost Explorer after activation, which the tagging section covers.\"",
+   "note": {
+    "text": "Reading the bill confirms what was spent; purchase options decide how much the same usage costs",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "Instance Purchase Options & Break-Even: On-demand, reserved & spot instances, savings plans; break-even utilization"
+  },
+  {
+   "id": "T03",
+   "layout": "lead",
+   "kicker": "Purchase Options Map",
+   "title": "Four Ways To Buy",
+   "lead": "Using only on-demand, or committing to everything, wastes money. The right mix depends on how steadily a workload runs and how much interruption or lock-in it can tolerate",
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 4,
+     "names": [
+      "On-Demand",
+      "Reserved Instance",
+      "Savings Plan",
+      "Spot"
+     ],
+     "off": [
+      "Baseline rate",
+      "Up to ~70%",
+      "Up to ~70%",
+      "Up to ~90%"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.3,
+   "bare": true,
+   "notes": "\"Show all four options before any detail; each trades flexibility for discount. Ask which option suits a 24x7 database, a nightly batch job and a brand-new app with unpredictable traffic.\""
+  },
+  {
+   "id": "T03-B",
+   "layout": "table",
+   "kicker": "Purchase Options Map",
+   "title": "Four Ways To Buy",
+   "table": {
+    "type": "table",
+    "rowMs": 180,
+    "columns": [
+     {
+      "label": "Option",
+      "icon": "i3d:cart",
+      "weight": 0.85
+     },
+     {
+      "label": "Commitment",
+      "icon": "i3d:calendar",
+      "weight": 1.3
+     },
+     {
+      "label": "Discount",
+      "icon": "i3d:tag",
+      "weight": 0.75
+     },
+     {
+      "label": "Risk",
+      "icon": "i3d:warn",
+      "weight": 1.35
+     }
+    ],
+    "rows": [
+     {
+      "icon": "img:images/aws-ec2.svg",
+      "cells": [
+       "On-Demand",
+       "None",
+       "Baseline rate",
+       "Cost runs on if left idle"
+      ]
+     },
+     {
+      "icon": "img:images/aws-reserved-instance-reporting.svg",
+      "cells": [
+       "Reserved Instance",
+       "1 or 3 years, flexibility depends on the RI type",
+       "Up to ~70%",
+       "Upfront lock-in, must forecast"
+      ]
+     },
+     {
+      "icon": "img:images/aws-savings-plans.svg",
+      "cells": [
+       "Savings Plan",
+       "1 or 3 years, hourly spend commitment",
+       "Up to ~70%",
+       "Pay the commitment even if usage drops"
+      ]
+     },
+     {
+      "icon": "i3d:bolt",
+      "cells": [
+       "Spot",
+       "None, reclaimable",
+       "Up to ~90%",
+       "Can be interrupted at short notice"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Show all four options before any detail; each trades flexibility for discount. Ask which option suits a 24x7 database, a nightly batch job and a brand-new app with unpredictable traffic.\""
+  },
+  {
+   "id": "T03-C",
+   "layout": "lead",
+   "kicker": "Purchase Options Map",
+   "title": "Four Ways To Buy",
+   "lead": "A common mix: commit to the steady baseline, use on-demand for variable load and spot for fault-tolerant batch work",
+   "figure": {
+    "type": "custom",
+    "name": "T03C",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 352,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Show all four options before any detail; each trades flexibility for discount. Ask which option suits a 24x7 database, a nightly batch job and a brand-new app with unpredictable traffic.\""
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Break-Even Utilization",
+   "title": "When Commitment Pays",
+   "lead": "Break-even utilization is the share of hours a resource must run for a commitment to cost less than paying on-demand for those same hours. A worked case makes it concrete",
+   "points": [
+    {
+     "text": "Assume on-demand at $0.10 per hour and a one-year commitment costing $0.06 per hour",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Owed whether used or not",
+     "icon": "i3d:receipt"
+    },
+    {
+     "text": "On-demand for all 8,760 hours: 0.10 × 8,760 = $876",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Commitment, fixed once purchased: 0.06 × 8,760 = $525.60",
+     "icon": "i3d:lock"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Introduce the term once the gym analogy lands, then walk the four numbers on screen rather than re-deriving them. Show the shortcut: break-even equals one minus the discount. Point to the Savings Plans recommendations and the reservation utilization and coverage reports in Cost Explorer, which show whether commitments are used enough to pay off.\""
+  },
+  {
+   "id": "T06-B",
+   "layout": "points",
+   "kicker": "Break-Even Utilization",
+   "title": "When Commitment Pays",
+   "points": [
+    {
+     "text": "Break-even: 525.60 ÷ 876 = 60%, which is also 1 minus the 40% discount",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "Above 60% utilization the commitment saves money; below it on-demand wins",
+     "icon": "i3d:scale"
+    },
+    {
+     "text": "A deeper discount, such as a three-year term, lowers the break-even point",
+     "icon": "i3d:tag"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 340,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Introduce the term once the gym analogy lands, then walk the four numbers on screen rather than re-deriving them. Show the shortcut: break-even equals one minus the discount. Point to the Savings Plans recommendations and the reservation utilization and coverage reports in Cost Explorer, which show whether commitments are used enough to pay off.\"",
+   "note": {
+    "text": "Picking the right purchase option sets the per-hour rate; tagging attributes that spend to the team that incurred it",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "T06-AN",
+   "layout": "analogy",
+   "label": "Analogy: A gym membership",
+   "kicker": "Break-Even Utilization",
+   "title": "When Commitment Pays",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T06Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T06Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A monthly gym membership only beats paying per visit once attendance crosses a threshold — just as a commitment only beats on-demand once utilization crosses its break-even percentage. \"Introduce the term once the gym analogy lands, then walk the four numbers on screen rather than re-deriving them. Show the shortcut: break-even equals one minus the discount. Point to the Savings Plans recommendations and the reservation utilization and coverage reports in Cost Explorer, which show whether commitments are used enough to pay off.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "Resource Tagging: Tagging strategy; mandatory tags & enforcement; cost allocation by team, project & environment"
+  },
+  {
+   "id": "T07",
+   "layout": "points",
+   "kicker": "Tagging Strategy",
+   "title": "Keys And Values",
+   "lead": "A metered bill lists usage, not purpose. A tag is a key-value label on a resource that restores that context, and a tagging strategy fixes the keys and allowed values before resources are created",
+   "points": [
+    {
+     "text": "Cost tags: CostCenter, Project and Environment group spend",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Ownership tag: Owner says who to contact and who cleans up",
+     "icon": "i3d:user"
+    },
+    {
+     "text": "Automation tags such as AutoShutdown drive scripted policies",
+     "icon": "i3d:gear"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T07",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain a tag as a sticky label carrying facts the bill alone cannot show. Stress that the strategy is agreed before launch, not cleaned up afterwards, and point to IaC templates as where tags are attached at creation. Show the Tag Editor as the place where tagged resources are visible together.\""
+  },
+  {
+   "id": "T07-B",
+   "layout": "points",
+   "kicker": "Tagging Strategy",
+   "title": "Keys And Values",
+   "points": [
+    {
+     "text": "Fixed key list agreed in advance; Environment limited to dev, staging and prod",
+     "icon": "i3d:checklist"
+    },
+    {
+     "text": "Keys and values are case-sensitive, so prod and Prod become two separate groups",
+     "icon": "i3d:unlink"
+    },
+    {
+     "text": "Apply tags at launch through Infrastructure as Code templates",
+     "icon": "img:images/aws-cloudformation.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T07B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain a tag as a sticky label carrying facts the bill alone cannot show. Stress that the strategy is agreed before launch, not cleaned up afterwards, and point to IaC templates as where tags are attached at creation. Show the Tag Editor as the place where tagged resources are visible together.\""
+  },
+  {
+   "id": "T07-AN",
+   "layout": "analogy",
+   "label": "Analogy: A library's subject codes",
+   "kicker": "Tagging Strategy",
+   "title": "Keys And Values",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T07Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T07Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A library gives every book a subject code and shelf number before shelving, so any book can be found or grouped later — just as agreed tag keys and values let cost be grouped the same way everywhere. \"Explain a tag as a sticky label carrying facts the bill alone cannot show. Stress that the strategy is agreed before launch, not cleaned up afterwards, and point to IaC templates as where tags are attached at creation. Show the Tag Editor as the place where tagged resources are visible together.\""
+  },
+  {
+   "id": "T08",
+   "layout": "points",
+   "kicker": "Mandatory Tags",
+   "title": "Enforcement Mechanisms",
+   "lead": "A strategy on paper is not followed automatically. AWS offers controls that prevent bad tagging at creation and controls that detect it afterwards",
+   "points": [
+    {
+     "text": "Prevent: an SCP or IAM policy condition on `aws:RequestTag` or `aws:TagKeys`",
+     "icon": "img:images/aws-iam.svg"
+    },
+    {
+     "text": "Denies a launch request that lacks a required tag",
+     "icon": "i3d:cross"
+    },
+    {
+     "text": "Standardise: Tag Policies enforce required tags in supported IaC deployments",
+     "icon": "i3d:policy"
+    },
+    {
+     "text": "SCP or IAM conditions are needed for console and CLI launches",
+     "icon": "i3d:terminal"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T08",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Prevention at launch is cheaper than cleanup afterwards, so the deny condition stops untagged resources before billing ever sees them. Config rules are the ongoing audit layer for what slips through.\""
+  },
+  {
+   "id": "T08-B",
+   "layout": "points",
+   "kicker": "Mandatory Tags",
+   "title": "Enforcement Mechanisms",
+   "points": [
+    {
+     "text": "Detect: the AWS Config required-tags rule flags existing resources that are missing tags",
+     "icon": "img:images/aws-config.svg"
+    },
+    {
+     "text": "Non-compliant resources are reported in Resource Groups and Tag Editor",
+     "icon": "i3d:flag"
+    },
+    {
+     "text": "And in the Config dashboard",
+     "icon": "i3d:dashboard"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T08B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Prevention at launch is cheaper than cleanup afterwards, so the deny condition stops untagged resources before billing ever sees them. Config rules are the ongoing audit layer for what slips through.\""
+  },
+  {
+   "id": "T09",
+   "layout": "table",
+   "kicker": "Cost Allocation",
+   "title": "By Tag Dimension",
+   "lead": "Once tags are applied consistently, the same billing data can be sliced by whichever dimension a stakeholder needs",
+   "table": {
+    "type": "table",
+    "rowMs": 180,
+    "columns": [
+     {
+      "label": "Dimension",
+      "icon": "i3d:layers",
+      "weight": 0.8
+     },
+     {
+      "label": "Tag Example",
+      "icon": "i3d:tag",
+      "weight": 1.15
+     },
+     {
+      "label": "Question It Answers",
+      "icon": "i3d:search",
+      "weight": 1.6
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:users",
+      "cells": [
+       "Team",
+       "CostCenter: data-eng",
+       "Which team is spending the most"
+      ]
+     },
+     {
+      "icon": "i3d:folder",
+      "cells": [
+       "Project",
+       "Project: checkout-service",
+       "Which product consumes which budget"
+      ]
+     },
+     {
+      "icon": "i3d:server",
+      "cells": [
+       "Environment",
+       "Environment: prod",
+       "Production spend versus dev and staging"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Point to the Cost Allocation Tags page where user-defined tags are activated. Ask why an unactivated tag still shows on the resource but not in a Cost Explorer report. Mention that enforcement gaps are the most common reason cost reports stay incomplete.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "lead",
+   "kicker": "Cost Allocation",
+   "title": "By Tag Dimension",
+   "lead": "Cost allocation tags must be activated in the Billing console before Cost Explorer can group by them, and activation can take up to 24 hours",
+   "figure": {
+    "type": "custom",
+    "name": "T09B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 306,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Point to the Cost Allocation Tags page where user-defined tags are activated. Ask why an unactivated tag still shows on the resource but not in a Cost Explorer report. Mention that enforcement gaps are the most common reason cost reports stay incomplete.\"",
+   "note": {
+    "text": "A fixed taxonomy, enforced at launch and audited afterwards, turns a flat bill into spend by team, project and environment, the data layer that budgets and FinOps depend on",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "Budgets & Waste Elimination: Budgets & spend alerts; cost anomaly detection; idle resources, orphaned volumes & over-provisioning"
+  },
+  {
+   "id": "T10",
+   "layout": "lead",
+   "kicker": "Waste And Alerts",
+   "title": "Three Control Layers",
+   "lead": "Cloud spend grows silently unless it is watched. Three control layers catch waste before it compounds into a large bill",
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Budgets and spend alerts",
+      "Cost anomaly detection",
+      "Resource waste detection"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 330,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Introduce the three layers as one workflow before taking each in turn. Name AWS Budgets, Cost Anomaly Detection and the recommendation tools as the consoles involved. Key contrast: a budget needs a threshold set in advance, anomaly detection does not.\""
+  },
+  {
+   "id": "T10-B",
+   "layout": "lead",
+   "kicker": "Waste And Alerts",
+   "title": "Three Control Layers",
+   "lead": "Workflow: an alert says something is wrong; Trusted Advisor, Compute Optimizer or Cost Optimization Hub show which resources to resize, stop or delete",
+   "figure": {
+    "type": "custom",
+    "name": "T10B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 340,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Introduce the three layers as one workflow before taking each in turn. Name AWS Budgets, Cost Anomaly Detection and the recommendation tools as the consoles involved. Key contrast: a budget needs a threshold set in advance, anomaly detection does not.\""
+  },
+  {
+   "id": "T11",
+   "layout": "points",
+   "kicker": "Budgets And Alerts",
+   "title": "Threshold-Based Warnings",
+   "lead": "A budget is a spend or usage threshold set in advance, with an alert when actual or forecasted cost crosses it. It is the simplest waste control, but it only warns about limits someone configured",
+   "points": [
+    {
+     "text": "Cost budgets track dollars",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Usage budgets track units such as instance-hours",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "RI and Savings Plans budgets track commitment utilization and coverage",
+     "icon": "img:images/aws-savings-plans.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Point to the AWS Budgets console as the screen where the threshold is set. Explain actual versus forecasted simply: forecast warns before month end, actual warns after the line is crossed. Stress that budgets are alarms, not brakes.\""
+  },
+  {
+   "id": "T11-B",
+   "layout": "points",
+   "kicker": "Budgets And Alerts",
+   "title": "Threshold-Based Warnings",
+   "points": [
+    {
+     "text": "Alerts can fire on actual spend (for example at 80%)",
+     "icon": "i3d:bell"
+    },
+    {
+     "text": "Or on forecasted spend (for example at 100%), which warns before month end",
+     "icon": "i3d:calendar"
+    },
+    {
+     "text": "Notifications go to email or an Amazon SNS topic",
+     "icon": "img:images/aws-sns.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 372,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Point to the AWS Budgets console as the screen where the threshold is set. Explain actual versus forecasted simply: forecast warns before month end, actual warns after the line is crossed. Stress that budgets are alarms, not brakes.\"",
+   "bare": true
+  },
+  {
+   "id": "T11-C",
+   "layout": "points",
+   "kicker": "Budgets And Alerts",
+   "title": "Threshold-Based Warnings",
+   "points": [
+    {
+     "text": "Budget actions can apply a restrictive IAM or SCP policy, or stop selected EC2 and RDS instances",
+     "icon": "i3d:stop"
+    },
+    {
+     "text": "A budget alerts; it does not cap spend by itself, and its data refreshes only a few times a day",
+     "icon": "i3d:refresh"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to the AWS Budgets console as the screen where the threshold is set. Explain actual versus forecasted simply: forecast warns before month end, actual warns after the line is crossed. Stress that budgets are alarms, not brakes.\""
+  },
+  {
+   "id": "T11-AN",
+   "layout": "analogy",
+   "label": "Analogy: A water tank float alarm",
+   "kicker": "Budgets And Alerts",
+   "title": "Threshold-Based Warnings",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T11Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T11Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A household water tank has a float alarm that rings as the level nears overflow — just as a cost budget alerts as spend nears its ceiling. \"Point to the AWS Budgets console as the screen where the threshold is set. Explain actual versus forecasted simply: forecast warns before month end, actual warns after the line is crossed. Stress that budgets are alarms, not brakes.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Cost Anomaly Detection",
+   "title": "Learned Baseline Alerts",
+   "lead": "Cost Anomaly Detection uses machine learning to compare current spend with a learned pattern, catching spikes and sustained increases that no one set a threshold for. It applies anomaly detection to cloud cost",
+   "points": [
+    {
+     "text": "Monitors track AWS services, linked accounts, cost allocation tags or cost categories",
+     "icon": "i3d:eye"
+    },
+    {
+     "text": "The model learns normal patterns, including weekly or monthly seasonality and growth",
+     "icon": "i3d:model"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to Cost Anomaly Detection as a separate service from AWS Budgets. A budget misses a spike that stays under its number; anomaly detection catches it because it judges against the learned pattern. Note the delay, so it complements rather than replaces real-time monitoring.\""
+  },
+  {
+   "id": "T12-B",
+   "layout": "points",
+   "kicker": "Cost Anomaly Detection",
+   "title": "Learned Baseline Alerts",
+   "points": [
+    {
+     "text": "Alert thresholds decide which anomalies trigger notifications; others remain visible in the console",
+     "icon": "i3d:bell"
+    },
+    {
+     "text": "Root-cause view points to the service, account, Region or usage type behind the spike",
+     "icon": "i3d:search"
+    },
+    {
+     "text": "Not real time: detection can lag the usage by up to 24 hours",
+     "icon": "i3d:hourglass"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Point to Cost Anomaly Detection as a separate service from AWS Budgets. A budget misses a spike that stays under its number; anomaly detection catches it because it judges against the learned pattern. Note the delay, so it complements rather than replaces real-time monitoring.\""
+  },
+  {
+   "id": "T13",
+   "layout": "lead",
+   "kicker": "Resource Waste",
+   "title": "Three Kinds Of Waste",
+   "lead": "Three kinds of resource keep billing without earning their cost. Each has its own signal and its own tool",
+   "figure": {
+    "type": "custom",
+    "name": "T13",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Idle",
+      "Orphaned",
+      "Over-provisioned"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 330,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Explain plainly: idle still has a job attached, orphaned has none left, over-provisioned works but is too big. Point to the Trusted Advisor cost checks and Compute Optimizer. Remind students that right-sizing was introduced in Session 30; here the focus is the cost tool and the saving.\"",
+   "leadW": 1080
+  },
+  {
+   "id": "T13-B",
+   "layout": "table",
+   "kicker": "Resource Waste",
+   "title": "Three Kinds Of Waste",
+   "table": {
+    "type": "table",
+    "rowMs": 180,
+    "columns": [
+     {
+      "label": "Type",
+      "icon": "i3d:list",
+      "weight": 1.05
+     },
+     {
+      "label": "What It Is",
+      "icon": "i3d:search",
+      "weight": 1.05
+     },
+     {
+      "label": "Signal",
+      "icon": "i3d:wave",
+      "weight": 1.45
+     },
+     {
+      "label": "Tool And Action",
+      "icon": "i3d:wrench",
+      "weight": 1.5
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:server",
+      "cells": [
+       "Idle",
+       "Running but barely used",
+       "Sustained low CPU and network activity",
+       "Trusted Advisor low-utilization check; stop or terminate"
+      ]
+     },
+     {
+      "icon": "i3d:unlink",
+      "cells": [
+       "Orphaned",
+       "Left behind with nothing attached",
+       "Unattached EBS volumes, unassociated Elastic IPs, old snapshots",
+       "Trusted Advisor checks; snapshot if needed, then delete"
+      ]
+     },
+     {
+      "icon": "i3d:chart",
+      "cells": [
+       "Over-provisioned",
+       "Used, but sized larger than needed",
+       "Low peak CPU and memory against provisioned size",
+       "Compute Optimizer; move to a smaller size"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Explain plainly: idle still has a job attached, orphaned has none left, over-provisioned works but is too big. Point to the Trusted Advisor cost checks and Compute Optimizer. Remind students that right-sizing was introduced in Session 30; here the focus is the cost tool and the saving.\""
+  },
+  {
+   "id": "T13-C",
+   "layout": "points",
+   "kicker": "Resource Waste",
+   "title": "Three Kinds Of Waste",
+   "points": [
+    {
+     "text": "Public IPv4 addresses provided by AWS, including Elastic IPs, are billed hourly",
+     "icon": "img:images/aws-elastic-ip.svg"
+    },
+    {
+     "text": "So unused ones add up",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Compute Optimizer needs the CloudWatch agent to see memory use",
+     "icon": "img:images/aws-compute-optimizer.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13C",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain plainly: idle still has a job attached, orphaned has none left, over-provisioned works but is too big. Point to the Trusted Advisor cost checks and Compute Optimizer. Remind students that right-sizing was introduced in Session 30; here the focus is the cost tool and the saving.\""
+  },
+  {
+   "id": "T13-D",
+   "layout": "points",
+   "kicker": "Resource Waste",
+   "title": "Three Kinds Of Waste",
+   "points": [
+    {
+     "text": "Trusted Advisor cost checks need a Business Support+ plan or higher",
+     "icon": "img:images/aws-trusted-advisor.svg"
+    },
+    {
+     "text": "Compute Optimizer and Cost Optimization Hub also surface recommendations",
+     "icon": "img:images/aws-compute-optimizer.svg"
+    },
+    {
+     "text": "Right-sizing fixes one oversized instance at a fixed size",
+     "icon": "i3d:scale"
+    },
+    {
+     "text": "Autoscaling adapts capacity as demand changes",
+     "icon": "i3d:chart"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T13D",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Explain plainly: idle still has a job attached, orphaned has none left, over-provisioned works but is too big. Point to the Trusted Advisor cost checks and Compute Optimizer. Remind students that right-sizing was introduced in Session 30; here the focus is the cost tool and the saving.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "FinOps as a Discipline: Inform, optimize & operate; showback & chargeback; FinOps for AI: cost per token"
+  },
+  {
+   "id": "T14",
+   "layout": "lead",
+   "kicker": "What FinOps Is",
+   "title": "Finance Meets Engineering",
+   "lead": "FinOps (finance + DevOps) makes cloud cost a shared responsibility of engineering, finance and business, preventing the waste that builds up when no one reviews spend together",
+   "figure": {
+    "type": "custom",
+    "name": "T14",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Inform",
+      "Optimize",
+      "Operate"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Frame FinOps as a continuous culture, not a one-time audit. These three phases are the lifecycle named by the FinOps Foundation.\""
+  },
+  {
+   "id": "T14-AN",
+   "layout": "analogy",
+   "label": "Analogy: A school canteen committee",
+   "kicker": "What FinOps Is",
+   "title": "Finance Meets Engineering",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T14Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T14Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: A school canteen committee posts each class's monthly food spend, trims excess stock and reviews the bill every term — just as FinOps makes cost visible, acts on it and keeps reviewing it each cycle. \"Frame FinOps as a continuous culture, not a one-time audit. These three phases are the lifecycle named by the FinOps Foundation.\""
+  },
+  {
+   "id": "T15",
+   "layout": "table",
+   "kicker": "FinOps Phases",
+   "title": "Mapping Tools To Phases",
+   "lead": "Each FinOps phase has its own tools and habits\nOperate is the phase that makes them permanent",
+   "table": {
+    "type": "table",
+    "rowMs": 180,
+    "columns": [
+     {
+      "label": "Phase",
+      "icon": "i3d:refresh",
+      "weight": 0.75
+     },
+     {
+      "label": "Goal",
+      "icon": "i3d:target",
+      "weight": 1.05
+     },
+     {
+      "label": "Tools And Habits",
+      "icon": "i3d:wrench",
+      "weight": 1.6
+     },
+     {
+      "label": "Example Action",
+      "icon": "i3d:play",
+      "weight": 1.25
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:eye",
+      "cells": [
+       "Inform",
+       "Everyone sees their own spend",
+       "Tags, cost allocation, Cost Explorer, CUR",
+       "Per-team cost report"
+      ]
+     },
+     {
+      "icon": "i3d:gauge",
+      "cells": [
+       "Optimize",
+       "Cut waste and lower rates",
+       "Purchase options, right-sizing, orphan clean-up, budgets, anomaly alerts",
+       "Buy a Savings Plan for the steady baseline"
+      ]
+     },
+     {
+      "icon": "i3d:gear",
+      "cells": [
+       "Operate",
+       "Make cost ownership routine",
+       "Approval gates, regular cost reviews, unit cost per customer or transaction",
+       "Review cost in every planning cycle"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Ask students to place each earlier slide into a phase. Clarify that optimize recurs every cycle as workloads change and that operate keeps FinOps continuous.\""
+  },
+  {
+   "id": "T15-B",
+   "layout": "lead",
+   "kicker": "FinOps Phases",
+   "title": "Mapping Tools To Phases",
+   "lead": "The loop repeats: fresh data from Operate feeds back into Inform",
+   "figure": {
+    "type": "custom",
+    "name": "T15B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 372,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Ask students to place each earlier slide into a phase. Clarify that optimize recurs every cycle as workloads change and that operate keeps FinOps continuous.\""
+  },
+  {
+   "id": "T16",
+   "layout": "lead",
+   "kicker": "Showback Vs Chargeback",
+   "title": "Cost Accountability Models",
+   "lead": "Both models connect cloud spend to the team that caused it, but differ in whether money actually moves internally",
+   "figure": {
+    "type": "custom",
+    "name": "T16",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Explain that showback builds trust as an easier first step before chargeback enforces accountability. Both depend entirely on accurate tags, so untagged spend is the first problem to solve.\""
+  },
+  {
+   "id": "T16-B",
+   "layout": "table",
+   "kicker": "Showback Vs Chargeback",
+   "title": "Cost Accountability Models",
+   "table": {
+    "type": "table",
+    "rowMs": 180,
+    "columns": [
+     {
+      "label": "Aspect",
+      "icon": "i3d:list",
+      "weight": 0.9
+     },
+     {
+      "label": "Showback",
+      "icon": "i3d:report",
+      "weight": 1.2
+     },
+     {
+      "label": "Chargeback",
+      "icon": "i3d:receipt",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:target",
+      "cells": [
+       "Purpose",
+       "Reports cost per team, awareness only",
+       "Bills cost per team against its budget"
+      ]
+     },
+     {
+      "icon": "i3d:coin",
+      "cells": [
+       "Money moves?",
+       "No internal transfer",
+       "Internal transfer or deduction happens"
+      ]
+     },
+     {
+      "icon": "i3d:tag",
+      "cells": [
+       "Tagging feeds",
+       "An attributed cost report",
+       "An actual invoice-style line item"
+      ]
+     },
+     {
+      "icon": "i3d:stamp",
+      "cells": [
+       "Typical stage",
+       "Early-stage FinOps culture",
+       "Mature, budget-accountable organisation"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Explain that showback builds trust as an easier first step before chargeback enforces accountability. Both depend entirely on accurate tags, so untagged spend is the first problem to solve.\""
+  },
+  {
+   "id": "T17",
+   "layout": "points",
+   "kicker": "FinOps For AI",
+   "title": "Cost Per Token",
+   "lead": "Generative AI services bill per token, a small chunk of text a model reads or writes, so FinOps needs a unit cost beyond per-hour compute",
+   "points": [
+    {
+     "text": "Input (prompt) and output (completion) tokens are priced separately",
+     "icon": "i3d:token"
+    },
+    {
+     "text": "And output is usually dearer",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Request cost = input tokens × input price + output tokens × output price",
+     "icon": "i3d:receipt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 356,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Tie this back to metered billing on the first slide, now applied to AI workloads. Say clearly that the prices are illustrative; real prices vary by model and change often, so always read the provider's current price page. On AWS, managed model usage appears as its own line items in Cost Explorer.\""
+  },
+  {
+   "id": "T17-B",
+   "layout": "points",
+   "kicker": "FinOps For AI",
+   "title": "Cost Per Token",
+   "points": [
+    {
+     "text": "Illustrative prices: $3 per million input tokens and $15 per million output tokens",
+     "icon": "i3d:tag"
+    },
+    {
+     "text": "Worked example: 2,000 input and 500 output tokens",
+     "icon": "i3d:counter"
+    },
+    {
+     "text": "Cost $0.006 + $0.0075 = $0.0135 per request",
+     "icon": "i3d:receipt"
+    },
+    {
+     "text": "About $13,500 per million requests",
+     "icon": "i3d:coin"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17B",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Tie this back to metered billing on the first slide, now applied to AI workloads. Say clearly that the prices are illustrative; real prices vary by model and change often, so always read the provider's current price page. On AWS, managed model usage appears as its own line items in Cost Explorer.\""
+  },
+  {
+   "id": "T17-C",
+   "layout": "points",
+   "kicker": "FinOps For AI",
+   "title": "Cost Per Token",
+   "points": [
+    {
+     "text": "Track cost per request, per user session and per feature, not just the monthly total",
+     "icon": "i3d:chart"
+    },
+    {
+     "text": "Levers: shorter prompts, cheaper models for simple tasks",
+     "icon": "i3d:gear"
+    },
+    {
+     "text": "Prompt caching and batch processing",
+     "icon": "i3d:database"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T17C",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Tie this back to metered billing on the first slide, now applied to AI workloads. Say clearly that the prices are illustrative; real prices vary by model and change often, so always read the provider's current price page. On AWS, managed model usage appears as its own line items in Cost Explorer.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Cloud Cost Optimization. Q1. Why can an itemised bill explain a spike when a monthly total cannot? Answer: It is structured, queryable data that records the service, resource ID, usage type, Region and cost. Q2. Which tool gives resource-level line items in an S3 bucket? Answer: The Cost and Usage Report (CUR 2.0). Q3. A commitment has a 40% discount. What is its break-even utilization? Answer: 60%, one minus the discount. Q4. Which purchase option suits fault-tolerant batch work? Answer: Spot. Q5. Why do prod and Prod show up as two groups? Answer: Tag keys and values are case-sensitive. Q6. What must happen before Cost Explorer can group by a tag? Answer: The cost allocation tag must be activated in the Billing console, which can take up to 24 hours. Q7. What does cost anomaly detection catch that a budget misses? Answer: A spike that no one set a threshold for, because it is judged against a learned pattern. Q8. What is the difference between showback and chargeback? Answer: Showback only reports cost per team; chargeback bills it against the team budget."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "section": "Closing",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Cloud Billing Basics: Every resource is metered in its own unit, and the itemised bill is queryable data explored with Cost Explorer and the CUR\n2. Instance Purchase Options & Break-Even: Commit to the steady baseline, use on-demand for variable load and spot for fault-tolerant work; a commitment pays off above its break-even utilization\n3. Resource Tagging: Agree keys and values first, enforce them at launch with SCP or IAM conditions, audit with Config, and activate tags to allocate cost by team, project and environment\n4. Budgets & Waste Elimination: Budgets warn at limits you set, anomaly detection catches spend that breaks its pattern, and recommendation tools find idle, orphaned and oversized resources\n5. FinOps as a Discipline: Inform, optimize and operate in a loop; showback builds awareness, chargeback enforces accountability, and cost per token extends FinOps to AI"
+  },
+  {
+   "id": "S-FEEDBACK",
+   "section": "Closing",
+   "layout": "custom",
+   "component": "FeedbackCard",
+   "label": "Feedback",
+   "transition": "zoom"
+  },
+  {
+   "id": "S-NEXT",
+   "section": "Closing",
+   "layout": "next",
+   "title": "Emerging Cloud Trends",
+   "notes": "Upcoming Session : Emerging Cloud Trends"
+  },
+  {
+   "id": "S-THANKS",
+   "section": "Closing",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "section": "Closing",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
