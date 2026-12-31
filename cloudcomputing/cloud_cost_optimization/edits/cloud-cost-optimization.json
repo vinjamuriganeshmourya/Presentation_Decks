@@ -33,6 +33,14 @@
       "author": "Editor",
       "text": "Where\tNow\tChange to\nLast bullet\tNon-compliant resources are reported in Resource Groups and Tag Editor and in the Config dashboard\tNon-compliant resources are reported in the AWS Config dashboard\nVisual, left box\tTag Editor\tDelete it, with its arrow\nVisual, right box\tConfig Dashboard\tKeep it, move to centre",
       "at": 1798704039333
+    },
+    "myba25732flir0": {
+      "replies": {},
+      "resolved": false,
+      "slide": "T11-AN",
+      "author": "Editor",
+      "text": "skip it",
+      "at": 1798704228559
     }
   }
 }
