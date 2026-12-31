@@ -576,11 +576,7 @@
      "icon": "img:images/aws-config.svg"
     },
     {
-     "text": "Non-compliant resources are reported in Resource Groups and Tag Editor",
-     "icon": "i3d:flag"
-    },
-    {
-     "text": "And in the Config dashboard",
+     "text": "Non-compliant resources are reported in the AWS Config dashboard",
      "icon": "i3d:dashboard"
     }
    ],
@@ -588,13 +584,13 @@
     "type": "custom",
     "name": "T08B",
     "props": {
-     "steps": 3
+     "steps": 2
     }
    },
    "figH": 380,
    "pointsW": 500,
-   "buildS": 0.45,
-   "pointsCycle": 7.5,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
    "notes": "\"Prevention at launch is cheaper than cleanup afterwards, so the deny condition stops untagged resources before billing ever sees them. Config rules are the ongoing audit layer for what slips through.\""
   },
   {
@@ -1388,14 +1384,6 @@
    "section": "Closing",
    "layout": "takeaways",
    "notes": "Key Takeaways\n1. Cloud Billing Basics: Every resource is metered in its own unit, and the itemised bill is queryable data explored with Cost Explorer and the CUR\n2. Instance Purchase Options & Break-Even: Commit to the steady baseline, use on-demand for variable load and spot for fault-tolerant work; a commitment pays off above its break-even utilization\n3. Resource Tagging: Agree keys and values first, enforce them at launch with SCP or IAM conditions, audit with Config, and activate tags to allocate cost by team, project and environment\n4. Budgets & Waste Elimination: Budgets warn at limits you set, anomaly detection catches spend that breaks its pattern, and recommendation tools find idle, orphaned and oversized resources\n5. FinOps as a Discipline: Inform, optimize and operate in a loop; showback builds awareness, chargeback enforces accountability, and cost per token extends FinOps to AI"
-  },
-  {
-   "id": "S-FEEDBACK",
-   "section": "Closing",
-   "layout": "custom",
-   "component": "FeedbackCard",
-   "label": "Feedback",
-   "transition": "zoom"
   },
   {
    "id": "S-NEXT",

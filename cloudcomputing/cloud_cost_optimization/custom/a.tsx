@@ -145,9 +145,9 @@ const T02B: Fig = (p) => {
   return (
     <Frame w={560} h={306}>
       <Panel x={0} y={0} w={560} h={132} on={s(1)}>
-        <Node dk="t02b-cur1" x={84} y={56} size={68} mark={cur} label="CUR 2.0" />
+        <Node dk="t02b-exports1" x={84} y={56} size={68} icon="upload" label="AWS Data Exports" w={160} lp="float" />
         <Wire pts={[[122, 56], [240, 56]]} on={s(1)} />
-        <Node dk="t02b-exports1" x={280} y={56} size={68} icon="upload" label="AWS Data Exports" w={160} lp="float" />
+        <Node dk="t02b-cur1" x={280} y={56} size={68} mark={cur} label="CUR 2.0" />
         <Wire pts={[[318, 56], [436, 56]]} on={s(1)} />
         <Node dk="t02b-bucket1" x={476} y={56} size={68} mark={s3} label="S3 Bucket" />
         {live && <div style={{ position: 'absolute', left: 0, top: -6 }}><Token cls={RC[0]} tone={ORANGE} square /><Token cls={RC[1]} tone={ORANGE} square /></div>}
@@ -405,7 +405,7 @@ const T08: Fig = (p) => {
 
 /* ---------------------------------------------------------------- T08-B: the audit that keeps running */
 const SCAN = loop('scan', 5, '0%,6% { transform: translateX(0) } 28%,34% { transform: translateX(130px) } 58%,64% { transform: translateX(260px) } 88%,94% { transform: translateX(390px) } 100% { transform: translateX(0) }')
-const RA = [K.ride('t08g', [[246, 196], [140, 196], [140, 236]], 0, 1, 2.2), K.ride('t08h', [[314, 196], [420, 196], [420, 236]], 0.6, 1.6, 2.2)]
+const RA = K.ride('t08h', [[280, 232], [280, 256]], 0.6, 1.6, 2.2)
 const T08B: Fig = (p) => {
   const { s, live } = useBuild(p)
   const has = [true, false, true, false]
@@ -422,18 +422,14 @@ const T08B: Fig = (p) => {
       </Panel>
       <Wire pts={[[280, 138], [280, 160]]} head={0} on={s(1)} />
       <Show on={s(1)} style={{ ...box(246, 162, 68, 68), zIndex: 4 }}><div data-k="t08b-config1"><MarkTile src={config} size={68} /></div></Show>
-      <Tag x={180} y={234} w={200} size={15} on={s(1)}>Config Rule Audit</Tag>
-      {([['Tag Editor', 'tag', 0, [[246, 196], [120, 196], [120, 260]]], ['Config Dashboard', 'dashboard', 290, [[314, 196], [440, 196], [440, 260]]]] as const).map(([n, ic, x, w], i) => (
-        <div key={n}>
-          <Wire pts={w as unknown as Pt[]} on={s(2)} />
-          <Panel x={x} y={262} w={270} h={96} on={s(2)}>
-            <div data-k={`t08b-report${i + 1}`} style={box(16, 21, 54, 54)}><Plinth size={54}><Ico3D name={ic} size={40} d={i * 0.4} /></Plinth></div>
-            <Tag x={84} y={24} w={176} size={16} align="left">{n}</Tag>
-            {[0, 1].map((j) => <span key={j} style={{ ...box(84 + j * 82, 52, 74, 22), borderRadius: 7, background: '#FFF1E6', boxShadow: `inset 0 0 0 1.5px ${ORANGE}`, zIndex: 3 }}><i style={{ ...box(8, 7, 8, 8), borderRadius: 9, background: ORANGE }} /><i style={{ ...box(22, 8, 42, 6), borderRadius: 9, background: '#F6C49F' }} /></span>)}
-          </Panel>
-        </div>
-      ))}
-      {live && RA.map((r) => <Token key={r} cls={r} tone={ORANGE} />)}
+      <Tag x={328} y={186} w={200} size={15} align="left" on={s(1)}>Config Rule Audit</Tag>
+      <Wire pts={[[280, 230], [280, 260]]} on={s(2)} />
+      <Panel x={145} y={262} w={270} h={96} on={s(2)}>
+        <div data-k="t08b-report2" style={box(16, 21, 54, 54)}><Plinth size={54}><Ico3D name="dashboard" size={40} d={0.4} /></Plinth></div>
+        <Tag x={84} y={24} w={176} size={16} align="left">Config Dashboard</Tag>
+        {[0, 1].map((j) => <span key={j} style={{ ...box(84 + j * 82, 52, 74, 22), borderRadius: 7, background: '#FFF1E6', boxShadow: `inset 0 0 0 1.5px ${ORANGE}`, zIndex: 3 }}><i style={{ ...box(8, 7, 8, 8), borderRadius: 9, background: ORANGE }} /><i style={{ ...box(22, 8, 42, 6), borderRadius: 9, background: '#F6C49F' }} /></span>)}
+      </Panel>
+      {live && <Token cls={RA} tone={ORANGE} />}
     </Frame>
   )
 }
