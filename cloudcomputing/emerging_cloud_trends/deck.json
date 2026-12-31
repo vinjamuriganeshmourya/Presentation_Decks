@@ -550,60 +550,21 @@
   },
   {
    "id": "T08-B",
-   "layout": "points",
+   "layout": "lead",
    "kicker": "Energy And Carbon",
    "title": "Measuring Workload Footprint",
-   "points": [
-    {
-     "text": "Footprint (gCO2e) = energy used (kWh) × grid carbon intensity (gCO2e per kWh)",
-     "icon": "i3d:leaf"
-    },
-    {
-     "text": "Power Usage Effectiveness (PUE): total facility power divided by IT equipment power",
-     "icon": "i3d:meter"
-    },
-    {
-     "text": "Closer to 1.0 means less overhead",
-     "icon": "i3d:target"
-    }
-   ],
    "figure": {
     "type": "custom",
     "name": "T08B",
     "props": {
-     "steps": 3
-    }
-   },
-   "figH": 380,
-   "pointsW": 500,
-   "buildS": 0.45,
-   "pointsCycle": 7.5,
-   "notes": "\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
-  },
-  {
-   "id": "T08-C",
-   "layout": "lead",
-   "kicker": "Energy And Carbon",
-   "title": "Measuring Workload Footprint",
-   "lead": "Scope 1, 2 and 3 emissions: direct, purchased-energy and value-chain sources",
-   "figure": {
-    "type": "custom",
-    "name": "T08C",
-    "props": {
-     "steps": 3,
-     "points": [
-      "Direct",
-      "Purchased-energy",
-      "Value-chain"
-     ]
+     "steps": 4
     }
    },
    "figW": 1110,
-   "figH": 352,
-   "buildS": 0.45,
-   "pointsLoop": 2.5,
+   "figH": 412,
+   "buildS": 0.3,
    "bare": true,
-   "notes": "\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
+   "notes": "Footprint (gCO2e) = energy used (kWh) × grid carbon intensity (gCO2e per kWh)\nPower Usage Effectiveness (PUE): total facility power divided by IT equipment power\nCloser to 1.0 means less overhead\nScope 1, 2 and 3 emissions: direct, purchased-energy and value-chain sources\n\n\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
   },
   {
    "id": "T08-D",
@@ -752,45 +713,27 @@
     {
      "text": "Reports feed corporate ESG (Environmental, Social, Governance) disclosures",
      "icon": "i3d:report"
+    },
+    {
+     "text": "Customer levers: right-size, remove idle resources, use efficient instances",
+     "icon": "i3d:scale"
+    },
+    {
+     "text": "Adopt serverless, pick lower-carbon Regions, the same habits that cut cost",
+     "icon": "i3d:bolt"
     }
    ],
    "figure": {
     "type": "custom",
     "name": "T10B",
     "props": {
-     "steps": 3
+     "steps": 5
     }
    },
    "figH": 380,
    "pointsW": 500,
-   "buildS": 0.45,
-   "pointsCycle": 7.5,
-   "notes": "\"Point to the AWS Sustainability console as the real screen for this data. Older course material may show the Customer Carbon Footprint Tool, which AWS announced it would deprecate on 30 June 2026 in favour of this console. Draw the link back to Session 31: waste removal saves money and carbon together.\""
-  },
-  {
-   "id": "T10-C",
-   "layout": "lead",
-   "kicker": "Sustainability Reporting",
-   "title": "Disclosure And Customer Levers",
-   "lead": "Customer levers: right-size, remove idle resources, use efficient instances, adopt serverless, pick lower-carbon Regions, the same habits that cut cost",
-   "figure": {
-    "type": "custom",
-    "name": "T10C",
-    "props": {
-     "steps": 3,
-     "names": [
-      "Right-size",
-      "Remove idle resources",
-      "Use efficient instances",
-      "Adopt serverless",
-      "Pick lower-carbon Regions"
-     ]
-    }
-   },
-   "figW": 1110,
-   "figH": 330,
-   "buildS": 0.45,
-   "bare": true,
+   "buildS": 0.23,
+   "pointsCycle": 12.5,
    "notes": "\"Point to the AWS Sustainability console as the real screen for this data. Older course material may show the Customer Carbon Footprint Tool, which AWS announced it would deprecate on 30 June 2026 in favour of this console. Draw the link back to Session 31: waste removal saves money and carbon together.\""
   },
   {
@@ -859,38 +802,23 @@
     {
      "text": "Measurement: Produces a definite 0 or 1",
      "icon": "i3d:meter"
+    },
+    {
+     "text": "Quantum circuit: A sequence of gates applied to qubits and measured using a QPU",
+     "icon": "img:images/res-braket-qpu.svg"
     }
    ],
    "figure": {
     "type": "custom",
     "name": "T11C",
     "props": {
-     "steps": 2
+     "steps": 3
     }
    },
    "figH": 380,
    "pointsW": 500,
-   "buildS": 0.5,
-   "pointsCycle": 5.0,
-   "notes": "\"Explain superposition as a blend of probabilities, not magic, and correct the popular idea that a quantum computer tries everything at once. Note that n qubits need 2^n numbers to describe, which is why classical simulators run out of room quickly.\""
-  },
-  {
-   "id": "T11-D",
-   "layout": "lead",
-   "kicker": "Quantum Computing Basics",
-   "title": "Qubits And Superposition",
-   "lead": "Quantum circuit: A sequence of gates applied to qubits and measured using a QPU",
-   "figure": {
-    "type": "custom",
-    "name": "T11D",
-    "props": {
-     "steps": 3
-    }
-   },
-   "figW": 1110,
-   "figH": 352,
    "buildS": 0.45,
-   "bare": true,
+   "pointsCycle": 7.5,
    "notes": "\"Explain superposition as a blend of probabilities, not magic, and correct the popular idea that a quantum computer tries everything at once. Note that n qubits need 2^n numbers to describe, which is why classical simulators run out of room quickly.\""
   },
   {

@@ -662,9 +662,12 @@ const stage = (kit: StageKit) => { setCam(kit.camera, [0, 1.65, 5.5], [0, 1.24, 
 /* ================================================================== T01 · an online order / an event on a bus */
 /* one clock: 0.4 the order is made, 1.0 to 1.9 the event reaches all three at once, then each takes its own time */
 const L01 = 7.4
-const F01 = 74
+const F01 = 148 // 20 drawings a second: at 10 the arms moved in visible jumps
 const HOLD01 = 4.4
 const ARRIVE = 1.9
+/** the reset at the end of the loop: a moved thing shrinks away, changes place unseen, and is back (it never slides home) */
+const SWAP = 7.1
+const swap = (c: number) => Math.max(0.001, 1 - hold(c, 6.9, SWAP - 0.02, SWAP + 0.02, 7.3))
 /** when each of the three starts and ends its own work: payment, inventory, delivery */
 const WORK: [number, number][] = [[2.0, 3.0], [2.1, 4.1], [2.2, 5.5]]
 const SX = [-0.56, 0.4, 1.36]
@@ -722,7 +725,7 @@ function setupT01Everyday(kit: StageKit): Update {
   scene.add(pay, cardM)
   /* inventory: a rack of boxes beside the clerk; one comes down to the desk */
   const box1 = () => { const g = new THREE.Group(); g.add(box(0.22, 0.18, 0.18, mat('#E3AE6C', { roughness: 0.8 }), [0, 0.09, 0], 0.01), flat(box(0.05, 0.184, 0.184, mat('#FFFFFF', { roughness: 0.6 }), [0, 0.09, 0]))); return g }
-  const st = [box1(), box1(), box1()]
+  const st = [box1(), box1(), box1()] // two stacked, and the one the clerk brings up from under the desk
   st[0].position.set(SX[1] - 0.26, TOP, CZ); st[1].position.set(SX[1] - 0.26, TOP + 0.185, CZ); scene.add(...st)
   /* delivery: the van on its desk */
   const v = van()
@@ -740,19 +743,39 @@ function setupT01Everyday(kit: StageKit): Update {
   const PH = v3([me.root.x + 0.1, 1.0, 0.36])
   const HOLDP = armAt(me, 'R', PH, camera, 'low')
   const TAP = armAt(me, 'L', v3([PH.x - 0.05, PH.y + 0.06, PH.z]), camera, 'low')
-  const armsMe = (c: number): [Arm, Arm] => [mixArm(REST, TAP, hold(c, 0.05, 0.3, 0.8, 1.2)), HOLDP]
-  const REACH = [armAt(bs[0], 'L', v3([SX[0] - 0.2, TOP + 0.14, CZ]), camera, 'low'), armAt(bs[1], 'R', v3([SX[1] + 0.22, TOP + 0.2, CZ]), camera, 'low'), armAt(bs[2], 'L', v3([SX[2] - 0.28, TOP + 0.2, CZ]), camera, 'low')]
+  const tapW = (c: number) => hold(c, 0, 0.5, 0.85, 1.45)
+  const armsMe = (c: number): [Arm, Arm] => [mixArm(REST, TAP, tapW(c)), HOLDP]
+  /*
+    Every reach keeps the elbow low at the side and the hand OUTSIDE it, so no arm folds across a chest or wings out:
+      payment    the hand lies behind the card and nudges it to the reader
+      inventory  the right hand brings a box up from under the desk and sets it down, on its side all the way
+      delivery   the hand gives the van one push from behind, then goes back to rest while the van rolls on
+  */
+  const boxAt = (c: number): V3 => {
+    const up = seg(c, 2.15, 2.85), fwd = seg(c, 2.7, 3.35)
+    return [SX[1] + 0.25, lerp(0.42, TOP + 0.05, up) - 0.05 * seg(c, 3.0, 3.5), lerp(CZ - 0.37, CZ + 0.04, fwd)]
+  }
+  const CARD = armAt(bs[0], 'L', v3([SX[0] - 0.31, TOP + 0.12, CZ + 0.1]), camera, 'low')
+  const PUSH = armAt(bs[2], 'L', v3([SX[2] - 0.42, TOP + 0.15, CZ + 0.02]), camera, 'low')
+  const swing = (a: Arm, k: number): Arm => ({ s: a.s, e: a.e + 14 * k })
+  const reach: ((c: number) => { w: number; arm: Arm })[] = [
+    (c) => ({ w: hold(c, 1.75, 2.15, 2.9, 3.4), arm: swing(CARD, seg(c, 2.15, 2.5)) }),
+    (c) => { const [x, y, z] = boxAt(c); return { w: hold(c, 1.8, 2.2, 3.6, 4.15), arm: armAt(bs[1], 'R', v3([x + 0.15, y + 0.09, z]), camera, 'low') } },
+    (c) => ({ w: hold(c, 2.1, 2.6, 2.95, 3.5), arm: swing(PUSH, seg(c, 2.6, 2.95)) }),
+  ]
   const sideOf: ('L' | 'R')[] = ['L', 'R', 'L']
   const spMe = person({
     config: me.cfg, seed: 3201, faces: [[0, 'neutral'], [0.7, 'happy'], [1.6, 'thinking'], [5.6, 'happy'], [7.0, 'neutral']], loop: L01, height: me.h, frames: F01, redraw, holdT: HB,
-    pose: (p, c) => { const [l, r] = armsMe(c); setArms(p, l, r); grip(p, 'R', 0.8); pointHand(p, hold(c, 0.05, 0.3, 0.8, 1.2), 'L'); const up = hold(c, 1.0, 1.3, 6.8, 7.2); lookAt(p, lerp(0.1, 0.8, up), 1, lerp(0.7, 0, up)) },
+    pose: (p, c) => { const [l, r] = armsMe(c); setArms(p, l, r); grip(p, 'R', 0.8); pointHand(p, tapW(c), 'L'); const up = hold(c, 1.0, 1.3, 6.8, 7.2); lookAt(p, lerp(0.1, 0.8, up), 1, lerp(0.7, 0, up)) },
   })
   const sps = staff.map(([cfg, dress], i) => person({
     config: cfg, dress, seed: 3202 + i, faces: [[0, 'neutral'], [ARRIVE - 0.1, 'surprised'], [WORK[i][0] + 0.35, 'thinking'], [WORK[i][1], 'happy'], [7.0, 'neutral']], loop: L01, height: bs[i].h, frames: F01, redraw, holdT: HB,
     pose: (p, c) => {
-      const w = hold(c, WORK[i][0], WORK[i][0] + 0.3, WORK[i][1], WORK[i][1] + 0.35), a = mixArm(REST, REACH[i], w)
-      setArms(p, sideOf[i] === 'L' ? a : REST, sideOf[i] === 'R' ? a : REST); grip(p, sideOf[i], w * 0.7)
-      lookAt(p, c < WORK[i][0] || c > WORK[i][1] + 0.3 ? -0.6 : 0, 1, w > 0.1 ? 0.7 : 0.1)
+      const { w, arm } = reach[i](c), a = mixArm(REST, arm, w)
+      setArms(p, sideOf[i] === 'L' ? a : REST, sideOf[i] === 'R' ? a : REST); grip(p, sideOf[i], w * 0.5)
+      /* from the shopper to the work and back, the head turning all the way, never jumping */
+      const k = hold(c, WORK[i][0] - 0.15, WORK[i][0] + 0.35, WORK[i][1] + 0.1, WORK[i][1] + 0.6)
+      lookAt(p, lerp(-0.6, i === 0 ? -0.1 : 0.2, k), 1, lerp(0.1, 0.6, k))
     },
   }))
   const all = [spMe, ...sps]
@@ -782,13 +805,12 @@ function setupT01Everyday(kit: StageKit): Update {
     bubble.scale.setScalar(Math.max(0.001, b0)); bubble.quaternion.copy(camera.quaternion)
     env.forEach((m, i) => arc(m, [me.root.x + 0.2, 1.5, 0.2], [SX[i], TOP + 0.36, CZ + 0.3], (c - 1.0) / (ARRIVE - 1.0), 0.75 - i * 0.12, camera))
     /* each at its own pace */
-    const w0 = work(c, 0), back = seg(c, 7.0, 7.3)
-    cardM.position.set(lerp(SX[0] - 0.2, SX[0] - 0.05, Math.sin(Math.PI * w0)), TOP + 0.1, CZ + 0.14); cardM.rotation.set(-0.35, 0, 0)
+    const back = seg(c, 7.0, 7.3), hidden = c > SWAP
+    cardM.position.set(lerp(SX[0] - 0.2, SX[0] - 0.05, hold(c, 2.2, 2.55, 2.75, 3.1)), TOP + 0.1, CZ + 0.14); cardM.rotation.set(-0.35, 0, 0)
     scr.emissiveIntensity = c > WORK[0][1] ? 0.9 * (1 - back) : 0.15
-    const w1 = c > 7.0 ? 1 - back : seg(work(c, 1), 0.15, 0.85)
-    st[2].position.set(lerp(SX[1] - 0.26, SX[1] + 0.14, w1), TOP + (1 - w1) * 0.37 + 0.12 * Math.sin(Math.PI * w1), CZ + 0.04)
-    const w2 = c > 7.0 ? 1 - back : seg(work(c, 2), 0.12, 0.95)
-    v.g.position.set(lerp(SX[2] - 0.2, SX[2] + 0.2, w2), TOP + (work(c, 2) > 0 && work(c, 2) < 1 ? 0.004 * Math.abs(Math.sin(c * 22)) : 0), CZ + 0.06)
+    st[2].position.set(...boxAt(hidden ? 0 : c)); st[2].scale.setScalar(swap(c))
+    const w2 = hidden ? 0 : seg(c, 2.6, 5.3)
+    v.g.position.set(lerp(SX[2] - 0.16, SX[2] + 0.2, w2), TOP, CZ + 0.06); v.g.scale.setScalar(swap(c))
     v.wheels.forEach((w) => (w.rotation.z = -w2 * 9))
     ticks.forEach((b, i) => { b.position.set(SX[i] + 0.3, 2.62, -1.5); showBadge(b, done(c, i), camera) })
   }
@@ -828,10 +850,12 @@ function setupT01Concept(kit: StageKit): Update {
   scene.add(glow)
   const HB = devHold(HOLD01)
   const b = body(who(CAST_PRESETS.kabir, { name: 'Engineer', outfit: { top: 'shirt', topColor: '#FC963C', bottom: 'trousers', bottomColor: '#2C3C81' } }), [-1.5, 0, 0.1], 1.56)
-  const POINT = armAt(b, 'R', v3([-1.04, 1.24, -0.1]), camera, 'straight')
+  /* the elbow stays below the shoulder and the forearm lifts out to the cart sign; the same way down */
+  const POINT: Arm = { s: 32, e: -62 }
+  const pointW = (c: number) => hold(c, 0, 0.6, 1.0, 1.65)
   const sp = person({
     config: b.cfg, seed: 3206, faces: [[0, 'neutral'], [0.7, 'happy'], [1.6, 'thinking'], [5.6, 'happy'], [7.0, 'neutral']], loop: L01, height: b.h, frames: F01, redraw, holdT: HB,
-    pose: (p, c) => { const w = hold(c, 0.1, 0.4, 0.9, 1.3); setArms(p, REST, mixArm(REST, POINT, w)); pointHand(p, w, 'R'); lookAt(p, 0.8, 1, c > 1 && c < 2 ? -0.5 : 0) },
+    pose: (p, c) => { const w = pointW(c); setArms(p, REST, mixArm(REST, POINT, w)); pointHand(p, w, 'R'); lookAt(p, 0.8, 1, -0.5 * hold(c, 0.9, 1.3, 1.9, 2.4)) },
   })
   sp.object.position.copy(b.root)
   scene.add(sp.object)

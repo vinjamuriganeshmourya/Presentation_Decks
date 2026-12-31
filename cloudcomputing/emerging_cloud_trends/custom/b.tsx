@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Ico3D, type Ico3DName } from '@/engine/icons3d'
-import { EASE, ORANGE, Show, Panel, Plinth, MarkTile, Wire, Token, tag, useCycle, type Pt } from '@/engine/figkit'
+import { EASE, ORANGE, Show, Key, Panel, Plinth, MarkTile, Wire, Token, tag, useCycle, type Pt } from '@/engine/figkit'
 import { useInstant } from '@/motion/instant'
 import { K, Frame, loop, useBuild, box, Node, Tag, Win, Widget, Pill, Coin, Curve, Axes, Dot, Bars, Area, Head, plot, tc, BLUE, GREEN, RED, TEAL, NAVY, GREY, PULSE, BLINK, type Fig } from './kit'
 import { DOTS } from './map'
@@ -28,8 +28,6 @@ const Trend = ({ x, y, up = false, color, live }: { x: number; y: number; up?: b
 )
 const SINK = loop('sink', 1.8, '0%,100% { transform: translateY(-3px) } 50% { transform: translateY(3px) }')
 const RISE = loop('rise', 1.8, '0%,100% { transform: translateY(3px) } 50% { transform: translateY(-3px) }')
-const PUFF = loop('puff', 2.4, '0% { transform: translateY(8px) scale(0.6); opacity: 0 } 25% { opacity: 0.75 } 100% { transform: translateY(-34px) scale(1.25); opacity: 0 }', 'ease-out')
-const Smoke = ({ x, y, live }: { x: number; y: number; live: boolean }) => <>{[0, 1, 2].map((i) => <i key={i} className={live ? PUFF : undefined} style={{ ...box(x - 10 + (i - 1) * 7, y - i * (live ? 0 : 13), 20, 20), borderRadius: 99, background: '#A9B4CC', opacity: live ? 0 : 0.6 - i * 0.15, animationDelay: `${-i * 0.8}s`, zIndex: 3 }} />)}</>
 
 /* ---------------------------------------------------------------- T08: how much, what share, what it depends on */
 const R8 = [K.ride('t08a', [[106, 122], [106, 150], [190, 150], [190, 182]], 0, 1, 2), K.ride('t08b', [[274, 122], [274, 150], [190, 150], [190, 182]], 0, 1, 2)]
@@ -64,59 +62,46 @@ const T08: Fig = (p) => {
 const T08B: Fig = (p) => {
   const { s, live } = useBuild(p)
   const c = useCycle(3, live, 830)
-  const term: [number, number, Ico3DName, string, string][] = [[14, 144, 'leaf', 'Footprint', 'gCO2e'], [198, 138, 'meter', 'Energy Used', 'kWh'], [376, 170, 'pylon', 'Carbon Intensity', 'gCO2e per kWh']]
+  /* the three terms and the three scopes stand in the same three columns */
+  const COL = [20, 400, 780], CW = 310
+  const term: [Ico3DName, string, string][] = [['leaf', 'Footprint', 'gCO2e'], ['meter', 'Energy Used', 'kWh'], ['pylon', 'Carbon Intensity', 'gCO2e per kWh']]
+  const part = (k: string, y: number, n: string) => <div data-k={k} style={{ ...box(290, y, 262, 56), borderRadius: 14, background: '#EDF3FF', display: 'grid', placeItems: 'center' }}><span style={tag(18)}>{n}</span></div>
   return (
-    <Frame w={560} h={358}>
-      <Panel x={0} y={0} w={560} h={158} on={s(1)}>
-        {term.map(([x, w, ic, n, u], i) => (
-          <div key={n} data-k={`t08b-term${i + 1}`} style={{ ...box(x, 14, w, 130), borderRadius: 16, background: c === i ? '#FFF1E6' : '#EDF3FF', transition: `background 320ms ${EASE}`, zIndex: 3 }}>
-            <div style={box(w / 2 - 28, 12, 56, 56)}><Ico3D name={ic} size={56} loop={i === 1 ? 'pulse' : 'bob'} d={i * 0.3} /></div>
-            <Tag x={0} y={78} w={w} size={17}>{n}</Tag><div style={{ ...tag(15, GREY), ...box(0, 102, w, 20) }}>{u}</div>
+    <div style={{ position: 'relative', width: 1110, height: 412 }}>
+      <Panel x={0} y={0} w={1110} h={144} on={s(1)} radius={20}>
+        {term.map(([ic, n, u], i) => (
+          <div key={n} data-k={`t08b-term${i + 1}`} style={{ ...box(COL[i], 12, CW, 120), borderRadius: 16, background: c === i ? '#FFF1E6' : '#EDF3FF', transition: `background 320ms ${EASE}`, zIndex: 3 }}>
+            <div style={box(CW / 2 - 30, 6, 60, 60)}><Ico3D name={ic} size={60} loop={i === 1 ? 'pulse' : 'bob'} d={i * 0.3} /></div>
+            <Tag x={0} y={69} w={CW} size={20}>{n}</Tag><div style={{ ...tag(16, GREY), ...box(0, 94, CW, 20) }}>{u}</div>
           </div>
         ))}
-        <Tag x={160} y={64} w={36} size={26} color={GREY}>=</Tag><Tag x={338} y={64} w={36} size={26} color={GREY}>×</Tag>
+        <Tag x={330} y={54} w={70} size={32} color={GREY}>=</Tag><Tag x={710} y={54} w={70} size={32} color={GREY}>×</Tag>
       </Panel>
-      <Panel x={0} y={174} w={560} h={184} on={s(2)}>
-        <Tag x={16} y={64} w={58} size={24} color={BLUE}>PUE</Tag><Tag x={74} y={64} w={24} size={24} color={GREY}>=</Tag>
-        <div data-k="t08b-facility1" style={{ ...box(104, 16, 176, 52), borderRadius: 12, background: '#EDF3FF', display: 'grid', placeItems: 'center' }}><span style={tag(16)}>Total Facility Power</span></div>
-        <span style={{ ...box(104, 76, 176, 3), borderRadius: 9, background: NAVY }} />
-        <div data-k="t08b-equipment1" style={{ ...box(104, 87, 176, 52), borderRadius: 12, background: '#EDF3FF', display: 'grid', placeItems: 'center' }}><span style={tag(16)}>IT Equipment Power</span></div>
-        <span style={{ ...box(300, 16, 1.5, 152), background: '#D3DEF6' }} />
-        {([[16, 74, ''], [68, 12, 'Closer To 1.0']] as const).map(([y, o, n], i) => (
-          <Show key={y} on={s(i + 2)} style={{ ...box(320, y, 226, 36), zIndex: 3 }}>
-            <span data-k={`t08b-it${i + 1}`} style={{ ...box(0, 0, 146, 36), borderRadius: '10px 0 0 10px', background: `linear-gradient(180deg,#5B8CFF,${BLUE})` }} />
-            <span data-k={`t08b-overhead${i + 1}`} style={{ ...box(148, 0, o, 36), borderRadius: '0 10px 10px 0', background: `linear-gradient(180deg,#FFB27D,${ORANGE})` }} />
-            {i === 1 && <div style={box(176, 0, 36, 36)}><Ico3D name="check" size={36} loop="pulse" /></div>}
-            {n && <Tag x={0} y={42} w={226} size={16} align="left">{n}</Tag>}
+      <Panel x={0} y={156} w={1110} h={168} on={s(2)} radius={20}>
+        <Tag x={20} y={65.9} w={204} size={32} color={BLUE}>PUE</Tag><Tag x={20} y={108} w={204} size={15} color={GREY}>Power Usage Effectiveness</Tag>
+        <Tag x={236} y={67.5} w={42} size={28} color={GREY}>=</Tag>
+        {part('t08b-facility1', 18, 'Total Facility Power')}
+        <span style={{ ...box(290, 82.5, 262, 3), borderRadius: 9, background: NAVY }} />
+        {part('t08b-equipment1', 94, 'IT Equipment Power')}
+        <span style={{ ...box(595, 18, 1.5, 132), background: '#D3DEF6' }} />
+        {[148, 26].map((o, i) => (
+          <Show key={o} on={s(i + 2)} style={{ ...box(640, 18 + i * 42, 450, 34), zIndex: 3 }}>
+            <span data-k={`t08b-it${i + 1}`} style={{ ...box(0, 0, 300, 34), borderRadius: '10px 0 0 10px', background: `linear-gradient(180deg,#5B8CFF,${BLUE})` }} />
+            <span data-k={`t08b-overhead${i + 1}`} style={{ ...box(302, 0, o, 34), borderRadius: '0 10px 10px 0', background: `linear-gradient(180deg,#FFB27D,${ORANGE})` }} />
+            {i === 1 && <div style={box(344, -1, 36, 36)}><Ico3D name="check" size={36} loop="pulse" /></div>}
           </Show>
         ))}
-        <i style={{ ...box(320, 146, 15, 13), borderRadius: 4, background: BLUE }} /><Tag x={341} y={144} w={100} size={14} align="left">IT Equipment</Tag>
-        <i style={{ ...box(450, 146, 15, 13), borderRadius: 4, background: ORANGE }} /><Tag x={471} y={144} w={76} size={14} align="left">Overhead</Tag>
+        <Tag x={640} y={102} w={450} size={17} align="left" on={s(3)}>Closer To 1.0 Means Less Overhead</Tag>
+        <Key x={640} y={141} color={BLUE} size={15}>IT Equipment</Key><Key x={786} y={141} color={ORANGE} size={15}>Overhead</Key>
       </Panel>
-    </Frame>
-  )
-}
-
-/* ---------------------------------------------------------------- T08-C: the three scopes */
-const R8C = [K.ride('t08c2', [[116, 104], [196, 104]], 0, 0.9, 1.5), K.ride('t08c3', [[92, 104], [126, 104]], 0, 0.5, 2), K.ride('t08c4', [[196, 104], [230, 104]], 0.8, 1.3, 2)]
-const T08C: Fig = (p) => {
-  const { s, lit, live } = useBuild(p)
-  const names = (p.points as string[]) ?? []
-  const pics = [
-    <><div style={{ ...box(104, 66, 114, 114), zIndex: 3 }}><Ico3D name="building" size={114} loop="none" /></div><Smoke x={132} y={52} live={live} /><Smoke x={192} y={52} live={live} /></>,
-    <><div style={{ ...box(30, 58, 92, 92) }}><Ico3D name="pylon" size={92} loop="none" /></div><Wire pts={[[122, 104], [198, 104]]} on={s(2)} width={3.2} head={12} /><div style={{ ...box(202, 58, 92, 92) }}><Ico3D name="building" size={92} loop="none" /></div>{live && <Token cls={R8C[0]} tone={ORANGE} size={12} />}</>,
-    <><div style={box(18, 68, 72, 72)}><Ico3D name="chip" size={72} loop="bob" /></div><Wire pts={[[92, 104], [124, 104]]} on={s(3)} width={3.2} head={11} /><div style={box(126, 68, 72, 72)}><Ico3D name="package" size={72} loop="bob" d={0.4} /></div><Wire pts={[[200, 104], [230, 104]]} on={s(3)} width={3.2} head={11} /><div style={box(234, 68, 72, 72)}><Ico3D name="server" size={72} loop="bob" d={0.8} /></div>{live && <><Token cls={R8C[1]} tone={ORANGE} /><Token cls={R8C[2]} tone={ORANGE} /></>}</>,
-  ]
-  const foot: Ico3DName[] = ['building', 'pylon', 'package']
-  return (
-    <div style={{ position: 'relative', width: 1110, height: 344 }}>
-      {names.map((n, i) => (
-        <Card key={n} dk={`t08c-scope${i + 1}`} x={i * 380} w={350} h={344} on={s(i + 1)} lit={lit === i + 1}>
-          <Pic w={322} h={212}>{pics[i]}</Pic>
-          <div style={box(24, 252, 64, 64)}><Plinth size={64}><Ico3D name={foot[i]} size={47} d={i * 0.3} /></Plinth></div>
-          <Tag x={106} y={258} w={220} size={22} align="left">Scope {i + 1}</Tag><Tag x={106} y={292} w={230} size={18} color={BLUE} align="left">{tc(n)}</Tag>
-        </Card>
-      ))}
+      <Panel x={0} y={336} w={1110} h={76} on={s(4)} radius={20}>
+        {([['building', 'Direct'], ['pylon', 'Purchased-Energy'], ['package', 'Value-Chain']] as [Ico3DName, string][]).map(([ic, n], i) => (
+          <div key={n} data-k={`t08b-scope${i + 1}`} style={{ ...box(COL[i] + 48, 10, CW - 48, 56), display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Ico3D name={ic} size={52} loop="none" />
+            <div style={{ display: 'grid', gap: 5 }}><span style={{ ...tag(18), textAlign: 'left' }}>Scope {i + 1} Emissions</span><span style={{ ...tag(16, GREY), textAlign: 'left' }}>{n}</span></div>
+          </div>
+        ))}
+      </Panel>
     </div>
   )
 }
@@ -273,26 +258,6 @@ const T10B: Fig = (p) => {
   )
 }
 
-/* ---------------------------------------------------------------- T10-C: five levers, each lowering both */
-const T10C: Fig = (p) => {
-  const { s, live } = useBuild(p)
-  const ic: Ico3DName[] = ['scale', 'trash', 'chip', 'bolt', 'pin']
-  return (
-    <div style={{ position: 'relative', width: 1110, height: 322 }}>
-      {((p.names as string[]) ?? []).map((n, i) => (
-        <Panel key={n} x={i * 226} y={0} w={206} h={322} on={s(Math.min(3, i + 1))} delay={i > 2 ? (i - 2) * 90 : 0} radius={20}>
-          <div data-k={`t10c-lever${i + 1}`} style={{ ...box(14, 14, 178, 128), borderRadius: 14, background: 'linear-gradient(180deg,#F1F6FF,#DFE9FF)', display: 'grid', placeItems: 'center' }}><Ico3D name={ic[i]} size={88} loop={(['swing', 'bob', 'pulse', 'glint', 'bob'] as const)[i]} d={i * 0.3} /></div>
-          <div style={{ ...tag(18), ...box(12, 154, 182, 60), whiteSpace: 'normal', display: 'grid', placeItems: 'center' }}>{tc(n)}</div>
-          <span style={{ ...box(20, 226, 166, 1.5), background: '#D3DEF6' }} />
-          {([['coin', 'Cost'], ['leaf', 'Carbon']] as [Ico3DName, string][]).map(([k, l], j) => (
-            <div key={l}><div style={box(24 + j * 84, 238, 40, 40)}><Ico3D name={k} size={40} loop="none" /></div><Trend x={67 + j * 84} y={245} color={GREEN} live={live} /><Tag x={14 + j * 84} y={288} w={90} size={15} color={GREY}>{l}</Tag></div>
-          ))}
-        </Panel>
-      ))}
-    </div>
-  )
-}
-
 /* ---------------------------------------------------------------- T11: a switch / a sphere */
 const SWAY = loop('sway', 4.2, '0%,100% { transform: rotate(28deg) } 50% { transform: rotate(146deg) }')
 /** a Bloch sphere: `r` its radius, the state arrow a separate element that sways */
@@ -370,7 +335,7 @@ const T11B: Fig = (p) => {
 }
 
 /* ---------------------------------------------------------------- T11-C: the same outcome far apart; a definite result */
-const RM = [K.ride('t11m', [[152, 70], [232, 70]], 0, 0.8, 2.6), K.ride('t11n', [[330, 70], [410, 70]], 1.1, 1.9, 2.6)]
+const RM = [K.ride('t11m', [[108, 70], [156, 70]], 0, 0.6, 3), K.ride('t11g', [[248, 70], [300, 70]], 0.8, 1.4, 3), K.ride('t11n', [[388, 70], [440, 70]], 1.6, 2.2, 3)]
 const Bit = ({ x, y, v, size = 62, dk }: { x: number; y: number; v: string; size?: number; dk: string }) => <div data-k={dk} style={{ ...box(x - size / 2, y - size / 2, size, size), borderRadius: 16, background: `linear-gradient(180deg,#5B8CFF,${BLUE})`, display: 'grid', placeItems: 'center', zIndex: 4 }}><span style={tag(size * 0.52, '#FFFFFF')}>{v}</span></div>
 const T11C: Fig = (p) => {
   const { s, live } = useBuild(p)
@@ -385,48 +350,19 @@ const T11C: Fig = (p) => {
         <Tag x={0} y={136} w={560} size={17}>Correlated Outcomes</Tag>
       </Panel>
       <Panel x={0} y={188} w={560} h={170} on={s(2)}>
-        <Sphere dk="t11c-qubit3" id="t11csph3" x={92} y={70} r={48} live={live} /><Tag x={22} y={136} w={140} size={17}>Qubit</Tag>
-        <Wire pts={[[150, 70], [236, 70]]} on={s(2)} />
-        <Node dk="t11c-meter1" x={280} y={70} size={82} icon="gauge" label="" lp="pulse" /><Tag x={200} y={136} w={160} size={17}>Measurement</Tag>
-        <Wire pts={[[326, 70], [412, 70]]} on={s(2)} />
-        <Bit dk="t11c-result1" x={456} y={70} v={v} size={82} /><Tag x={376} y={136} w={160} size={17}>Definite 0 Or 1</Tag>
+        <Sphere dk="t11c-qubit3" id="t11csph3" x={62} y={70} r={42} live={live} /><Tag x={6} y={136} w={112} size={17}>Qubit</Tag>
+        <Wire pts={[[108, 70], [160, 70]]} on={s(3)} />
+        {([['H', BLUE, '#5B8CFF'], ['Z', TEAL, '#3CC4B2']] as const).map(([n, c1, c0], i) => (
+          <Show key={n} on={s(3)} delay={i * 80} style={{ ...box(164 + i * 42, 51, 38, 38), zIndex: 4 }}><div data-k={`t11c-gate${i + 1}`} style={{ height: 38, borderRadius: 10, background: `linear-gradient(180deg,${c0},${c1})`, display: 'grid', placeItems: 'center' }}><span style={tag(19, '#FFFFFF')}>{n}</span></div></Show>
+        ))}
+        <Tag x={154} y={136} w={100} size={17} on={s(3)}>Gates</Tag>
+        <Wire pts={[[248, 70], [304, 70]]} on={s(3)} />
+        <Node dk="t11c-meter1" x={346} y={70} size={76} icon="gauge" label="" lp="pulse" /><Tag x={281} y={136} w={130} size={17}>Measurement</Tag>
+        <Wire pts={[[388, 70], [444, 70]]} on={s(2)} />
+        <Bit dk="t11c-result1" x={486} y={70} v={v} size={76} /><Tag x={416} y={136} w={140} size={17}>Definite 0 Or 1</Tag>
         {live && RM.map((r) => <Token key={r} cls={r} tone={ORANGE} />)}
       </Panel>
     </Frame>
-  )
-}
-
-/* ---------------------------------------------------------------- T11-D: a circuit on a QPU */
-const Q = [104, 186, 268]
-const RQ = Q.map((y, i) => K.ride(`t11q${i}`, [[176, y], [952, y]], 0, 3.2, 3.6))
-const T11D: Fig = (p) => {
-  const { s, live } = useBuild(p)
-  const gate = (x: number, y: number, n: string, col: string, k: number) => <Show key={k} on={s(2)} delay={k * 60} style={{ ...box(x - 29, y - 29, 58, 58), zIndex: 5 }}><div data-k={`t11d-gate${k + 1}`} style={{ height: 58, borderRadius: 14, background: col, boxShadow: '0 8px 14px -8px rgba(20,40,110,0.8)', display: 'grid', placeItems: 'center' }}><span style={tag(26, '#FFFFFF')}>{n}</span></div></Show>
-  const link = (x: number, a: number, b: number, k: number) => (
-    <Show key={k} on={s(2)} delay={k * 60} style={{ position: 'absolute', inset: 0, zIndex: 5 }}>
-      <i style={{ ...box(x - 2, a, 4, b - a), background: NAVY }} /><i data-k={`t11d-control${k}`} style={{ ...box(x - 9, a - 9, 18, 18), borderRadius: 99, background: NAVY }} />
-      <svg data-k={`t11d-target${k}`} width={48} height={48} style={box(x - 24, b - 24, 48, 48)}><circle cx={24} cy={24} r={21} fill="#FFFFFF" stroke={NAVY} strokeWidth={4} /><path d="M 24 4 V 44 M 4 24 H 44" stroke={NAVY} strokeWidth={4} /></svg>
-    </Show>
-  )
-  const blue = `linear-gradient(180deg,#5B8CFF,${BLUE})`, teal = `linear-gradient(180deg,#3CC4B2,${TEAL})`
-  return (
-    <div style={{ position: 'relative', width: 1110, height: 344 }}>
-      <Panel x={150} y={0} w={800} h={344} on={s(1)} radius={20}>
-        <Head w={800} mark={qpu} name="QPU" h={54} ts={21} />
-        <div style={{ ...box(56, 66, 430, 240), borderRadius: 16, background: '#EDF3FF' }} /><div style={{ ...box(590, 66, 150, 240), borderRadius: 16, background: '#FFF1E6' }} />
-      </Panel>
-      {Q.map((y, i) => (
-        <div key={y}>
-          <Node dk={`t11d-qubit${i + 1}`} x={62} y={y} size={62} icon="qubit" on={s(1)} d={i * 0.3} />
-          <Curve straight pts={[[96, y], [980, y]]} color="#6E86BE" width={3.4} on={s(1)} delay={i * 60} z={4} />
-          <Show on={s(3)} delay={i * 60} style={{ ...box(781, y - 32, 64, 64), zIndex: 6 }}><Plinth size={64} warm><Ico3D name="gauge" size={48} loop="pulse" d={i * 0.3} /></Plinth></Show>
-          <Show on={s(3)} delay={i * 60 + 80} style={{ position: 'absolute', inset: 0, zIndex: 5 }}><Bit dk={`t11d-result${i + 1}`} x={1022} y={y} v={['0', '1', '1'][i]} size={58} /></Show>
-        </div>
-      ))}
-      {gate(260, Q[0], 'H', blue, 0)}{gate(260, Q[2], 'X', teal, 1)}{link(370, Q[0], Q[1], 2)}{gate(476, Q[0], 'Z', teal, 3)}{link(476, Q[1], Q[2], 4)}{gate(576, Q[1], 'H', blue, 5)}
-      <Tag x={0} y={314} w={124} size={18}>Qubits</Tag><Tag x={206} y={316} w={430} size={18} z={5}>Gates</Tag><Tag x={740} y={316} w={150} size={18} z={5}>Measured</Tag><Tag x={972} y={314} w={100} size={18} on={s(3)}>0 Or 1</Tag>
-      {live && RQ.map((r) => <Token key={r} cls={r} tone={ORANGE} />)}
-    </div>
   )
 }
 
@@ -562,8 +498,8 @@ const T15B: Fig = (p) => {
         <Axes x={X} y={12} w={W0} h={B - 12} />
         <Area top={low} low={[[X, B], [X + W0, B]]} color={BLUE} o={0.5} on={s(2)} /><Area top={top} low={low} color={ORANGE} o={0.6} on={s(2)} delay={160} />
         <Tag x={X} y={117} w={W0} size={14.5} color={GREY}>Data-Centre Energy Demand</Tag>
-        <i style={{ ...box(384, 34, 15, 13), borderRadius: 4, background: ORANGE }} /><Tag x={406} y={32} w={134} size={15.5} align="left">AI</Tag>
-        <i style={{ ...box(384, 66, 15, 13), borderRadius: 4, background: '#8FB2FF' }} /><Tag x={406} y={64} w={134} size={15.5} align="left">Other Workloads</Tag>
+        <Key x={384} y={41} size={15.5} color={ORANGE}>AI</Key>
+        <Key x={384} y={73} size={15.5} color="#8FB2FF">Other Workloads</Key>
       </Panel>
     </Frame>
   )
@@ -620,4 +556,4 @@ const T16C: Fig = (p) => {
   )
 }
 
-export const figures: Record<string, Fig> = { T08, T08B, T08C, T08D, T09, T09B, T10, T10B, T10C, T11, T11B, T11C, T11D, T12, T12B, T12C, T15, T15B, T16, T16C }
+export const figures: Record<string, Fig> = { T08, T08B, T08D, T09, T09B, T10, T10B, T11, T11B, T11C, T12, T12B, T12C, T15, T15B, T16, T16C }
