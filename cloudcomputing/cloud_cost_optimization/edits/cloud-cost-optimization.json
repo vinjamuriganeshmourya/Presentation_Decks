@@ -14,7 +14,7 @@
   "threads": {
     "myb9nxisnc00th": {
       "replies": {},
-      "resolved": false,
+      "resolved": true,
       "slide": "T02-B",
       "author": "Editor",
       "text": "[t02-b-box38] \n\nIn the top flow on slide, just swap the first two boxes, icons and labels together:\n\nPosition\tNow\tChange to\n1st (left)\tCUR 2.0\tAWS Data Exports\n2nd (middle)\tAWS Data Exports\tCUR 2.0\n3rd (right)\tS3 Bucket\tNo change",
