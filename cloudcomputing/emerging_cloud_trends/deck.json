@@ -1,0 +1,1197 @@
+{
+ "engine": 1,
+ "meta": {
+  "title": "Emerging Cloud Trends",
+  "course": "Cloud Computing",
+  "htmlName": "emerging-cloud-trends",
+  "previous": {
+   "title": "Cloud Cost Optimization",
+   "items": [
+    "Cloud Billing Basics",
+    "Instance Purchase Options & Break-Even",
+    "Resource Tagging",
+    "Budgets & Waste Elimination",
+    "FinOps as a Discipline"
+   ]
+  },
+  "agenda": [
+   "Advanced Serverless Architectures",
+   "Edge & Fog Computing",
+   "Green Cloud & Sustainability",
+   "Quantum Computing Integration",
+   "Future Directions"
+  ],
+  "agendaLabels": [
+   "Advanced Serverless Architectures",
+   "Edge & Fog\nComputing",
+   "Green Cloud & Sustainability",
+   "Quantum Computing Integration",
+   "Future\nDirections"
+  ],
+  "next": "AI Workloads & GPU Economics"
+ },
+ "slides": [
+  {
+   "id": "S-WELCOME",
+   "layout": "brand"
+  },
+  {
+   "id": "S-TITLE",
+   "layout": "title",
+   "notes": "Session 32 : Emerging Cloud Trends"
+  },
+  {
+   "id": "S-RECAP",
+   "layout": "recap",
+   "notes": "RECAP: Session 31 : Cost Optimization & FinOps\n1. Cloud Billing Basics: Metered resources; the bill as a data source\n2. Instance Purchase Options & Break-Even: On-demand, reserved & spot instances, savings plans; break-even utilization\n3. Resource Tagging: Tagging strategy; mandatory tags & enforcement; cost allocation by team, project & environment\n4. Budgets & Waste Elimination: Budgets & spend alerts; cost anomaly detection; idle resources, orphaned volumes & over-provisioning\n5. FinOps as a Discipline: Inform, optimize & operate; showback & chargeback; FinOps for AI: cost per token"
+  },
+  {
+   "id": "S-AGENDA",
+   "layout": "agenda",
+   "notes": "Agenda for Today's Session\n1. Advanced Serverless Architectures: Event-driven architecture; orchestration vs choreography; serverless data processing & workflow services\n2. Edge & Fog Computing: Compute closer to the user; latency-driven design; use cases: IoT, streaming & real-time inference\n3. Green Cloud & Sustainability: Energy & carbon in cloud workloads; carbon-aware scheduling; provider sustainability reporting\n4. Quantum Computing Integration: Qubits & superposition; quantum as a cloud service; access models; near-term use cases & limitations\n5. Future Directions: Consolidation around AI infrastructure; sovereign cloud; data-residency regulation"
+  },
+  {
+   "id": "D1",
+   "layout": "breaker",
+   "index": 1,
+   "notes": "Advanced Serverless Architectures: Event-driven architecture; orchestration vs choreography; serverless data processing & workflow services"
+  },
+  {
+   "id": "T01",
+   "layout": "points",
+   "kicker": "Event-Driven Architecture",
+   "title": "Beyond One Function",
+   "lead": "Event-driven architecture (EDA) connects independent services that communicate through events rather than calling each other directly",
+   "points": [
+    {
+     "text": "Event bus: a central channel routing events to many subscribers",
+     "icon": "i3d:merge"
+    },
+    {
+     "text": "Amazon EventBridge on AWS",
+     "icon": "img:images/aws-eventbridge.svg"
+    },
+    {
+     "text": "Producers publish events without knowing who will consume them",
+     "icon": "i3d:megaphone"
+    },
+    {
+     "text": "Consumers subscribe through rules and targets, with no direct call to producers",
+     "icon": "i3d:filter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Frame this as the move from one function reacting to one trigger to many decoupled services reacting to shared events. Name EventBridge as the bus, then SNS for fan-out and SQS for buffering. Ask which part breaks if the producer is deployed while a consumer is down.\""
+  },
+  {
+   "id": "T01-B",
+   "layout": "points",
+   "kicker": "Event-Driven Architecture",
+   "title": "Beyond One Function",
+   "points": [
+    {
+     "text": "Amazon SNS fans one event out to many subscribers",
+     "icon": "img:images/aws-sns.svg"
+    },
+    {
+     "text": "Amazon SQS queues events so a slow consumer is not overwhelmed",
+     "icon": "img:images/aws-sqs.svg"
+    },
+    {
+     "text": "Decoupling lets services scale, fail or deploy independently",
+     "icon": "i3d:unlink"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T01B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Frame this as the move from one function reacting to one trigger to many decoupled services reacting to shared events. Name EventBridge as the bus, then SNS for fan-out and SQS for buffering. Ask which part breaks if the producer is deployed while a consumer is down.\""
+  },
+  {
+   "id": "T01-AN",
+   "layout": "analogy",
+   "label": "Analogy: An online order",
+   "kicker": "Event-Driven Architecture",
+   "title": "Beyond One Function",
+   "h": 390,
+   "everyday": {
+    "type": "custom",
+    "name": "T01Everyday",
+    "props": {
+     "steps": 0
+    }
+   },
+   "concept": {
+    "type": "custom",
+    "name": "T01Concept",
+    "props": {
+     "steps": 0
+    }
+   },
+   "notes": "TR analogy: When a customer places an online order, an event notifies the payment, inventory, and delivery services. Each service responds independently to the relevant event. \"Frame this as the move from one function reacting to one trigger to many decoupled services reacting to shared events. Name EventBridge as the bus, then SNS for fan-out and SQS for buffering. Ask which part breaks if the producer is deployed while a consumer is down.\""
+  },
+  {
+   "id": "T02",
+   "layout": "lead",
+   "kicker": "Orchestration Vs Choreography",
+   "title": "Who Controls Flow",
+   "lead": "Once several functions must run in a set sequence, something must decide the order. Orchestration and choreography are the two ways a workflow coordinates that sequence",
+   "figure": {
+    "type": "custom",
+    "name": "T02",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Point to Step Functions versus EventBridge rules as the concrete AWS answer to each pattern. Ask which pattern suits a loan-approval process and which suits a notification cascade.\""
+  },
+  {
+   "id": "T02-B",
+   "layout": "table",
+   "kicker": "Orchestration Vs Choreography",
+   "title": "Who Controls Flow",
+   "table": {
+    "type": "table",
+    "rowMs": 140,
+    "columns": [
+     {
+      "label": "Aspect",
+      "icon": "i3d:list",
+      "weight": 0.75
+     },
+     {
+      "label": "Orchestration",
+      "icon": "img:images/aws-step-functions.svg",
+      "weight": 1.3
+     },
+     {
+      "label": "Choreography",
+      "icon": "img:images/aws-eventbridge.svg",
+      "weight": 1.3
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:gauge",
+      "cells": [
+       "Control",
+       "Central workflow engine directs each step",
+       "Each service reacts to the prior event"
+      ]
+     },
+     {
+      "icon": "i3d:cloud",
+      "cells": [
+       "AWS example",
+       "AWS Step Functions state machine",
+       "Amazon EventBridge event rules"
+      ]
+     },
+     {
+      "icon": "i3d:eye",
+      "cells": [
+       "Visibility",
+       "One place shows entire workflow state",
+       "Logic spread across many services"
+      ]
+     },
+     {
+      "icon": "i3d:link",
+      "cells": [
+       "Coupling",
+       "Engine knows every participant",
+       "Services know events, not each other"
+      ]
+     },
+     {
+      "icon": "i3d:target",
+      "cells": [
+       "Best fit",
+       "Long, strictly ordered processes",
+       "Loosely coupled, independently evolving services"
+      ]
+     }
+    ]
+   },
+   "note": {
+    "text": "Real systems often mix both: choreography between teams' services, orchestration inside one business process",
+    "tone": "info",
+    "bg": "blue"
+   },
+   "notes": "\"Point to Step Functions versus EventBridge rules as the concrete AWS answer to each pattern. Ask which pattern suits a loan-approval process and which suits a notification cascade.\""
+  },
+  {
+   "id": "T03",
+   "layout": "points",
+   "kicker": "Workflow Orchestration",
+   "title": "Step Functions Mechanics",
+   "lead": "AWS Step Functions is the managed orchestration service that runs a state machine, tracking progress with no server to manage",
+   "points": [
+    {
+     "text": "Workflows are state machines written in Amazon States Language (JSON)",
+     "icon": "i3d:code"
+    },
+    {
+     "text": "Using task, choice, parallel, wait and map states",
+     "icon": "i3d:branch"
+    },
+    {
+     "text": "Built-in retries and catch blocks handle step failures",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "For Standard workflows, the console graph shows execution progress",
+     "icon": "i3d:graph"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Point to the state graph in the Step Functions console as the orchestration view, where the pattern becomes a concrete AWS resource. Contrast Standard and Express: auditability for long processes versus throughput and low cost for short, high-volume ones.\""
+  },
+  {
+   "id": "T03-B",
+   "layout": "points",
+   "kicker": "Workflow Orchestration",
+   "title": "Step Functions Mechanics",
+   "points": [
+    {
+     "text": "Standard workflows: long-running (up to one year), billed per state transition",
+     "icon": "i3d:calendar"
+    },
+    {
+     "text": "Express workflows: short, high-volume (up to five minutes), billed per request and duration",
+     "icon": "i3d:bolt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T03B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Point to the state graph in the Step Functions console as the orchestration view, where the pattern becomes a concrete AWS resource. Contrast Standard and Express: auditability for long processes versus throughput and low cost for short, high-volume ones.\""
+  },
+  {
+   "id": "T04",
+   "layout": "points",
+   "kicker": "Serverless Data Pipelines",
+   "title": "Event-Triggered Processing",
+   "lead": "Event-driven architecture and orchestration combine most visibly in data pipelines, where a file upload or stream record triggers processing with no provisioned server",
+   "points": [
+    {
+     "text": "An S3 upload event triggers a processing function automatically",
+     "icon": "img:images/aws-s3.svg"
+    },
+    {
+     "text": "Amazon Kinesis streams records to functions in near real time",
+     "icon": "img:images/aws-kinesis.svg"
+    },
+    {
+     "text": "Step Functions chains extract, transform and load stages",
+     "icon": "img:images/aws-step-functions.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T04",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Use an uploaded CSV file as the running example: a storage event fires a function, which starts a Step Functions workflow for multi-stage transformation. Be precise about cost: no idle compute charge for Lambda, but a streaming service such as Kinesis bills for provisioned capacity.\""
+  },
+  {
+   "id": "T04-B",
+   "layout": "points",
+   "kicker": "Serverless Data Pipelines",
+   "title": "Event-Triggered Processing",
+   "points": [
+    {
+     "text": "AWS Glue runs serverless ETL jobs for large batch data",
+     "icon": "img:images/aws-glue.svg"
+    },
+    {
+     "text": "Cost: Lambda bills per request and duration, Glue per job run time",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "A Kinesis stream carries a capacity charge even when quiet",
+     "icon": "img:images/aws-kinesis.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T04B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 340,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Use an uploaded CSV file as the running example: a storage event fires a function, which starts a Step Functions workflow for multi-stage transformation. Be precise about cost: no idle compute charge for Lambda, but a streaming service such as Kinesis bills for provisioned capacity.\"",
+   "note": {
+    "text": "Serverless functions can also run closer to users, at the edge",
+    "tone": "info",
+    "bg": "blue"
+   }
+  },
+  {
+   "id": "D2",
+   "layout": "breaker",
+   "index": 2,
+   "notes": "Edge & Fog Computing: Compute closer to the user; latency-driven design; use cases: IoT, streaming & real-time inference"
+  },
+  {
+   "id": "T05",
+   "layout": "lead",
+   "kicker": "Edge And Fog",
+   "title": "The Compute Continuum",
+   "lead": "Cloud regions can sit hundreds or thousands of kilometres from where data is generated, adding delay for time-sensitive workloads. Edge and fog computing move processing closer to that source",
+   "figure": {
+    "type": "custom",
+    "name": "T05",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.3,
+   "bare": true,
+   "notes": "\"Explain edge and fog as stops closer to the data source than a cloud region, and trace how latency grows at each hop on the diagram. The distinction is where the node sits: on or beside the device versus a shared local hub.\""
+  },
+  {
+   "id": "T05-B",
+   "layout": "points",
+   "kicker": "Edge And Fog",
+   "title": "The Compute Continuum",
+   "points": [
+    {
+     "text": "Edge node: sits right beside or inside the device itself",
+     "icon": "i3d:chip"
+    },
+    {
+     "text": "Fog node: a local gateway or hub serving many nearby devices",
+     "icon": "i3d:router"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain edge and fog as stops closer to the data source than a cloud region, and trace how latency grows at each hop on the diagram. The distinction is where the node sits: on or beside the device versus a shared local hub.\""
+  },
+  {
+   "id": "T05-C",
+   "layout": "points",
+   "kicker": "Edge And Fog",
+   "title": "The Compute Continuum",
+   "points": [
+    {
+     "text": "Continuum: each part of a workload runs where latency and bandwidth needs are best met",
+     "icon": "i3d:layers"
+    },
+    {
+     "text": "Local filtering sends only a summary upstream, saving bandwidth",
+     "icon": "i3d:filter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T05C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain edge and fog as stops closer to the data source than a cloud region, and trace how latency grows at each hop on the diagram. The distinction is where the node sits: on or beside the device versus a shared local hub.\""
+  },
+  {
+   "id": "T06",
+   "layout": "points",
+   "kicker": "Latency Driven Design",
+   "title": "Why Distance Matters",
+   "lead": "Light in optical fibre travels roughly 200,000 km per second, so every 1,000 km adds about 10 ms to a round trip before any processing starts. Latency-driven design places processing where that round trip fits the job's latency budget",
+   "points": [
+    {
+     "text": "Latency budget: industrial control loops often need a response within a few milliseconds",
+     "icon": "i3d:stopwatch"
+    },
+    {
+     "text": "Propagation delay is fixed by distance",
+     "icon": "i3d:pin"
+    },
+    {
+     "text": "Extra bandwidth cannot shorten it",
+     "icon": "i3d:pipe"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Stress that latency is a physical limit. Ask why doubling bandwidth cannot shorten a fixed round trip, then let the 20 ms figure answer it. Link back to caching and CloudFront from Session 30.\""
+  },
+  {
+   "id": "T06-B",
+   "layout": "points",
+   "kicker": "Latency Driven Design",
+   "title": "Why Distance Matters",
+   "points": [
+    {
+     "text": "A region 2,000 km away costs at least about 20 ms round trip, before routing and processing",
+     "icon": "i3d:globe"
+    },
+    {
+     "text": "Edge shortens the round trip",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "It does not make the processor faster",
+     "icon": "i3d:cpu"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T06B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Stress that latency is a physical limit. Ask why doubling bandwidth cannot shorten a fixed round trip, then let the 20 ms figure answer it. Link back to caching and CloudFront from Session 30.\""
+  },
+  {
+   "id": "D3",
+   "layout": "breaker",
+   "index": 3,
+   "notes": "Green Cloud & Sustainability: Energy & carbon in cloud workloads; carbon-aware scheduling; provider sustainability reporting"
+  },
+  {
+   "id": "T08",
+   "layout": "lead",
+   "kicker": "Energy And Carbon",
+   "title": "Measuring Workload Footprint",
+   "lead": "Data centres used about 415 TWh of electricity in 2024, roughly 1.5% of global demand, and the IEA projects that to roughly double by 2030 as AI grows. A workload's carbon footprint depends on how much energy it uses and how clean the grid supplying it is",
+   "figure": {
+    "type": "custom",
+    "name": "T08",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 330,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
+  },
+  {
+   "id": "T08-B",
+   "layout": "points",
+   "kicker": "Energy And Carbon",
+   "title": "Measuring Workload Footprint",
+   "points": [
+    {
+     "text": "Footprint (gCO2e) = energy used (kWh) × grid carbon intensity (gCO2e per kWh)",
+     "icon": "i3d:leaf"
+    },
+    {
+     "text": "Power Usage Effectiveness (PUE): total facility power divided by IT equipment power",
+     "icon": "i3d:meter"
+    },
+    {
+     "text": "Closer to 1.0 means less overhead",
+     "icon": "i3d:target"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T08B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
+  },
+  {
+   "id": "T08-C",
+   "layout": "lead",
+   "kicker": "Energy And Carbon",
+   "title": "Measuring Workload Footprint",
+   "lead": "Scope 1, 2 and 3 emissions: direct, purchased-energy and value-chain sources",
+   "figure": {
+    "type": "custom",
+    "name": "T08C",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Direct",
+      "Purchased-energy",
+      "Value-chain"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 352,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
+  },
+  {
+   "id": "T08-D",
+   "layout": "points",
+   "kicker": "Energy And Carbon",
+   "title": "Measuring Workload Footprint",
+   "points": [
+    {
+     "text": "Lower PUE cuts the energy term",
+     "icon": "i3d:bolt"
+    },
+    {
+     "text": "A renewable-heavy grid cuts the intensity term",
+     "icon": "i3d:turbine"
+    },
+    {
+     "text": "AI model training raises per-workload energy draw sharply",
+     "icon": "i3d:model"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T08D",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain the formula first, then show that PUE acts on the energy term and the grid acts on the intensity term. Exam angle: PUE is a facility measure, carbon intensity is a grid measure.\""
+  },
+  {
+   "id": "T09",
+   "layout": "points",
+   "kicker": "Carbon-Aware Scheduling",
+   "title": "Shifting Load By Carbon",
+   "lead": "Grid carbon intensity rises and falls through the day and differs sharply by region, so workloads that can tolerate delay gain by running where and when power is cleanest",
+   "points": [
+    {
+     "text": "Time-shifting: delays batch or training jobs to low-carbon hours",
+     "icon": "i3d:clock"
+    },
+    {
+     "text": "Region-shifting: moves workloads to data centres on cleaner grids",
+     "icon": "i3d:globe"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain the two levers, shifting time and shifting location, using the curve. Stress that this suits delay-tolerant work, not latency-sensitive services, and that residency rules from Section 5 can block region-shifting.\""
+  },
+  {
+   "id": "T09-B",
+   "layout": "points",
+   "kicker": "Carbon-Aware Scheduling",
+   "title": "Shifting Load By Carbon",
+   "points": [
+    {
+     "text": "Best suited to flexible jobs such as batch processing, ML training and backups",
+     "icon": "i3d:cubes"
+    },
+    {
+     "text": "Needs carbon-intensity signals from grid data providers",
+     "icon": "i3d:wave"
+    },
+    {
+     "text": "Region-shifting must still respect data residency, latency and cost limits",
+     "icon": "i3d:gate"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T09B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Explain the two levers, shifting time and shifting location, using the curve. Stress that this suits delay-tolerant work, not latency-sensitive services, and that residency rules from Section 5 can block region-shifting.\""
+  },
+  {
+   "id": "T10",
+   "layout": "points",
+   "kicker": "Sustainability Reporting",
+   "title": "Disclosure And Customer Levers",
+   "lead": "Enterprises need their provider's emissions data for compliance reporting, so providers publish account-level carbon dashboards alongside renewable-energy commitments",
+   "points": [
+    {
+     "text": "AWS Sustainability console: emissions by service and Region with Scope 1 to 3 estimates",
+     "icon": "img:images/aws-sustainability.svg"
+    },
+    {
+     "text": "An API and CSV reports",
+     "icon": "i3d:api"
+    },
+    {
+     "text": "It replaces the Customer Carbon Footprint Tool in the Billing console",
+     "icon": "i3d:refresh"
+    },
+    {
+     "text": "The same data is also available through AWS Data Exports to S3",
+     "icon": "img:images/aws-s3.svg"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Point to the AWS Sustainability console as the real screen for this data. Older course material may show the Customer Carbon Footprint Tool, which AWS announced it would deprecate on 30 June 2026 in favour of this console. Draw the link back to Session 31: waste removal saves money and carbon together.\""
+  },
+  {
+   "id": "T10-B",
+   "layout": "points",
+   "kicker": "Sustainability Reporting",
+   "title": "Disclosure And Customer Levers",
+   "points": [
+    {
+     "text": "Providers publish renewable-energy progress and net-zero dates",
+     "icon": "i3d:turbine"
+    },
+    {
+     "text": "Amazon's target is 2040",
+     "icon": "i3d:target"
+    },
+    {
+     "text": "Reports feed corporate ESG (Environmental, Social, Governance) disclosures",
+     "icon": "i3d:report"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T10B",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.45,
+   "pointsCycle": 7.5,
+   "notes": "\"Point to the AWS Sustainability console as the real screen for this data. Older course material may show the Customer Carbon Footprint Tool, which AWS announced it would deprecate on 30 June 2026 in favour of this console. Draw the link back to Session 31: waste removal saves money and carbon together.\""
+  },
+  {
+   "id": "T10-C",
+   "layout": "lead",
+   "kicker": "Sustainability Reporting",
+   "title": "Disclosure And Customer Levers",
+   "lead": "Customer levers: right-size, remove idle resources, use efficient instances, adopt serverless, pick lower-carbon Regions, the same habits that cut cost",
+   "figure": {
+    "type": "custom",
+    "name": "T10C",
+    "props": {
+     "steps": 3,
+     "names": [
+      "Right-size",
+      "Remove idle resources",
+      "Use efficient instances",
+      "Adopt serverless",
+      "Pick lower-carbon Regions"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 330,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Point to the AWS Sustainability console as the real screen for this data. Older course material may show the Customer Carbon Footprint Tool, which AWS announced it would deprecate on 30 June 2026 in favour of this console. Draw the link back to Session 31: waste removal saves money and carbon together.\""
+  },
+  {
+   "id": "D4",
+   "layout": "breaker",
+   "index": 4,
+   "notes": "Quantum Computing Integration: Qubits & superposition; quantum as a cloud service; access models; near-term use cases & limitations"
+  },
+  {
+   "id": "T11",
+   "layout": "lead",
+   "kicker": "Quantum Computing Basics",
+   "title": "Qubits And Superposition",
+   "lead": "A classical bit is either 0 or 1, while a qubit can exist in a superposition of both until measured. Quantum algorithms use these properties to solve certain problems faster",
+   "figure": {
+    "type": "custom",
+    "name": "T11",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figW": 1110,
+   "figH": 346,
+   "buildS": 0.5,
+   "bare": true,
+   "notes": "\"Explain superposition as a blend of probabilities, not magic, and correct the popular idea that a quantum computer tries everything at once. Note that n qubits need 2^n numbers to describe, which is why classical simulators run out of room quickly.\""
+  },
+  {
+   "id": "T11-B",
+   "layout": "points",
+   "kicker": "Quantum Computing Basics",
+   "title": "Qubits And Superposition",
+   "points": [
+    {
+     "text": "Superposition: A qubit combines 0 and 1 with different probability amplitudes",
+     "icon": "i3d:qubit"
+    },
+    {
+     "text": "Interference: Amplitudes combine to cancel wrong answers and strengthen correct ones",
+     "icon": "i3d:wave"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain superposition as a blend of probabilities, not magic, and correct the popular idea that a quantum computer tries everything at once. Note that n qubits need 2^n numbers to describe, which is why classical simulators run out of room quickly.\""
+  },
+  {
+   "id": "T11-C",
+   "layout": "points",
+   "kicker": "Quantum Computing Basics",
+   "title": "Qubits And Superposition",
+   "points": [
+    {
+     "text": "Entanglement: Qubits share correlated outcomes, even when separated",
+     "icon": "i3d:link"
+    },
+    {
+     "text": "Measurement: Produces a definite 0 or 1",
+     "icon": "i3d:meter"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T11C",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain superposition as a blend of probabilities, not magic, and correct the popular idea that a quantum computer tries everything at once. Note that n qubits need 2^n numbers to describe, which is why classical simulators run out of room quickly.\""
+  },
+  {
+   "id": "T11-D",
+   "layout": "lead",
+   "kicker": "Quantum Computing Basics",
+   "title": "Qubits And Superposition",
+   "lead": "Quantum circuit: A sequence of gates applied to qubits and measured using a QPU",
+   "figure": {
+    "type": "custom",
+    "name": "T11D",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 352,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Explain superposition as a blend of probabilities, not magic, and correct the popular idea that a quantum computer tries everything at once. Note that n qubits need 2^n numbers to describe, which is why classical simulators run out of room quickly.\""
+  },
+  {
+   "id": "T12",
+   "layout": "points",
+   "kicker": "Quantum Cloud Access",
+   "title": "Service And Access Models",
+   "lead": "Building a quantum computer is costly and fragile, so providers expose quantum hardware like any other cloud resource: metered and API-driven rather than owned",
+   "points": [
+    {
+     "text": "Amazon Braket: Provides access to quantum simulators and hardware from multiple providers",
+     "icon": "img:images/aws-braket.svg"
+    },
+    {
+     "text": "Circuit execution: Write circuits using Braket SDK and submit them as tasks",
+     "icon": "i3d:code"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Stress that nobody owns the machine here; QPU time is rented like any cloud resource. Most circuits are tested on simulators first to save cost, then run on real hardware. Name Amazon Braket as the AWS service.\""
+  },
+  {
+   "id": "T12-B",
+   "layout": "points",
+   "kicker": "Quantum Cloud Access",
+   "title": "Service And Access Models",
+   "points": [
+    {
+     "text": "Simulators: Run quantum circuits on classical computers",
+     "icon": "img:images/res-braket-simulator.svg"
+    },
+    {
+     "text": "Memory needs double with each additional qubit",
+     "icon": "i3d:chart"
+    },
+    {
+     "text": "On-demand access: Pay per task and shot",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "Reserved access: Book dedicated device time through Braket Direct",
+     "icon": "i3d:calendar"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T12B",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Stress that nobody owns the machine here; QPU time is rented like any cloud resource. Most circuits are tested on simulators first to save cost, then run on real hardware. Name Amazon Braket as the AWS service.\""
+  },
+  {
+   "id": "T12-C",
+   "layout": "lead",
+   "kicker": "Quantum Cloud Access",
+   "title": "Service And Access Models",
+   "lead": "Hybrid workflow: Classical code prepares inputs, runs quantum tasks and processes results",
+   "figure": {
+    "type": "custom",
+    "name": "T12C",
+    "props": {
+     "steps": 3
+    }
+   },
+   "figW": 1110,
+   "figH": 352,
+   "buildS": 0.45,
+   "bare": true,
+   "notes": "\"Stress that nobody owns the machine here; QPU time is rented like any cloud resource. Most circuits are tested on simulators first to save cost, then run on real hardware. Name Amazon Braket as the AWS service.\""
+  },
+  {
+   "id": "D5",
+   "layout": "breaker",
+   "index": 5,
+   "notes": "Future Directions: Consolidation around AI infrastructure; sovereign cloud; data-residency regulation"
+  },
+  {
+   "id": "T15",
+   "layout": "points",
+   "kicker": "AI Infra Consolidation",
+   "title": "Capital Shifts To GPUs",
+   "lead": "Cloud providers once built generic data centres for any workload. Now most new capital funds GPU-dense clusters built for AI training and inference, concentrating spend, chips and power around AI infrastructure",
+   "points": [
+    {
+     "text": "Custom AI chips: AWS Trainium and Inferentia reduce dependence on third-party GPUs",
+     "icon": "i3d:chip"
+    },
+    {
+     "text": "Hyperscaler capex: a rising share now funds AI-specific data centres",
+     "icon": "i3d:building"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 350,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain that providers build their own chips to control cost and supply. Connect it back to the energy figures earlier in the session, and note that rising GPU cost sets up the next session on GPU economics.\""
+  },
+  {
+   "id": "T15-B",
+   "layout": "points",
+   "kicker": "AI Infra Consolidation",
+   "title": "Capital Shifts To GPUs",
+   "points": [
+    {
+     "text": "Cost: GPU racks draw far more power and cost far more than general-purpose server racks",
+     "icon": "i3d:coin"
+    },
+    {
+     "text": "AI is the main driver of rising data-centre energy demand",
+     "icon": "i3d:bolt"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T15B",
+    "props": {
+     "steps": 2
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.5,
+   "pointsCycle": 5.0,
+   "notes": "\"Explain that providers build their own chips to control cost and supply. Connect it back to the energy figures earlier in the session, and note that rising GPU cost sets up the next session on GPU economics.\""
+  },
+  {
+   "id": "T16",
+   "layout": "lead",
+   "kicker": "Sovereign Cloud",
+   "title": "Residency, Localization, Sovereignty",
+   "lead": "Three related terms are often mixed up: where data sits, what law requires it to sit there, and who has legal and operational control over it",
+   "figure": {
+    "type": "custom",
+    "name": "T16",
+    "props": {
+     "steps": 3,
+     "points": [
+      "Data residency",
+      "Data localization",
+      "Sovereign cloud"
+     ]
+    }
+   },
+   "figW": 1110,
+   "figH": 330,
+   "buildS": 0.45,
+   "pointsLoop": 2.5,
+   "bare": true,
+   "notes": "\"Clarify that sovereignty concerns who operates and legally controls the service, not only where the servers are. Ask how a sovereign cloud differs from an ordinary regional data centre.\""
+  },
+  {
+   "id": "T16-B",
+   "layout": "table",
+   "kicker": "Sovereign Cloud",
+   "title": "Residency, Localization, Sovereignty",
+   "table": {
+    "type": "table",
+    "rowMs": 180,
+    "columns": [
+     {
+      "label": "Term",
+      "icon": "i3d:list",
+      "weight": 0.8
+     },
+     {
+      "label": "Meaning",
+      "icon": "i3d:book",
+      "weight": 1.3
+     },
+     {
+      "label": "Example",
+      "icon": "i3d:building",
+      "weight": 1.5
+     }
+    ],
+    "rows": [
+     {
+      "icon": "i3d:pin",
+      "cells": [
+       "Data residency",
+       "Where data is physically stored",
+       "Keeping customer records in an India Region"
+      ]
+     },
+     {
+      "icon": "i3d:gavel",
+      "cells": [
+       "Data localization",
+       "A legal requirement that data stay in the country",
+       "RBI rule: payment system data stored only in India"
+      ]
+     },
+     {
+      "icon": "i3d:shield",
+      "cells": [
+       "Sovereign cloud",
+       "Local legal jurisdiction over data, staff and operations",
+       "AWS European Sovereign Cloud: EU-resident operators, separate IAM and billing"
+      ]
+     }
+    ]
+   },
+   "notes": "\"Clarify that sovereignty concerns who operates and legally controls the service, not only where the servers are. Ask how a sovereign cloud differs from an ordinary regional data centre.\""
+  },
+  {
+   "id": "T16-C",
+   "layout": "points",
+   "kicker": "Sovereign Cloud",
+   "title": "Residency, Localization, Sovereignty",
+   "points": [
+    {
+     "text": "Drivers: national data-protection laws",
+     "icon": "i3d:gavel"
+    },
+    {
+     "text": "And sectors such as defence, banking and government that need guaranteed local control",
+     "icon": "i3d:bank"
+    },
+    {
+     "text": "A sovereign cloud reduces exposure to foreign legal reach",
+     "icon": "i3d:shield"
+    },
+    {
+     "text": "It is about control, not just a data centre's address",
+     "icon": "i3d:key"
+    }
+   ],
+   "figure": {
+    "type": "custom",
+    "name": "T16C",
+    "props": {
+     "steps": 4
+    }
+   },
+   "figH": 380,
+   "pointsW": 500,
+   "buildS": 0.3,
+   "pointsCycle": 10.0,
+   "notes": "\"Clarify that sovereignty concerns who operates and legally controls the service, not only where the servers are. Ask how a sovereign cloud differs from an ordinary regional data centre.\""
+  },
+  {
+   "id": "S-QUIZ",
+   "layout": "quiz",
+   "notes": "Quiz on Emerging Cloud Trends. Q1. What does an event bus do? Answer: It is a central channel that routes events to many subscribers; Amazon EventBridge on AWS. Q2. Who controls the flow in orchestration, and in choreography? Answer: In orchestration a central workflow engine directs each step; in choreography each service reacts to the prior event. Q3. Which Step Functions workflow type can run for up to one year? Answer: Standard. Q4. Why can extra bandwidth not shorten a 2,000 km round trip? Answer: Propagation delay is fixed by distance, so it costs at least about 20 ms. Q5. What two terms make up a carbon footprint? Answer: Energy used and grid carbon intensity. Q6. Which jobs suit carbon-aware scheduling? Answer: Flexible jobs such as batch processing, ML training and backups. Q7. What does measuring a qubit produce? Answer: A definite 0 or 1. Q8. How does a sovereign cloud differ from data residency? Answer: Residency is where data is physically stored; a sovereign cloud puts data, staff and operations under local legal jurisdiction."
+  },
+  {
+   "id": "S-TAKEAWAYS",
+   "section": "Closing",
+   "layout": "takeaways",
+   "notes": "Key Takeaways\n1. Advanced Serverless Architectures: Events decouple services through a bus; Step Functions orchestrates ordered workflows while event rules choreograph loosely coupled ones; serverless pipelines process data without idle servers\n2. Edge & Fog Computing: Fibre delay is physical, so latency-sensitive work such as IoT control, streaming and real-time inference runs on edge or fog nodes closer to the data\n3. Green Cloud & Sustainability: Footprint is energy times grid carbon intensity; carbon-aware scheduling shifts flexible jobs in time or place; the AWS Sustainability console reports emissions for your own accounts\n4. Quantum Computing Integration: Qubits use superposition and interference; Amazon Braket rents simulators and QPUs on demand or reserved; use cases remain pilots because NISQ hardware is noisy\n5. Future Directions: Capital is consolidating around GPU infrastructure, while sovereign cloud and data-residency rules decide where workloads may legally run"
+  },
+  {
+   "id": "S-FEEDBACK",
+   "section": "Closing",
+   "layout": "custom",
+   "component": "FeedbackCard",
+   "label": "Feedback",
+   "transition": "zoom"
+  },
+  {
+   "id": "S-NEXT",
+   "section": "Closing",
+   "layout": "next",
+   "title": "AI Workloads & GPU Economics",
+   "notes": "Upcoming Session : AI Workloads & GPU Economics"
+  },
+  {
+   "id": "S-THANKS",
+   "section": "Closing",
+   "layout": "thanks",
+   "title": "Thank You"
+  },
+  {
+   "id": "S-BEST",
+   "section": "Closing",
+   "layout": "thanks",
+   "title": "All the Best"
+  }
+ ]
+}
